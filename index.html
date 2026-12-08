@@ -1063,6 +1063,15 @@ const plain=t=>String(t||"").replace(/[〈〉]/g,"");
 const MEAL0={c1:"×",c2:"×",h3:"×",t2:"×",t3:"×",sp:""};
 const offP=p=>p===""||p==="off";
 const mealOf=(x,p)=>x.l==="o"?"○":x.l==="x"?"×":(offP(p)?"":(p in MEAL0?MEAL0[p]:"○"));
+/* 保護者用：小(1〜6年)と中(7〜9年)で給食の有無が違う日は「×7〜9年」「×1〜6年」と表示 */
+const parentMeal=(re,pe,rm,pm)=>{
+ const a=mealOf(re,pe),b=mealOf(rm,pm);
+ if(a===b)return a;
+ if(a==="")return b;
+ if(b==="")return a;
+ const ng=a==="×"?"1〜6年":"7〜9年";
+ return `<span style="font-size:.85em;white-space:nowrap">×${ng}</span>`;
+};
 const clubOf=(x,p)=>x.b==="o"?"○":x.b==="x"?"×":(offP(p)?"":"○");
 const dim=(y,m)=>new Date(y,m,0).getDate();
 function rangeItems(y,m,list){
@@ -1106,12 +1115,12 @@ async function bParentM(ymP=$("#pm").value,edit){
  for(let d=1;d<=dim(y,m);d++){
   const dd=pad(d),w=new Date(y,m-1,d).getDay(),re=E[dd]||{},rm=M[dd]||{};
   const ee=eff("elem",re,w,autoInfo("elem",y,m,d,gE)),em=eff("mid",rm,w,autoInfo("mid",y,m,d,gM)),pe=ee.p,pm=em.p;
-  r+=`<tr data-k="${ymP}" data-d="${dd}" class="${w==0?"sun":w==6?"sat":(offP(pe)&&offP(pm)?"sun":"")}">${TD(d)}${TD(WD[w])}${TD(esc(ev(E,M,C,dd)),"l")}${TD(mealOf(re,pe))}`+runs([1,2,3,4,5,6].map(g=>tm(re,ee,SE,g)))+runs([7,8,9].map(g=>tm(rm,em,SM,g)))+"</tr>";
+  r+=`<tr data-k="${ymP}" data-d="${dd}" class="${w==0?"sun":w==6?"sat":(offP(pe)&&offP(pm)?"sun":"")}">${TD(d)}${TD(WD[w])}${TD(esc(ev(E,M,C,dd)),"l")}${TD(parentMeal(re,pe,rm,pm))}`+runs([1,2,3,4,5,6].map(g=>tm(re,ee,SE,g)))+runs([7,8,9].map(g=>tm(rm,em,SM,g)))+"</tr>";
  }
  const nl=[];for(let d=1;d<=dim(ny,nm);d++){const t=ev(EN,MN,CN,pad(d));if(t)nl.push([d,t])}
  const G=[1,2,3,4,5,6,7,8,9],td=new Date();
  return HD(`${y}年 ${m}月行事・下校予定時刻のお知らせ`,`${NAMES.both}<br>${td.getFullYear()}年${td.getMonth()+1}月${td.getDate()}日`)+
-  `<table><colgroup><col style="width:7mm"><col style="width:10mm"><col><col style="width:9mm">${G.map(()=>'<col style="width:11.5mm">').join("")}</colgroup>
+  `<table><colgroup><col style="width:7mm"><col style="width:10mm"><col><col style="width:13mm">${G.map(()=>'<col style="width:11.5mm">').join("")}</colgroup>
   <thead><tr>${TH("日")}${TH("曜日")}${TH("学校行事等")}${TH("給食")}${G.map(g=>TH(g+"年")).join("")}</tr></thead><tbody>${r}</tbody></table>
   <div class="ft" style="${S("foot")}">《最終下校時刻》　小学部：${SE.last||"17:00"}　　中学部：${SM.last||"17:00"}</div>`+boxHtml(ny,nm,rangeItems(ny,nm,nl),{ov:E.nextMainP,edit,path:`${ROOT}/elem/${ymP}/nextMainP`});
 }
