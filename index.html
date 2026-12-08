@@ -1063,14 +1063,15 @@ const plain=t=>String(t||"").replace(/[〈〉]/g,"");
 const MEAL0={c1:"×",c2:"×",h3:"×",t2:"×",t3:"×",sp:""};
 const offP=p=>p===""||p==="off";
 const mealOf=(x,p)=>x.l==="o"?"○":x.l==="x"?"×":(offP(p)?"":(p in MEAL0?MEAL0[p]:"○"));
-/* 保護者用：小(1〜6年)と中(7〜9年)で給食の有無が違う日は「×7〜9年」「×1〜6年」と表示 */
-const parentMeal=(re,pe,rm,pm)=>{
- const a=mealOf(re,pe),b=mealOf(rm,pm);
- if(a===b)return a;
- if(a==="")return b;
- if(b==="")return a;
- const ng=a==="×"?"1〜6年":"7〜9年";
- return `<span style="font-size:.85em;white-space:nowrap">×${ng}</span>`;
+/* 保護者用：学年ごとの給食(○/×/"")9個を受け取り、全部同じなら記号だけ、違えば「○1〜5年／×6〜9年」の2行で表示 */
+const gradeRuns=a=>{const o=[];let i=0;while(i<a.length){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;const n=j-i+1;o.push(n===1?""+a[i]:n===2?a[i]+"・"+a[j]:a[i]+"〜"+a[j]);i=j+1}return o.join("・")+"年"};
+const parentMeal=gm=>{
+ const ok=[],ng=[];gm.forEach((m,i)=>{if(m==="○")ok.push(i+1);else if(m==="×")ng.push(i+1)});
+ if(!ok.length&&!ng.length)return "";
+ if(!ng.length)return "○";
+ if(!ok.length)return "×";
+ const L=t=>`<span style="font-size:.8em;white-space:nowrap">${t}</span>`;
+ return L("○"+gradeRuns(ok))+"<br>"+L("×"+gradeRuns(ng));
 };
 const clubOf=(x,p)=>x.b==="o"?"○":x.b==="x"?"×":(offP(p)?"":"○");
 const dim=(y,m)=>new Date(y,m,0).getDate();
@@ -1111,16 +1112,19 @@ async function bParentM(ymP=$("#pm").value,edit){
  const ev=(e,mm,c,dd)=>[...segs(c[dd]&&c[dd].e).map(pubText),...segs(e[dd]&&e[dd].e).map(pubText).map(t=>tagOf(t,"小学部",true)),...segs(mm[dd]&&mm[dd].e).map(pubText).map(t=>tagOf(t,"中学部",true))].filter(Boolean).join("／");
  const runs=a=>{let h="",i=0;while(i<a.length){let j=i;while(j+1<a.length&&a[j+1]===a[i])j++;h+=TD(a[i],"",`colspan="${j-i+1}"`);i=j+1}return h};RH=0;
  const gE=mkGet({[ymP]:{r:E,c:C},[nk]:{r:EN,c:CN},[prevYm(ymP)]:{r:PE,c:PC}}),gM=mkGet({[ymP]:{r:M,c:C},[nk]:{r:MN,c:CN},[prevYm(ymP)]:{r:PM,c:PC}}),tm=(rec,ef,T,g)=>effT(T,rec,g,ef);
+ const gmeal=(re_,ee_,SE_,rm_,em_,SM_)=>[1,2,3,4,5,6,7,8,9].map(g=>{const el=g<=6,x=el?re_:rm_,ef=el?ee_:em_,T=el?SE_:SM_,base=mealOf(x,ef.p);
+  if(x.l==="o"||x.l==="x"||offP(ef.p))return base;   /* 手で○×を決めた日・休みの日はそのまま */
+  return tm(x,ef,T,g)===SHIORI?"×":base});   /* 校外学習・修学旅行・野外活動・海洋体験などで「しおり」になる学年は給食×（自動） */
  let r="";
  for(let d=1;d<=dim(y,m);d++){
   const dd=pad(d),w=new Date(y,m-1,d).getDay(),re=E[dd]||{},rm=M[dd]||{};
   const ee=eff("elem",re,w,autoInfo("elem",y,m,d,gE)),em=eff("mid",rm,w,autoInfo("mid",y,m,d,gM)),pe=ee.p,pm=em.p;
-  r+=`<tr data-k="${ymP}" data-d="${dd}" class="${w==0?"sun":w==6?"sat":(offP(pe)&&offP(pm)?"sun":"")}">${TD(d)}${TD(WD[w])}${TD(esc(ev(E,M,C,dd)),"l")}${TD(parentMeal(re,pe,rm,pm))}`+runs([1,2,3,4,5,6].map(g=>tm(re,ee,SE,g)))+runs([7,8,9].map(g=>tm(rm,em,SM,g)))+"</tr>";
+  r+=`<tr data-k="${ymP}" data-d="${dd}" class="${w==0?"sun":w==6?"sat":(offP(pe)&&offP(pm)?"sun":"")}">${TD(d)}${TD(WD[w])}${TD(esc(ev(E,M,C,dd)),"l")}${TD(parentMeal(gmeal(re,ee,SE,rm,em,SM)))}`+runs([1,2,3,4,5,6].map(g=>tm(re,ee,SE,g)))+runs([7,8,9].map(g=>tm(rm,em,SM,g)))+"</tr>";
  }
  const nl=[];for(let d=1;d<=dim(ny,nm);d++){const t=ev(EN,MN,CN,pad(d));if(t)nl.push([d,t])}
  const G=[1,2,3,4,5,6,7,8,9],td=new Date();
  return HD(`${y}年 ${m}月行事・下校予定時刻のお知らせ`,`${NAMES.both}<br>${td.getFullYear()}年${td.getMonth()+1}月${td.getDate()}日`)+
-  `<table><colgroup><col style="width:7mm"><col style="width:10mm"><col><col style="width:13mm">${G.map(()=>'<col style="width:11.5mm">').join("")}</colgroup>
+  `<table><colgroup><col style="width:7mm"><col style="width:10mm"><col><col style="width:15mm">${G.map(()=>'<col style="width:11.5mm">').join("")}</colgroup>
   <thead><tr>${TH("日")}${TH("曜日")}${TH("学校行事等")}${TH("給食")}${G.map(g=>TH(g+"年")).join("")}</tr></thead><tbody>${r}</tbody></table>
   <div class="ft" style="${S("foot")}">《最終下校時刻》　小学部：${SE.last||"17:00"}　　中学部：${SM.last||"17:00"}</div>`+boxHtml(ny,nm,rangeItems(ny,nm,nl),{ov:E.nextMainP,edit,path:`${ROOT}/elem/${ymP}/nextMainP`});
 }
