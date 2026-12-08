@@ -280,7 +280,7 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
   <div id="vpvw"><div id="vpvh"><div id="vpvs"></div></div></div>
  </div>
  <div id="mview">
-  <div class="bar stk" style="padding-left:0"><button id="prev">◀</button> <input type="month" id="ym"> <button id="next">▶</button><span class="seg" id="mcnt" style="margin-left:8px"><button data-v="1">1か月</button><button data-v="2">2か月</button><button data-v="3">3か月</button></span><span id="mscl" class="seg" hidden><button id="mleft" type="button">◀ 左へ</button><button id="mright" type="button">右へ ▶</button></span><span class="hint" style="margin:0 0 0 8px">時間割と給食は、この表で小・中とも直接変えられます。行事は日付の行をタップして入力し、「振り分ける」で小・中・共通を選びます。</span></div>
+  <div class="bar stk" style="padding-left:0"><button id="prev">◀</button> <input type="month" id="ym"> <button id="next">▶</button><span class="seg" id="mcnt" style="margin-left:8px"><button data-v="1">1か月</button><button data-v="2">2か月</button><button data-v="3">3か月</button></span><span id="mscl" class="seg" hidden><button id="mleft" type="button">◀ 左へ</button><button id="mright" type="button">右へ ▶</button></span><label style="margin-left:10px;white-space:nowrap;cursor:pointer"><input type="checkbox" id="kxshow" style="width:18px;height:18px;vertical-align:-3px"> 出張の先生を表示</label><span class="hint" style="margin:0 0 0 8px">時間割と給食は、この表で小・中とも直接変えられます。行事は日付の行をタップして入力し、「振り分ける」で小・中・共通を選びます。</span></div>
   <div id="mcols"></div>
  </div>
  <div id="pview" hidden>
@@ -338,12 +338,22 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
   <button class="bigbtn" id="seedb">2026年度の行事を一括登録</button> <button class="bigbtn" id="seedb27">2027年度の行事を一括登録</button>
   <p class="hint">2027年度＝2027年4月〜2028年3月の分です（学校の休みの日、〈 〉で囲んだ職員用の行事も入ります）。</p>
   <h3>出張の取り込み（職員動向管理のスプレッドシート）</h3>
-  <p class="hint">「🔄 出張を更新」ボタンで、スプレッドシートの「出張」を、職員用の「研修・出張・校外行事等」欄に入れます（いま選んでいる学校の分・年度ぜんぶ）。手で書いた研修等は消えません。</p>
+  <p class="hint">スプレッドシートの「出張」を、職員用の「研修・出張・校外行事等」欄に入れます（いま選んでいる学校の分・年度ぜんぶ）。手で書いた研修等は消えません。</p>
   <div class="popt"><label>取り込み用URL（Apps Script）</label><input id="tr-url" style="width:100%;font-size:14px"></div>
   <div class="popt"><label>合言葉</label><input id="tr-key" type="password" style="width:200px;font-size:16px"></div>
   <div class="popt"><label>この学校の職員名（「、」か改行で区切る。空なら全員）</label><textarea id="tr-names" rows="3"></textarea></div>
-  <div class="popt"><label>【URLが学校内限定のとき】取り込み用URLを学校アカウントのChromeで開いて出た文字（{"rows":…）を全部コピーして、ここに貼り付け。貼り付けがあれば、こちらを優先します。</label><textarea id="tr-paste" rows="3"></textarea></div>
-  <button class="bigbtn" id="tr-go" type="button">🔄 出張を更新</button> <span id="tr-msg" class="hint"></span>
+  <div class="popt" style="background:#f1f7f4;border-radius:10px;padding:12px">
+   <b>更新のしかた（2ステップ）</b>
+   <ol style="margin:6px 0 10px 1.2em;padding:0;line-height:1.8">
+    <li>下の「① 出張データを開く」を押す → 新しいタブに文字が出ます → <b>Ctrl+A</b> のあと <b>Ctrl+C</b>（全部コピー）</li>
+    <li>このタブに戻って「② コピーしたデータで更新」を押す（初回は「貼り付けを許可」と出たら許可）</li>
+   </ol>
+   <button class="bigbtn" id="tr-open" type="button">① 出張データを開く</button>
+   <button class="bigbtn" id="tr-go" type="button">② コピーしたデータで更新</button>
+   <span id="tr-msg" class="hint"></span>
+   <details style="margin-top:8px"><summary class="hint">②がうまくいかないとき（手で貼り付ける）</summary>
+    <textarea id="tr-paste" rows="3" placeholder="ここにコピーした文字を貼り付けてから②を押す"></textarea></details>
+  </div>
   <div id="mig-box" hidden><h3>この端末のデータをクラウドへ移す</h3><p class="hint">この端末にだけ入っている行事データを、みんなで共有するクラウドへ1回だけ移します。</p><button class="bigbtn" id="mig" type="button">クラウドへ移す</button></div>
   </div>
  </div>
@@ -478,6 +488,7 @@ const dbGetRaw=p=>useFb?ready.then(()=>db.ref(p).once("value")).then(s=>s.val())
    ・行事の文（／で区切った1件ずつ）に、入力した人の名前を記録します（日の記録の own）
    ・管理者以外は、自分の名前で入れた行事だけ直す・消すことができます
    ・時間割・給食・備考・設定・書式などの変更は管理者だけです */
+const KXSHOW=()=>lsGet("kxhide")!=="1";
 const lsGet=k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let ADMH="";
 const ME=()=>lsGet("who");
@@ -617,7 +628,7 @@ function fill(){
    const dd=pad(d),w=new Date(y,m-1,d).getDay(),r=o[dd]||{},cc=c[dd]||{};
    const pe=recOf(k,"elem",dd).e,pm=recOf(k,"mid",dd).e;
    const ev=[cc.e?`<div class="evl"><span class="bd cm">共通</span> ${esc(segs(cc.e).join(SEP))}</div>`:"",pe?`<div class="evl"><span class="bd es">小</span> ${esc(pe)}</div>`:"",pm?`<div class="evl"><span class="bd em">中</span> ${esc(pm)}</div>`:""].join("");
-   const sub=[r.kx?"出張："+esc(r.kx):"",r.k?"研修等："+esc(r.k):"",r.n?"注記："+esc(r.n):""].filter(Boolean).join("　");
+   const sub=[r.kx&&KXSHOW()?"出張：<br>"+segs(r.kx).map(esc).join("<br>"):"",r.k?"研修等："+esc(r.k):"",r.n?"注記："+esc(r.n):""].filter(Boolean).join("　");
    const cell=sch=>{
     const x=(dk[KEY[sch]]||{})[dd]||{},ef=effD(sch,k,dd),p=ef.p;
     const tt=[...new Set(gradesOf(sch).map(g=>effT(TT[sch],x,g,ef)).filter(Boolean))],ts=tt.filter(v=>v!==SHIORI).sort(),shw=tt.includes(SHIORI);
@@ -1044,6 +1055,7 @@ let RH=0;
 const rowH=(pg,rows,reserve)=>Math.max(3.5,Math.min(9,((pg==="A4P"?278:242)-reserve)/rows-0.25)).toFixed(2);
 const CELL=(tag,t,c,a,st)=>RH>0?`<${tag} ${a} class="${c}" style="${st};height:${RH}mm;padding:0"><div class="cf ${c}" style="height:${RH}mm"><span>${t}</span></div></${tag}>`:`<${tag} ${a} class="${c}" style="${st}">${t}</${tag}>`;
 const TH=(t,a="")=>CELL("th",t,"",a,S("head"));
+const kxHtml=t=>segs(t).map(i=>{const m=/^(\d{1,2}:\d{2})\s+(.*)$/.exec(i),tm=m?m[1]:"",r=m?m[2]:i,n=/（([^（）]*)）$/.exec(r),body=n?r.slice(0,n.index):r,nm=n?n[0]:"";return `<div style="margin:0 0 2px">${tm?`<span style="white-space:nowrap">${esc(tm)}</span> `:""}${esc(body)}${nm?`<span style="white-space:nowrap">${esc(nm)}</span>`:""}</div>`}).join("");
 const TD=(t,c="",a="")=>CELL("td",t,c,a,S("body"));
 const HD=(l,r)=>`<div class="hd"><h2 style="${S("title")}">${l}</h2><span style="font-size:calc(9pt*var(--k,1))">${r}</span></div>`;
 const plain=t=>String(t||"").replace(/[〈〉]/g,"");
@@ -1069,7 +1081,7 @@ async function bStaffM(ymP=$("#pm").value,verArg,edit){
  RH=0;const mid=school==="mid",ver=verArg!==undefined?verArg:$("#ver").value;let r="";
  for(let d=1;d<=dim(y,m);d++){
   const dd=pad(d),x=E[dd]||{},w=new Date(y,m-1,d).getDay(),p=eff(school,x,w,autoInfo(school,y,m,d,gS)).p;
-  r+=`<tr data-k="${ymP}" data-d="${dd}" class="${w==0?"sun":w==6?"sat":offP(p)?"sun":""}">${TD(d)}${TD(WD[w])}${TD(esc(plain(dayEv(x,C[dd],"s")))+(x.n?`<small>${esc(x.n)}</small>`:""),"l")}${TD(esc([x.kx,x.k].filter(Boolean).join("／")),"l")}${TD(mealOf(x,p))}${mid?TD(clubOf(x,p)):""}</tr>`;
+  r+=`<tr data-k="${ymP}" data-d="${dd}" class="${w==0?"sun":w==6?"sat":offP(p)?"sun":""}">${TD(d)}${TD(WD[w])}${TD(esc(plain(dayEv(x,C[dd],"s")))+(x.n?`<small>${esc(x.n)}</small>`:""),"l")}${TD(kxHtml([x.kx,x.k].filter(Boolean).join("／")),"l")}${TD(mealOf(x,p))}${mid?TD(clubOf(x,p)):""}</tr>`;
  }
  const nl=[];for(let d=1;d<=dim(ny,nm);d++){const dd=pad(d),t=plain(dayEv(N[dd],NC[dd],"s"));if(t)nl.push([d,t])}
  const memo=plain(memoOf(E.memo,"s")).trim();
@@ -1492,8 +1504,12 @@ $("#tr-names").addEventListener("change",e=>dbSet(`${ROOT}/settings/${school}/st
 /* ---- 出張をスプレッドシートから取り込む（ボタンで更新） ---- */
 async function importTrips(){
  if(!isAdmin()){toast("出張の取り込みは、管理者だけができます");return}
- const pasted=(($("#tr-paste")||{}).value||"").trim(),url=lsGet("trurl");if(!url&&!pasted){toast("設定タブの「出張の取り込み」で、取り込み用URLを入れてください");setTab("set");return}
+ const url=lsGet("trurl");
  const msg=t=>{const e=$("#tr-msg");if(e)e.textContent=t;toast(t)};
+ const ex=t=>{t=String(t||"");const a=t.indexOf('{"rows"'),b=t.lastIndexOf("}");return a>=0&&b>a?t.slice(a,b+1):""};
+ let pasted="";try{pasted=ex(await navigator.clipboard.readText())}catch(e){}
+ if(!pasted)pasted=ex(($("#tr-paste")||{}).value);
+ if(!pasted&&(!url||url.includes("/a/macros/"))){msg("先に「① 出張データを開く」で出た文字を Ctrl+A → Ctrl+C でコピーしてから、②を押してください");setTab("set");return}
  const[y0,m0]=ym.split("-").map(Number),fy0=m0>=4?y0:y0-1,from=`${fy0}0401`,to=`${fy0+1}0331`;
  [$("#trbtn"),$("#tr-go")].forEach(b=>b.disabled=true);msg("スプレッドシートを読み込み中…");
  try{
@@ -1524,7 +1540,9 @@ async function importTrips(){
  }catch(e){msg("取り込めませんでした："+(e&&e.message||e))}
  finally{[$("#trbtn"),$("#tr-go")].forEach(b=>b.disabled=false)}
 }
+{const c=$("#kxshow");c.checked=KXSHOW();c.onchange=()=>{lsSet("kxhide",c.checked?"":"1");fill()}}
 $("#trbtn").onclick=importTrips;$("#tr-go").onclick=importTrips;
+$("#tr-open").onclick=()=>{const u=($("#tr-url").value||"").trim(),k=$("#tr-key").value;if(!u){toast("取り込み用URLを入れてください");return}lsSet("trurl",u);lsSet("trkey",k);window.open(u+(u.includes("?")?"&":"?")+"key="+encodeURIComponent(k),"_blank")};
 
 subscribe();setTab("in","m");setTabH();
 refreshWho();
