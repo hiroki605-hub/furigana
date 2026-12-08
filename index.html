@@ -342,6 +342,7 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
   <div class="popt"><label>取り込み用URL（Apps Script）</label><input id="tr-url" style="width:100%;font-size:14px"></div>
   <div class="popt"><label>合言葉</label><input id="tr-key" type="password" style="width:200px;font-size:16px"></div>
   <div class="popt"><label>この学校の職員名（「、」か改行で区切る。空なら全員）</label><textarea id="tr-names" rows="3"></textarea></div>
+  <div class="popt"><label>【URLが学校内限定のとき】取り込み用URLを学校アカウントのChromeで開いて出た文字（{"rows":…）を全部コピーして、ここに貼り付け。貼り付けがあれば、こちらを優先します。</label><textarea id="tr-paste" rows="3"></textarea></div>
   <button class="bigbtn" id="tr-go" type="button">🔄 出張を更新</button> <span id="tr-msg" class="hint"></span>
   <div id="mig-box" hidden><h3>この端末のデータをクラウドへ移す</h3><p class="hint">この端末にだけ入っている行事データを、みんなで共有するクラウドへ1回だけ移します。</p><button class="bigbtn" id="mig" type="button">クラウドへ移す</button></div>
   </div>
@@ -1491,12 +1492,12 @@ $("#tr-names").addEventListener("change",e=>dbSet(`${ROOT}/settings/${school}/st
 /* ---- 出張をスプレッドシートから取り込む（ボタンで更新） ---- */
 async function importTrips(){
  if(!isAdmin()){toast("出張の取り込みは、管理者だけができます");return}
- const url=lsGet("trurl");if(!url){toast("設定タブの「出張の取り込み」で、取り込み用URLを入れてください");setTab("set");return}
+ const pasted=(($("#tr-paste")||{}).value||"").trim(),url=lsGet("trurl");if(!url&&!pasted){toast("設定タブの「出張の取り込み」で、取り込み用URLを入れてください");setTab("set");return}
  const msg=t=>{const e=$("#tr-msg");if(e)e.textContent=t;toast(t)};
  const[y0,m0]=ym.split("-").map(Number),fy0=m0>=4?y0:y0-1,from=`${fy0}0401`,to=`${fy0+1}0331`;
  [$("#trbtn"),$("#tr-go")].forEach(b=>b.disabled=true);msg("スプレッドシートを読み込み中…");
  try{
-  const j=await(await fetch(url+(url.includes("?")?"&":"?")+"key="+encodeURIComponent(lsGet("trkey"))+"&from="+from+"&to="+to)).json();
+  const j=pasted?JSON.parse(pasted):await(await fetch(url+(url.includes("?")?"&":"?")+"key="+encodeURIComponent(lsGet("trkey"))+"&from="+from+"&to="+to)).json();
   if(j.error)throw new Error(j.error);
   const names=String((times&&times.staffNames)||"").split(/[,、，\s]+/).filter(Boolean),by={};
   (j.rows||[]).forEach(([d,nm,cat,tm,det])=>{
