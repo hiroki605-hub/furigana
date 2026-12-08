@@ -595,6 +595,7 @@ function autoInfo(sch,y,m,d,getEv){
 }
 const isManual=(sch,x,w)=>!!(x&&x.m)||!!(x&&x.p!==undefined&&x.p!==defPS(sch,w));
 function eff(sch,x,w,au){x=x||{};
+ if(au&&/^t/.test(au.p||"")&&!x.m)return{p:au.p,sh:au.sh||[],auto:true};   /* テスト日は、画面で手で変えた日(m=1)以外は自動を優先 */
  if(isManual(sch,x,w))return{p:x.p!==undefined?x.p:defPS(sch,w),sh:[],auto:false};
  const sh=(au&&au.sh)||[],p=(au&&au.p)||defPS(sch,w);return{p,sh,auto:!!(au&&(au.p||sh.length))};
 }
@@ -1070,7 +1071,10 @@ function rangeItems(y,m,list){
  const wd=d=>WD[new Date(y,m-1,d).getDay()];
  return out.map(x=>`${x.f}日(${wd(x.f)})${x.to>x.f?`〜${x.to}日(${wd(x.to)})`:""}　${esc(x.t)}`);
 }
-const boxHtml=(ny,nm,items)=>`<div class="box" style="${S("foot")}"><b>《${ny}年 ${nm}月の主な行事》</b><ul>${items.length?items.map(i=>`<li>${i}</li>`).join(""):"<li>（まだ入力がありません）</li>"}</ul></div>`;
+const boxHtml=(ny,nm,items,o)=>{o=o||{};const head=`<b>《${ny}年 ${nm}月の主な行事》</b>`,has=typeof o.ov==="string"&&o.ov.trim();
+ const lines=has?o.ov.split("\n").map(x=>x.trim()).filter(Boolean).map(esc):items;
+ if(o.edit)return `<div class="box bk vedit" style="${S("foot")}">${head}<textarea id="vnm" data-p="${o.path}" rows="${Math.max(3,lines.length)}" placeholder="（1行に1つ。ここを直すとこの枠だけ変わります。全部消すと自動に戻ります）">${lines.join("\n")}</textarea></div>`;
+ return `<div class="box" style="${S("foot")}">${head}<ul>${lines.length?lines.map(i=>`<li>${i}</li>`).join(""):"<li>（まだ入力がありません）</li>"}</ul></div>`};
 const tagOf=(t,l,both)=>both&&t&&!/年|部|\(小\)|\(中\)|（小）|（中）/.test(t)?t+"［"+l+"］":t;
 
 async function bStaffM(ymP=$("#pm").value,verArg,edit){
@@ -1088,9 +1092,9 @@ async function bStaffM(ymP=$("#pm").value,verArg,edit){
  return HD(`${y}年 ${m}月　行事予定表${ver?"　【"+ver+"】":""}`,NAMES[school])+
   `<table><colgroup><col style="width:8mm"><col style="width:11mm"><col><col style="width:38%"><col style="width:10mm">${mid?'<col style="width:13mm">':""}</colgroup>
   <thead><tr>${TH("日")}${TH("曜日")}${TH("学校行事等")}${TH("研修・出張・校外行事等")}${TH("給食")}${mid?TH("部活動"):""}</tr></thead><tbody>${r}</tbody></table>`+
-  (edit?`<div class="bk vedit" style="${S("foot")}"><b>【備考】</b><textarea id="vmemo" data-k="${ymP}" data-s="${school}" rows="${Math.max(2,String(E.memo||"").split("\n").length)}" placeholder="（ここをクリックして備考を入力できます）">${esc(String(E.memo||""))}</textarea></div>`:memo?`<div class="bk" style="${S("foot")}"><b>【備考】</b>${esc(memo)}</div>`:"")+boxHtml(ny,nm,rangeItems(ny,nm,nl));
+  (edit?`<div class="bk vedit" style="${S("foot")}"><b>【備考】</b><textarea id="vmemo" data-k="${ymP}" data-s="${school}" rows="${Math.max(2,String(E.memo||"").split("\n").length)}" placeholder="（ここをクリックして備考を入力できます）">${esc(String(E.memo||""))}</textarea></div>`:memo?`<div class="bk" style="${S("foot")}"><b>【備考】</b>${esc(memo)}</div>`:"")+boxHtml(ny,nm,rangeItems(ny,nm,nl),{ov:E.nextMain,edit,path:`${ROOT}/${school}/${ymP}/nextMain`});
 }
-async function bParentM(ymP=$("#pm").value){
+async function bParentM(ymP=$("#pm").value,edit){
  if(!ymP)return"<p>対象の月を選んでください</p>";
  const[y,m]=ymP.split("-").map(Number),nk=nextYm(ymP),[ny,nm]=nk.split("-").map(Number);
  const P=[`${ROOT}/elem/${ymP}`,`${ROOT}/mid/${ymP}`,`${ROOT}/common/${ymP}`,`${ROOT}/elem/${nk}`,`${ROOT}/mid/${nk}`,`${ROOT}/common/${nk}`,`${ROOT}/settings/elem`,`${ROOT}/settings/mid`,`${ROOT}/elem/${prevYm(ymP)}`,`${ROOT}/mid/${prevYm(ymP)}`,`${ROOT}/common/${prevYm(ymP)}`];
@@ -1109,7 +1113,7 @@ async function bParentM(ymP=$("#pm").value){
  return HD(`${y}年 ${m}月行事・下校予定時刻のお知らせ`,`${NAMES.both}<br>${td.getFullYear()}年${td.getMonth()+1}月${td.getDate()}日`)+
   `<table><colgroup><col style="width:7mm"><col style="width:10mm"><col><col style="width:9mm">${G.map(()=>'<col style="width:11.5mm">').join("")}</colgroup>
   <thead><tr>${TH("日")}${TH("曜日")}${TH("学校行事等")}${TH("給食")}${G.map(g=>TH(g+"年")).join("")}</tr></thead><tbody>${r}</tbody></table>
-  <div class="ft" style="${S("foot")}">《最終下校時刻》　小学部：${SE.last||"17:00"}　　中学部：${SM.last||"17:00"}</div>`+boxHtml(ny,nm,rangeItems(ny,nm,nl));
+  <div class="ft" style="${S("foot")}">《最終下校時刻》　小学部：${SE.last||"17:00"}　　中学部：${SM.last||"17:00"}</div>`+boxHtml(ny,nm,rangeItems(ny,nm,nl),{ov:E.nextMainP,edit,path:`${ROOT}/elem/${ymP}/nextMainP`});
 }
 async function bAnn(staff,o){
  o=o||{};const FY=o.fy||pfy,AS=o.asc||pAsc,ms=o.ms||monthsOf(FY),both=AS==="both";
@@ -1433,7 +1437,7 @@ async function renderView(){
  $("#vmw").hidden=!isM;$("#vyw").hidden=isM;$("#vm").value=vym;$("#vyl").textContent=`${vfy}年度`;
  let inner,doc,pgk,k0=1;
  try{
-  if(isM){doc=vAud==="s"?"staffM":"parentM";pgk="A4P";styDoc=doc;inner=await(vAud==="s"?bStaffM(vym,"",true):bParentM(vym))}
+  if(isM){doc=vAud==="s"?"staffM":"parentM";pgk="A4P";styDoc=doc;inner=await(vAud==="s"?bStaffM(vym,"",true):bParentM(vym,true))}
   else{
    const t=+vMode,ms=monthsOf(vfy).filter(k=>t===0||TERMS[t-1][2].includes(+k.slice(5)));
    doc=vAud==="s"?"annStaff":"annParent";pgk="B4L";styDoc=doc;k0=ms.length<=3?1.9:ms.length<=5?1.5:1;
@@ -1451,11 +1455,13 @@ $("#vpvs").addEventListener("click",e=>{
 });
 let vmt;
 $("#vpvs").addEventListener("input",e=>{
- const t=e.target;if(t.id!=="vmemo")return;
+ const t=e.target;if(t.id==="vnm"){clearTimeout(vmt);vmt=setTimeout(()=>dbSet(t.dataset.p,t.value.trim()||null),500);return}
+ if(t.id!=="vmemo")return;
  clearTimeout(vmt);vmt=setTimeout(()=>dbSet(`${ROOT}/${t.dataset.s}/${t.dataset.k}/memo`,t.value||null),500);
 });
 $("#vpvs").addEventListener("focusout",async e=>{
- const t=e.target;if(t.id!=="vmemo")return;
+ const t=e.target;if(t.id==="vnm"){clearTimeout(vmt);await dbSet(t.dataset.p,t.value.trim()||null);if(tab==="view")renderView();return}
+ if(t.id!=="vmemo")return;
  clearTimeout(vmt);const v=t.value,p=`${ROOT}/${t.dataset.s}/${t.dataset.k}/memo`;
  await dbSet(p,v||null);if(tab==="view")renderView();
 });
