@@ -555,8 +555,8 @@ const auto=(g,p)=>autoS(times,g,p);
    期末テスト（中学部）→ 1・2日目3限給食なし・3日目3限給食あり
    遠足・修学旅行・海洋体験・野外活動など → 対象学年だけ「しおりをご覧下さい」
    ※その日の時間割を手で変えた日（m=1）や、前から手で変えてあった日は、自動より手入力を優先します */
-const SHIORI="しおりをご覧下さい";
-const RX_END=/終業式|終了式|修了式/,RX_MID=/中間テスト|中間考査/,RX_FIN=/期末テスト|期末考査/,RX_TRIP=/遠足|修学旅行|海洋体験|野外活動|宿泊学習|校外学習/;
+const SHIORI="しおりをご覧下さい",INDIV="生徒により異なる";
+const RX_END=/式/,RX_ENDNG=/予行|練習|リハ|準備|前日|式場|開会|閉会|結団|解団|壮行|表彰|授賞|方式|形式|様式|公式|正式|図式|数式|株式|儀式/,RX_IND=/職場体験/,RX_MID=/中間テスト|中間考査/,RX_FIN=/期末テスト|期末考査/,RX_TRIP=/遠足|修学旅行|海洋体験|野外活動|宿泊学習|校外学習/;
 const RX_SKIP=/予備|雨天|延期|順延|中止/,RX_TRIPNG=/事前|事後|説明|結団|解団|壮行|下見|準備|報告|反省|総括|会議/,RX_TESTNG=/返却|範囲|結果|週間|対策|直前/;
 const NFKC=s=>String(s==null?"":s).normalize("NFKC");
 const plainT=s=>NFKC(s).replace(/[〈〉]/g,"");
@@ -566,6 +566,7 @@ function gradesIn(t){
  const s=NFKC(t),set=new Set();
  s.replace(/(?<![0-9])([1-9])\s*[〜~ー‐\-]\s*([1-9])\s*年(?!度)/g,(a,b,c)=>{for(let g=+b;g<=+c;g++)set.add(g);return a});
  s.replace(/(?<![0-9])([1-9](?:\s*[・･,、]\s*[1-9])*)\s*年(?!度)/g,(a,l)=>{l.split(/[・･,、]/).forEach(x=>set.add(+x.trim()));return a});
+ s.replace(/(?<![0-9])([1-9]{2,6})\s*年(?!度)(?![0-9])/g,(a,l)=>{[...l].forEach(x=>set.add(+x));return a});   /* 「12年」「34年」「56年」「57年(5年と7年)」のように数字をつなげた書き方 */
  if(/低学年/.test(s)){set.add(1);set.add(2)}
  if(/中学年/.test(s)){set.add(3);set.add(4)}
  if(/高学年/.test(s)){set.add(5);set.add(6)}
@@ -576,11 +577,11 @@ function dayNo(t){const s=NFKC(t);if(/最終日/.test(s))return 99;let m=s.match
 /* getEv(年,月,日) → その日の行事（／で区切った1件ずつ）の配列。データが未読込なら null */
 function autoInfo(sch,y,m,d,getEv){
  const sg=getEv(y,m,d);if(!sg)return null;
- const G=gradesOf(sch),out={p:null,sh:[]},hasT=(kind,t)=>!RX_SKIP.test(t)&&!RX_TESTNG.test(t)&&(kind==="mid"?RX_MID:RX_FIN).test(t);
+ const G=gradesOf(sch),out={p:null,sh:[],ind:[]},hasT=(kind,t)=>!RX_SKIP.test(t)&&!RX_TESTNG.test(t)&&(kind==="mid"?RX_MID:RX_FIN).test(t);
  for(const raw of sg){
   const t=plainT(raw);if(!t||RX_SKIP.test(t))continue;
   const so=schOf(t);if(so&&so!==sch)continue;
-  if(RX_END.test(t))out.p="c1";
+  if(RX_END.test(t)&&!RX_ENDNG.test(t))out.p="c1";   /* 〜式（始業式・入学式・卒業式など）は式校時＝給食なし */
   if(sch==="mid")for(const kind of["mid","fin"]){
    if(!hasT(kind,t))continue;
    let n=dayNo(t);
@@ -589,17 +590,18 @@ function autoInfo(sch,y,m,d,getEv){
      const pv=getEv(dt.getFullYear(),dt.getMonth()+1,dt.getDate());if(!pv||!pv.some(x=>hasT(kind,plainT(x))))break;n++}}
    out.p=kind==="mid"?(n>=2?"t2m":"t2"):(n>=3?"t3m":"t3");
   }
+  if(RX_IND.test(t)&&!RX_TRIPNG.test(t)){const gi=gradesIn(t),gs=gi.length?gi.filter(g=>G.includes(g)):G;gs.forEach(g=>{if(!out.ind.includes(g))out.ind.push(g)})}   /* 職場体験は下校時刻が生徒ごとに違う */
   if(RX_TRIP.test(t)&&!RX_TRIPNG.test(t)){const gi=gradesIn(t),gs=gi.length?gi.filter(g=>G.includes(g)):G;gs.forEach(g=>{if(!out.sh.includes(g))out.sh.push(g)})}
  }
  return out;
 }
 const isManual=(sch,x,w)=>!!(x&&x.m)||!!(x&&x.p!==undefined&&x.p!==defPS(sch,w));
 function eff(sch,x,w,au){x=x||{};
- if(au&&/^t/.test(au.p||"")&&!x.m)return{p:au.p,sh:au.sh||[],auto:true};   /* テスト日は、画面で手で変えた日(m=1)以外は自動を優先 */
- if(isManual(sch,x,w))return{p:x.p!==undefined?x.p:defPS(sch,w),sh:[],auto:false};
- const sh=(au&&au.sh)||[],p=(au&&au.p)||defPS(sch,w);return{p,sh,auto:!!(au&&(au.p||sh.length))};
+ if(au&&/^t/.test(au.p||"")&&!x.m)return{p:au.p,sh:au.sh||[],ind:au.ind||[],auto:true};   /* テスト日は、画面で手で変えた日(m=1)以外は自動を優先 */
+ if(isManual(sch,x,w))return{p:x.p!==undefined?x.p:defPS(sch,w),sh:[],ind:[],auto:false};
+ const sh=(au&&au.sh)||[],ind=(au&&au.ind)||[],p=(au&&au.p)||defPS(sch,w);return{p,sh,ind,auto:!!(au&&(au.p||sh.length||ind.length))};
 }
-const effT=(T,x,g,ef)=>{const v=((x&&x.o)||{})["g"+g];return v!==undefined?v:(ef.sh.includes(+g)?SHIORI:autoS(T,g,ef.p))};
+const effT=(T,x,g,ef)=>{const v=((x&&x.o)||{})["g"+g];return v!==undefined?v:(ef.sh.includes(+g)?SHIORI:(ef.ind||[]).includes(+g)?INDIV:autoS(T,g,ef.p))};
 const mkGet=src=>(y,m,d)=>{const q=src[y+"-"+pad(m)];if(!q)return null;const dd=pad(d),c=q.c&&q.c[dd],r=q.r&&q.r[dd];return[...segs(c&&c.e),...segs(r&&r.e)]};
 const getEvD=sch=>(y,m,d)=>{const k=y+"-"+pad(m);if(!D[k])return null;const dd=pad(d),c=(D[k].c||{})[dd];return[...segs(c&&c.e),...segs(recOf(k,sch,dd).e)]};
 const autoD=(sch,k,dd)=>{const[y,m]=k.split("-").map(Number);return autoInfo(sch,y,m,+dd,getEvD(sch))};
@@ -632,8 +634,8 @@ function fill(){
    const sub=[r.kx&&KXSHOW()?"出張：<br>"+segs(r.kx).map(esc).join("<br>"):"",r.k?"研修等："+esc(r.k):"",r.n?"注記："+esc(r.n):""].filter(Boolean).join("　");
    const cell=sch=>{
     const x=(dk[KEY[sch]]||{})[dd]||{},ef=effD(sch,k,dd),p=ef.p;
-    const tt=[...new Set(gradesOf(sch).map(g=>effT(TT[sch],x,g,ef)).filter(Boolean))],ts=tt.filter(v=>v!==SHIORI).sort(),shw=tt.includes(SHIORI);
-    const dt=(ts.length?(ts.length===1?ts[0]:ts[0]+"〜"+ts[ts.length-1])+" 下校":"")+(shw?(ts.length?"／一部しおり":"しおり参照"):"")+(ef.auto?"（自動）":"");
+    const tt=[...new Set(gradesOf(sch).map(g=>effT(TT[sch],x,g,ef)).filter(Boolean))],ts=tt.filter(v=>v!==SHIORI&&v!==INDIV).sort(),shw=tt.includes(SHIORI),iw=tt.includes(INDIV);
+    const dt=(ts.length?(ts.length===1?ts[0]:ts[0]+"〜"+ts[ts.length-1])+" 下校":"")+(shw?(ts.length?"／一部しおり":"しおり参照"):"")+(iw?(ts.length||shw?"／一部生徒により異なる":"生徒により異なる"):"")+(ef.auto?"（自動）":"");
     const meal=mealOf(x,p);
     return `<td><select class="ip" data-s="${sch}">${perOpts(sch,p).map(([v])=>`<option value="${v}"${v===p||(v==="6"&&isM5(p))?" selected":""}>${PLS(sch,v)}</option>`).join("")}</select><div class="dt">${dt}</div></td><td><button class="ml${x.l?" ov":""}" data-s="${sch}" type="button" title="タップで 自動→○→×">${meal||"―"}</button></td>`;
    };
@@ -706,9 +708,10 @@ function bulkUI(sch,other){
  bkDraw(sch);
 }
 const shFor=(sch,p)=>{const a=AUTOCTX[sch]||{p:null,sh:[]};return p===(a.p||defPS(sch,AUTOCTX.w))?a.sh:[]};
-function edTimes(sch,p,o,sh){
- sh=sh||[];
- $("#ed-g-"+sch).innerHTML=gradesOf(sch).map(g=>{const sg=sh.includes(g),df=sg?SHIORI:autoS(TT[sch],g,p),tx=p==="x"||sg;
+const indFor=(sch,p)=>{const a=AUTOCTX[sch]||{p:null,ind:[]};return p===(a.p||defPS(sch,AUTOCTX.w))?(a.ind||[]):[]};
+function edTimes(sch,p,o,sh,ind){
+ sh=sh||[];ind=ind||[];
+ $("#ed-g-"+sch).innerHTML=gradesOf(sch).map(g=>{const sg=sh.includes(g),ig=ind.includes(g),df=sg?SHIORI:ig?INDIV:autoS(TT[sch],g,p),tx=p==="x"||sg||ig;
   return `<label>${g}年<input type="${tx?"text":"time"}" ${p==="x"?'placeholder="例 13:30" ':''}data-g="${g}" data-def="${esc(df)}" value="${esc(o["g"+g]!==undefined?o["g"+g]:df)}"></label>`}).join("");
  updSum(sch);
  /* 「その他」は決まった時刻がないので、下校時刻の入力欄を開いて自由に入れられるようにする */
@@ -738,14 +741,14 @@ function openDay(dd,k){
  edDay=dd;edYm=k||ym;const[y,m]=edYm.split("-").map(Number),w=new Date(y,m-1,+dd).getDay();
  $("#ed-t").textContent=`${m}月${+dd}日（${WD[w]}）`;
  SCH2.forEach(sch=>{
-  const r=recOf(edYm,sch,dd),au=autoD(sch,edYm,dd),ef=eff(sch,r,w,au),p=ef.p,sel=$("#ed-p-"+sch);AUTOCTX[sch]={p:au&&au.p||null,sh:au?au.sh:[]};AUTOCTX.w=w;
+  const r=recOf(edYm,sch,dd),au=autoD(sch,edYm,dd),ef=eff(sch,r,w,au),p=ef.p,sel=$("#ed-p-"+sch);AUTOCTX[sch]={p:au&&au.p||null,sh:au?au.sh:[],ind:au?(au.ind||[]):[]};AUTOCTX.w=w;
   sel.innerHTML=perOpts(sch,p,true).map(([v])=>`<option value="${v}">${PLS(sch,v)}</option>`).join("");sel.value=p;pchips(sch);
   $("#ed-pd-"+sch).textContent=(PD[p]||"")+(ef.auto?"　【行事名から自動で設定】":"");
   seg("#ed-l-"+sch,mealOpts(sch,mealOf),r.l||"");
   if(sch==="mid")seg("#ed-b-mid",mealOpts("mid",clubOf),r.b||"");
-  edTimes(sch,p,r.o||{},ef.sh);
+  edTimes(sch,p,r.o||{},ef.sh,ef.ind);
   sel.onchange=()=>{
-   edTimes(sch,sel.value,{},shFor(sch,sel.value));$("#ed-pd-"+sch).textContent=PD[sel.value]||"";
+   edTimes(sch,sel.value,{},shFor(sch,sel.value),indFor(sch,sel.value));$("#ed-pd-"+sch).textContent=PD[sel.value]||"";
    seg("#ed-l-"+sch,mealOpts(sch,mealOf),segVal("#ed-l-"+sch));
    if(sch==="mid")seg("#ed-b-mid",mealOpts("mid",clubOf),segVal("#ed-b-mid"));
   };
