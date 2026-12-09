@@ -1176,7 +1176,7 @@ async function bParentM(ymP=$("#pm").value,edit){
 const SHORT_PAREN=/^(AM|PM|am|pm|午前|午後|終日|\d{1,2}[:：]\d{2}.*|[小中]+別?|[小中]学?[部校生]?|全校|全|.*限.*|.*[0-9０-９]+(・[0-9０-９]+)*(〜[0-9０-９]+)?年生?.*)$/;
 function shortEv(t){
  let r=String(t||"").replace(/［[小中]］/g,"")
-  .replace(/[(（]([^()（）]*)[)）]/g,(m,x)=>SHORT_PAREN.test(x.trim())?"":m)
+  .replace(/[(（][^()（）]*[)）]/g,"").replace(/[(（][^()（）]*[)）]/g,"")
   .replace(/\d{1,2}[:：]\d{2}(\s*[〜~-]\s*\d{1,2}[:：]\d{2})?/g,"")
   .replace(/[0-9０-９]{1,2}限(目)?/g,"")
   .replace(/^[小中]学部[ 　・]+/,"").replace(/[ 　・]+[小中]学部$/,"")
