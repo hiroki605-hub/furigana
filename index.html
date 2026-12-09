@@ -261,6 +261,38 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
 #namebox button{font-size:16px;padding:8px 22px;border:0;border-radius:8px;background:var(--ac);color:#fff;cursor:pointer}
 #usr{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 14px 12px;margin:10px 0}
 #usr input{font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+
+/* ---- 閲覧：行の高さを中身に合わせる（文字を縮めない）。出張の欄の幅は毎月同じ ---- */
+.page.vfree{height:auto!important}
+.page.vfree .pc{height:auto;overflow:visible}
+.page.vfree th,.page.vfree td{height:auto!important}
+.page.vfree .cf{height:auto!important;min-height:7mm;font-size:100%!important}
+.page.vfree col[style*="38%"]{width:42%!important}
+.schsw[hidden]{display:none}
+/* ---- 日の入力画面（大きく・見やすく） ---- */
+#ed .sheet{max-width:1100px;width:96vw;padding:0 20px 0}
+#ed .sh-h{position:sticky;top:0;z-index:4;background:var(--card);padding:12px 0 8px;margin:0}
+#ed .sh-h b{font-size:24px}#ed .sh-h button{font-size:20px;padding:8px 18px}
+.edtabs{display:flex;gap:8px;margin:2px 0 6px}
+.edtabs button{flex:1;font:inherit;font-size:18px;font-weight:bold;padding:13px 8px;border:2px solid var(--line);border-radius:10px;background:#f1f3ef;color:var(--mut);cursor:pointer}
+.edtabs button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+#ed .epane[hidden]{display:none}
+#ed h5.sec{font-size:18px;margin:20px 0 6px}
+#ed .hint{font-size:14px}
+#ed label.l{font-size:16px;font-weight:bold}
+#ed input,#ed textarea,#ed select{font-size:18px}
+#ed #ed-in{min-height:120px;font-size:20px}
+#ed #ed-disp{font-size:18px;padding:12px 22px}
+#ed .chips button{font-size:15px;padding:8px 14px}
+#ed .resgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:900px){#ed .resgrid{grid-template-columns:1fr}}
+#ed .res{margin-top:0}
+#ed .res textarea{min-height:130px}
+#ed .tools{flex-wrap:wrap}
+#ed .tools button{font-size:13px}
+#ed .card{padding:12px 14px}
+#ed .card h4{font-size:19px}
+#ed #ed-ok{font-size:20px;padding:16px;margin:14px 0 0;position:sticky;bottom:0}
 </style>
 <style id="pgcss"></style>
 </head>
@@ -269,7 +301,7 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
 <div id="toast" hidden></div>
 <header>
  <h1>行事予定 共有ツール</h1>
- <div class="tabs"><button id="t-elem" class="on">小学校</button><button id="t-mid">中学校</button></div>
+ <div class="tabs" style="display:none"><button id="t-elem" class="on">小学校</button><button id="t-mid">中学校</button></div>
  <span id="who"></span><button id="reqbtn" class="hbtn" type="button" hidden>📝 行事の追加をお願い</button><button id="admbtn" class="hbtn" type="button" hidden>🔑 管理者</button><button id="inbtn" class="hbtn" type="button" hidden>📥 依頼（0）</button><button id="trbtn" type="button" hidden>🔄 出張を更新</button>
  <span id="st"></span>
 </header>
@@ -296,6 +328,7 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
    <span class="seg" id="vmode"><button data-v="m" class="on">月ごと</button><button data-v="1">1学期</button><button data-v="2">2学期</button><button data-v="3">3学期</button><button data-v="0">年間</button></span>
    <span id="vmw"><button id="vp">◀</button> <input type="month" id="vm"> <button id="vn">▶</button></span>
    <span id="vyw" hidden><button id="vyp">◀</button> <b id="vyl"></b> <button id="vyn">▶</button></span>
+   <span class="seg schsw" id="vsch"><button type="button" data-v="elem" class="on">小学校</button><button type="button" data-v="mid">中学校</button></span>
    <span class="seg" id="vaud"><button data-v="s" class="on">職員用</button><button data-v="p">保護者用</button></span>
    <button id="vref" title="最新の入力を読み込み直す">↻ 更新</button>
   </div>
@@ -303,7 +336,7 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
   <div id="vpvw"><div id="vpvh"><div id="vpvs"></div></div></div>
  </div>
  <div id="mview" hidden>
-  <div class="bar stk" style="padding-left:0"><button id="prev">◀</button> <input type="month" id="ym"> <button id="next">▶</button><span class="seg" id="mcnt" style="margin-left:8px"><button data-v="1">1か月</button><button data-v="2">2か月</button><button data-v="3">3か月</button></span><span id="mscl" class="seg" hidden><button id="mleft" type="button">◀ 左へ</button><button id="mright" type="button">右へ ▶</button></span><label style="margin-left:10px;white-space:nowrap;cursor:pointer"><input type="checkbox" id="kxshow" style="width:18px;height:18px;vertical-align:-3px"> 出張の先生を表示</label><span class="hint" style="margin:0 0 0 8px">時間割と給食は、この表で小・中とも直接変えられます。行事は日付の行をタップして入力し、「振り分ける」で小・中・共通を選びます。</span></div>
+  <div class="bar stk" style="padding-left:0"><span class="seg schsw"><button type="button" data-v="elem" class="on">小学校</button><button type="button" data-v="mid">中学校</button></span> <button id="prev">◀</button> <input type="month" id="ym"> <button id="next">▶</button><span class="seg" id="mcnt" style="margin-left:8px"><button data-v="1">1か月</button><button data-v="2">2か月</button><button data-v="3">3か月</button></span><span id="mscl" class="seg" hidden><button id="mleft" type="button">◀ 左へ</button><button id="mright" type="button">右へ ▶</button></span><label style="margin-left:10px;white-space:nowrap;cursor:pointer"><input type="checkbox" id="kxshow" style="width:18px;height:18px;vertical-align:-3px"> 出張の先生を表示</label><span class="hint" style="margin:0 0 0 8px">時間割と給食は、この表で小・中とも直接変えられます。行事は日付の行をタップして入力し、「振り分ける」で小・中・共通を選びます。</span></div>
   <div id="mcols"></div>
  </div>
  <div id="pview" hidden>
@@ -343,6 +376,7 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
   </details>
  </div>
  <div id="sview" hidden>
+  <div class="bar" style="padding-left:0;margin-bottom:6px"><b>設定の対象：</b><span class="seg schsw"><button type="button" data-v="elem" class="on">小学校</button><button type="button" data-v="mid">中学校</button></span><span class="hint" style="margin:0">下校時刻・職員名・出張の更新は、ここで選んだ学校の分です</span></div>
   <div id="usr">
    <h3>あなたの名前・管理者</h3>
    <div class="popt"><label>名前（行事を入れた人として記録されます）</label><input id="u-name" style="width:160px"> <button class="bigbtn" id="u-save" type="button">変更</button></div>
@@ -382,39 +416,57 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
  </div>
 </main>
 <div id="ed" hidden><div class="sheet">
- <div class="sh-h"><button id="ed-prev">◀</button><b id="ed-t"></b><button id="ed-next">▶</button><button id="ed-x">✕</button></div>
- <div id="ed-own" class="hint" style="margin:6px 2px"></div>
- <h5 class="sec">時間割・給食（小学校と中学校を、ここでまとめて入れられます）</h5>
- <div class="cards">
-  <section class="card" data-s="elem"><h4>小学校</h4>
-   <label class="l">時間割</label><select id="ed-p-elem"></select><div class="hint" id="ed-pd-elem"></div><div class="dsum" id="ed-dt-elem"></div>
-   <label class="l">給食</label><div class="seg" id="ed-l-elem"></div>
-   <details style="margin-top:8px"><summary>下校時刻を学年ごとに変える</summary><div class="gg" id="ed-g-elem"></div></details>
-  </section>
-  <section class="card" data-s="mid"><h4>中学校</h4>
-   <label class="l">時間割</label><select id="ed-p-mid"></select><div class="hint" id="ed-pd-mid"></div><div class="dsum" id="ed-dt-mid"></div>
-   <label class="l">給食</label><div class="seg" id="ed-l-mid"></div>
-   <label class="l">部活動</label><div class="seg" id="ed-b-mid"></div>
-   <details style="margin-top:8px"><summary>下校時刻を学年ごとに変える</summary><div class="gg" id="ed-g-mid"></div></details>
-  </section>
+ <div class="sh-h"><button id="ed-prev" title="前の日">◀</button><b id="ed-t"></b><button id="ed-next" title="次の日">▶</button><button id="ed-x" title="閉じる">✕</button></div>
+ <div id="ed-own" class="hint" style="margin:2px 2px 6px"></div>
+ <div class="edtabs"><button type="button" data-ep="ev" class="on">① 行事・予定</button><button type="button" data-ep="tt">② 時間割・給食・下校時刻</button></div>
+
+ <div class="epane" data-ep="ev">
+  <h5 class="sec">行事を入力して「振り分ける」</h5>
+  <div class="hint">「／」で区切ると複数入れられます。一部だけ振り分けたいときは、その文字をなぞって選んでから押します。</div>
+  <textarea id="ed-in" placeholder="例：人権集会(AM)／職員会議／9年学力診断テスト"></textarea>
+  <div class="chips sug" id="ed-sug" hidden></div>
+  <div class="tools" style="margin-top:8px"><button id="ed-disp" type="button">選んだ部分を振り分ける ▶</button></div>
+  <div class="chips" id="ed-chips"><button data-add="全校朝会">全校朝会</button><button data-add="職員会議">職員会議</button><button data-add="委員会">委員会</button><button data-add="クラブ">クラブ</button><button data-add="個人懇談">個人懇談</button><button data-add="人権集会">人権集会</button><button data-add="学校閉庁日">学校閉庁日</button><button data-add="振替休業日">振替休業日</button></div>
+  <details style="margin-top:8px"><summary>過去に入力した行事から選ぶ</summary>
+   <input id="ed-hq" placeholder="文字で絞り込み（例：会議）" style="margin-top:6px">
+   <div class="chips" id="ed-hist"></div><div class="hint">押すと、上の入力枠に追加されます。</div></details>
+
+  <h5 class="sec">いま入っている行事（直接直せます）</h5>
+  <div class="hint">〈 〉で囲んだ部分は、保護者用には出ません。</div>
+  <div class="resgrid">
+   <div class="res" data-s="elem"><label class="l">小学校</label><textarea id="ed-e-elem"></textarea><div class="tools"><button class="hb" type="button" data-t="#ed-e-elem">選んだ文字を保護者用に出さない</button><button class="rb2" type="button" data-t="#ed-e-elem">保護者用に戻す</button></div></div>
+   <div class="res" data-s="mid"><label class="l">中学校</label><textarea id="ed-e-mid"></textarea><div class="tools"><button class="hb" type="button" data-t="#ed-e-mid">選んだ文字を保護者用に出さない</button><button class="rb2" type="button" data-t="#ed-e-mid">保護者用に戻す</button></div></div>
+   <div class="res" data-s="both"><label class="l">小中共通</label><textarea id="ed-c"></textarea><div class="tools"><button class="hb" type="button" data-t="#ed-c">選んだ文字を保護者用に出さない</button><button class="rb2" type="button" data-t="#ed-c">保護者用に戻す</button></div></div>
+  </div>
+
+  <h5 class="sec">研修・出張・注記</h5>
+  <div class="cards">
+   <section class="card" data-s="elem"><h4>小学校</h4>
+    <label class="l">研修・出張・校外行事等</label><input id="ed-k-elem" list="dl-k"><div class="hint" id="ed-kx-elem"></div>
+    <label class="l">注記（司書・業務支援など）</label><input id="ed-n-elem" list="dl-n"></section>
+   <section class="card" data-s="mid"><h4>中学校</h4>
+    <label class="l">研修・出張・校外行事等</label><input id="ed-k-mid" list="dl-k"><div class="hint" id="ed-kx-mid"></div>
+    <label class="l">注記（司書・業務支援など）</label><input id="ed-n-mid" list="dl-n"></section>
+  </div>
+  <datalist id="dl-k"></datalist><datalist id="dl-n"></datalist>
  </div>
- <h5 class="sec">行事・予定を入れる（小学校・中学校・共通を、ここでまとめて入力）</h5>
- <div class="hint">① 下の枠に入力　② 振り分けたい文をなぞって選ぶ（選ばなければ全部）　③「振り分ける」を押して、反映先と保護者用への出し方を選びます。</div>
- <textarea id="ed-in" placeholder="例：人権集会(AM)／職員会議／9年学力診断テスト"></textarea>
- <div class="chips sug" id="ed-sug" hidden></div>
- <div class="tools" style="margin-top:6px"><button id="ed-disp" type="button">選んだ部分を振り分ける ▶</button></div>
- <div class="chips" id="ed-chips"><button data-add="全校朝会">全校朝会</button><button data-add="職員会議">職員会議</button><button data-add="委員会">委員会</button><button data-add="クラブ">クラブ</button><button data-add="個人懇談">個人懇談</button><button data-add="人権集会">人権集会</button><button data-add="学校閉庁日">学校閉庁日</button><button data-add="振替休業日">振替休業日</button></div>
- <details style="margin-top:8px"><summary>過去に入力した行事から選ぶ</summary>
-  <input id="ed-hq" placeholder="文字で絞り込み（例：会議）" style="margin-top:6px">
-  <div class="chips" id="ed-hist"></div><div class="hint">押すと、上の入力枠に追加されます。</div></details>
- <h5 class="sec">振り分けた結果（直接直すこともできます）</h5>
- <div class="hint">〈 〉で囲んだ部分は、保護者用には出ません。</div>
- <div class="res" data-s="elem"><label class="l">小学校の会議資料に出る行事</label><textarea id="ed-e-elem"></textarea><div class="tools"><button class="hb" type="button" data-t="#ed-e-elem">選んだ文字を保護者用に出さない</button><button class="rb2" type="button" data-t="#ed-e-elem">保護者用に戻す</button></div></div>
- <div class="res" data-s="mid"><label class="l">中学校の会議資料に出る行事</label><textarea id="ed-e-mid"></textarea><div class="tools"><button class="hb" type="button" data-t="#ed-e-mid">選んだ文字を保護者用に出さない</button><button class="rb2" type="button" data-t="#ed-e-mid">保護者用に戻す</button></div></div>
- <div class="res" data-s="both"><label class="l">小中共通（小学校・中学校の両方の会議資料に出る）</label><textarea id="ed-c"></textarea><div class="tools"><button class="hb" type="button" data-t="#ed-c">選んだ文字を保護者用に出さない</button><button class="rb2" type="button" data-t="#ed-c">保護者用に戻す</button></div></div>
- <label class="l">研修・出張・校外行事等（<span class="sn"></span>の分）</label><input id="ed-k" list="dl-k">
- <label class="l">注記（司書・業務支援など）（<span class="sn"></span>の分）</label><input id="ed-n" list="dl-n"><datalist id="dl-k"></datalist><datalist id="dl-n"></datalist>
- <button id="ed-ok">完了</button>
+
+ <div class="epane" data-ep="tt" hidden>
+  <div class="cards">
+   <section class="card" data-s="elem"><h4>小学校</h4>
+    <label class="l">時間割</label><select id="ed-p-elem"></select><div class="hint" id="ed-pd-elem"></div><div class="dsum" id="ed-dt-elem"></div>
+    <label class="l">給食</label><div class="seg" id="ed-l-elem"></div>
+    <details style="margin-top:8px"><summary>下校時刻を学年ごとに変える</summary><div class="gg" id="ed-g-elem"></div></details>
+   </section>
+   <section class="card" data-s="mid"><h4>中学校</h4>
+    <label class="l">時間割</label><select id="ed-p-mid"></select><div class="hint" id="ed-pd-mid"></div><div class="dsum" id="ed-dt-mid"></div>
+    <label class="l">給食</label><div class="seg" id="ed-l-mid"></div>
+    <label class="l">部活動</label><div class="seg" id="ed-b-mid"></div>
+    <details style="margin-top:8px"><summary>下校時刻を学年ごとに変える</summary><div class="gg" id="ed-g-mid"></div></details>
+   </section>
+  </div>
+ </div>
+ <button id="ed-ok">完了（保存して閉じる）</button>
 </div></div>
 <div id="rqm" class="rqm" hidden><div class="rbox">
  <h4>📝 行事の追加をお願いする</h4>
@@ -794,11 +846,9 @@ function openDay(dd,k){
  });
  const cr=recOf(edYm,school,dd);
  $("#ed-in").value="";$("#ed-sug").innerHTML="";$("#ed-sug").hidden=true;$("#ed-e-elem").value=recOf(edYm,"elem",dd).e||"";$("#ed-e-mid").value=recOf(edYm,"mid",dd).e||"";
- document.querySelectorAll("#ed .sn").forEach(x=>x.textContent=SCHOOLS[school]);
- $("#ed-k").value=cr.k||"";$("#ed-n").value=cr.n||"";ownDraw();
- {let kd=$("#ed-kx");if(!kd){kd=document.createElement("div");kd.id="ed-kx";kd.className="hint";$("#ed-k").after(kd)}kd.textContent=cr.kx?"出張（スプレッドシートから自動）："+cr.kx:""}
- const c=((D[edYm]||{c:{}}).c||{})[dd];edCOrig=(c&&c.e)||"";$("#ed-c").value=edCOrig;loadHist();
- $("#ed").hidden=false;$("#ed .sheet").scrollTop=0;
+ SCH2.forEach(sc=>{const q=recOf(edYm,sc,dd);$("#ed-k-"+sc).value=q.k||"";$("#ed-n-"+sc).value=q.n||"";$("#ed-kx-"+sc).textContent=q.kx?"出張（スプレッドシートから自動）："+q.kx:""});ownDraw();
+  const c=((D[edYm]||{c:{}}).c||{})[dd];edCOrig=(c&&c.e)||"";$("#ed-c").value=edCOrig;loadHist();
+ edPane("ev");$("#ed").hidden=false;$("#ed .sheet").scrollTop=0;
  if(matchMedia("(hover:hover)").matches)$("#ed-in").focus({preventScroll:true});
 }
 $("#ed").addEventListener("input",e=>{const g=e.target.closest(".gg");if(g)updSum(g.id.replace("ed-g-",""))});
@@ -808,7 +858,7 @@ async function saveDay(){
  const dd=edDay,[y,m]=edYm.split("-").map(Number),w=new Date(y,m-1,+dd).getDay(),ps=[];
  SCH2.forEach(sch=>{
   const old=recOf(edYm,sch,dd),cu=sch===school,selv=$("#ed-p-"+sch).value,ac=AUTOCTX[sch]||{p:null,sh:[]},ap=ac.p||defPS(sch,w),mf=selv!==ap,p=mf?selv:defPS(sch,w);
-  const e=$("#ed-e-"+sch).value.trim(),k=cu?$("#ed-k").value.trim():(old.k||""),nn=cu?$("#ed-n").value.trim():(old.n||"");
+  const e=$("#ed-e-"+sch).value.trim(),k=$("#ed-k-"+sch).value.trim(),nn=$("#ed-n-"+sch).value.trim();
   const l=segVal("#ed-l-"+sch),b=sch==="mid"?segVal("#ed-b-mid"):(old.b||""),o={};
   $("#ed-g-"+sch).querySelectorAll("input").forEach(i=>{if(i.value&&i.value!==i.dataset.def)o["g"+i.dataset.g]=i.value});
   const hasO=Object.keys(o).length,v={p,e};
@@ -856,6 +906,8 @@ $("#mcols").addEventListener("click",e=>{
  if(ml){const sch=ml.dataset.s,r=recOf(tr.dataset.k,sch,tr.dataset.d);patchDay(tr.dataset.k,tr.dataset.d,{l:{"":"o","o":"x","x":""}[r.l||""]},sch);return}
  openDay(tr.dataset.d,tr.dataset.k);
 });
+function edPane(p){document.querySelectorAll("#ed .epane").forEach(x=>x.hidden=x.dataset.ep!==p);document.querySelectorAll("#ed .edtabs button").forEach(b=>b.classList.toggle("on",b.dataset.ep===p))}
+document.querySelector("#ed .edtabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)edPane(b.dataset.ep)});
 $("#ed-ok").onclick=closeDay;$("#ed-x").onclick=closeDay;
 $("#ed-prev").onclick=()=>moveDay(-1);$("#ed-next").onclick=()=>moveDay(1);
 $("#ed-chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;const t=$("#ed-in"),v=t.value.trim();t.value=v?v+SEP+b.dataset.add:b.dataset.add};
@@ -874,9 +926,10 @@ function go(s){ym=s;subscribe();window.scrollTo(0,0)}
 $("#ym").addEventListener("change",e=>e.target.value&&go(e.target.value));
 $("#prev").onclick=()=>{let[y,m]=ym.split("-").map(Number);m--;if(m<1){m=12;y--}go(y+"-"+pad(m))};
 $("#next").onclick=()=>go(nextYm(ym));
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".schsw button");if(b&&b.dataset.v!==school)$("#t-"+b.dataset.v).click()});
 ["elem","mid"].forEach(s=>$("#t-"+s).onclick=()=>{
  school=s;document.body.classList.toggle("mid",s==="mid");
- $("#t-elem").classList.toggle("on",s==="elem");$("#t-mid").classList.toggle("on",s==="mid");subscribe();if(!$("#aview").hidden)annSub();showPo();if(tab==="view")renderView();
+ $("#t-elem").classList.toggle("on",s==="elem");$("#t-mid").classList.toggle("on",s==="mid");document.querySelectorAll(".schsw button").forEach(b=>b.classList.toggle("on",b.dataset.v===s));subscribe();if(!$("#aview").hidden)annSub();showPo();if(tab==="view")renderView();
 });
 
 /* ---- 学期・年間（4月〜翌3月） ---- */
@@ -1543,7 +1596,7 @@ async function renderView(){
  }catch(e){inner="<p>"+esc(e.message||e)+"</p>";pgk=pgk||"A4P"}
  if(tok!==vTok)return;
  $("#vpvs").innerHTML=`<div class="page pg${pgk}" id="vpg" style="--k:1"><div class="pc">${inner}</div></div>`;
- fitEl($("#vpg"),k0);fitCells($("#vpg"));scaleView();hideTip();updVHead();
+ {const pg=$("#vpg");pg.classList.add("vfree");pg.style.setProperty("--k",k0);pg.style.setProperty("--rk",1)}$("#vsch").hidden=!isM;scaleView();hideTip();updVHead();
 }
 
 /* ---- マウスを乗せた日の詳細（ふきだし）。スマホではタップで出る ---- */
