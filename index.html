@@ -1188,7 +1188,12 @@ async function bAnn(staff,o){
  const get=sch=>(sch==="elem"&&AS==="mid")||(sch==="mid"&&AS==="elem")?Promise.resolve(ms.map(()=>({}))):Promise.all(ms.map(k=>dbGet(`${ROOT}/${sch}/${k}`)));
  const[EL,MI,CO]=await Promise.all([get("elem"),get("mid"),Promise.all(ms.map(k=>dbGet(`${ROOT}/common/${k}`)))]);
  const f=t=>staff?plain(t):pubText(t);
- const evA=(i,dd)=>[...segs(CO[i][dd]&&CO[i][dd].e).map(f),...segs(EL[i][dd]&&EL[i][dd].e).map(f).map(t=>tagOf(t,"小",both)),...segs(MI[i][dd]&&MI[i][dd].e).map(f).map(t=>tagOf(t,"中",both))].filter(Boolean);
+ const evA=(i,dd)=>{
+  const co=segs(CO[i][dd]&&CO[i][dd].e).map(f),el=segs(EL[i][dd]&&EL[i][dd].e).map(f),mi=segs(MI[i][dd]&&MI[i][dd].e).map(f);
+  if(!both)return[...co,...el,...mi].filter(Boolean);
+  const same=el.filter(t=>mi.includes(t));   /* 小中で同じ行事は1つにまとめる */
+  return[...co,...same,...el.filter(t=>!same.includes(t)).map(t=>tagOf(t,"小",true)),...mi.filter(t=>!same.includes(t)).map(t=>tagOf(t,"中",true))].filter(Boolean);
+ };
  const ev=(i,dd)=>evA(i,dd).map(esc).join("<br>");
  /* 閲覧用：行事の名前だけにする（時間・何限・対象は、マウスを乗せたときの詳細に出す） */
  const evS=(i,dd)=>[...new Set(evA(i,dd).map(shortEv))].filter(Boolean).map(esc).join("<br>");
@@ -1533,7 +1538,7 @@ async function renderView(){
   else{
    const t=+vMode,ms=monthsOf(vfy).filter(k=>t===0||TERMS[t-1][2].includes(+k.slice(5)));
    doc=vAud==="s"?"annStaff":"annParent";pgk="B4L";styDoc=doc;k0=ms.length<=3?1.9:ms.length<=5?1.5:1;
-   inner=await bAnn(vAud==="s",{fy:vfy,asc:school,ms,label:t?TERMS[t-1][1]:"",short:true});
+   inner=await bAnn(vAud==="s",{fy:vfy,asc:"both",ms,label:t?TERMS[t-1][1]:"",short:true});
   }
  }catch(e){inner="<p>"+esc(e.message||e)+"</p>";pgk=pgk||"A4P"}
  if(tok!==vTok)return;
