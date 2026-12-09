@@ -205,6 +205,14 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
 .rqm .rbtn button.pri,.rqm .rr button.pri{background:var(--ac);color:#fff}
 .rqm .rc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;background:#fafbf9}
 .rqm .rm{font-size:12px;color:var(--mut)}
+.rqm .rtype{display:flex;gap:8px;margin:8px 0 4px}
+.rqm .rtype button{flex:1;font:inherit;font-size:15px;font-weight:bold;padding:12px 8px;border-radius:10px;border:2px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer}
+.rqm .rtype button.on{background:var(--ac);color:#fff}
+.rqm .r2{display:flex;gap:10px}.rqm .r2>div{flex:1}
+.rqm label.ck{display:flex;align-items:center;gap:8px;font-size:16px;margin:12px 0 0}
+.rqm label.ck input{width:20px;height:20px}
+.rqm .st{display:inline-block;font-size:12px;font-weight:bold;padding:2px 8px;border-radius:10px;margin-left:6px;background:#fdecc8;color:#8a5a00}
+.rqm .st.ok{background:#d9efe3;color:#1f6b4d}
 .rqm .rr{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .rqm .rr button{font:inherit;font-size:14px;padding:7px 14px;border-radius:8px;border:1px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer}
 #disp #disp-ok{background:var(--ac);color:#fff}#disp #disp-ok:disabled{opacity:.35;cursor:default}
@@ -316,14 +324,14 @@ html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;pri
 <header>
  <h1>行事予定 共有ツール</h1>
  <div class="tabs" style="display:none"><button id="t-elem" class="on">小学校</button><button id="t-mid">中学校</button></div>
- <span id="who"></span><button id="reqbtn" class="hbtn" type="button" hidden>📝 行事の追加をお願い</button><button id="admbtn" class="hbtn" type="button" hidden>🔑 管理者</button><button id="inbtn" class="hbtn" type="button" hidden>📥 依頼（0）</button>
+ <span id="who"></span><button id="reqbtn" class="hbtn" type="button" hidden>📝 行事・出張等のお願い</button><button id="admbtn" class="hbtn" type="button" hidden>🔑 管理者</button><button id="inbtn" class="hbtn" type="button" hidden>📥 依頼（0）</button>
  <span id="st"></span>
 </header>
 <nav id="tabs"><button data-tab="in" class="on">入力</button><button data-tab="view">閲覧</button><button data-tab="print">印刷・保存</button><button data-tab="set">設定</button><button class="ur" id="undo" title="元に戻す（Ctrl+Z）">↶ 戻る</button><button class="ur" id="redo" title="やり直す（Ctrl+Y）">↷ 進む</button></nav>
 <main>
  <div id="seedbar" hidden><b>2026年度の年間行事計画（PDF）を取り込めます</b><div>小学校・中学校・共通の行事と、休みの日がまとめて入ります。</div><button id="seedb2">取り込む</button><button id="seedx">あとで</button></div>
  <div id="subin" hidden></div>
-  <div id="nonadm" hidden><div class="nacard"><h3>行事の追加は、管理者に送ってください</h3><p>行事名・何時間目・使う場所などを入力して送ると、管理者に届きます。管理者が確認して、予定に入れます。</p><button id="na-req" class="hbtn" type="button" style="font-size:16px;padding:10px 18px">📝 行事の追加をお願いする</button><p class="hint">いまの予定は、上の「閲覧」からいつでも確認できます。</p></div></div>
+  <div id="nonadm" hidden><div class="nacard"><h3>行事の追加・出張等の連絡は、管理者に送ってください</h3><p>「行事を入れる」か「出張・年休・特休（時間割変更のお願い）」を選んで入力すると、管理者に届きます。管理者が確認して、予定や時間割に反映します。自分が送ったものは、あとからいつでも見られます。</p><button id="na-req" class="hbtn" type="button" style="font-size:16px;padding:10px 18px">📝 行事・出張等をお願いする</button><p class="hint">いまの予定は、上の「閲覧」からいつでも確認できます。</p></div></div>
  <div id="guide"></div>
  <div id="aview" hidden>
   <div class="stk">
@@ -484,22 +492,34 @@ html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;pri
  <button id="ed-ok">完了（保存して閉じる）</button>
 </div></div>
 <div id="rqm" class="rqm" hidden><div class="rbox">
- <h4>📝 行事の追加をお願いする</h4>
- <p class="hint">入力して送ると、管理者に届きます。管理者が内容を確認して、予定に追加します。</p>
- <label>日にち（必須）</label><input type="date" id="rq-d">
- <label>行事名（必須）</label><input id="rq-t" placeholder="例：交通安全教室" autocomplete="off">
- <label>何時間目（時間）</label><input id="rq-p" placeholder="例：3・4限　／　13:30〜14:20" autocomplete="off">
- <label>使う場所</label><input id="rq-w" placeholder="例：体育館、音楽室、運動場" autocomplete="off">
- <label>対象</label><select id="rq-s"><option value="">わからない（おまかせ）</option><option value="elem">小学校</option><option value="mid">中学校</option><option value="both">小中どちらも</option></select>
- <label>連絡事項など（あれば）</label><textarea id="rq-n" rows="2" placeholder="例：外部講師が来ます、1年生は事前指導あり"></textarea>
+ <h4>📝 管理者へのお願い</h4>
+ <p class="hint">どちらかを選んで入力し、送ってください。管理者に届きます。</p>
+ <div class="rtype"><button id="rq-m-ev" type="button" class="on">📅 行事を入れる</button><button id="rq-m-ab" type="button">🚌 出張・年休・特休<br><span style="font-size:12px">（時間割変更のお願い）</span></button></div>
+ <div id="rq-ev">
+  <label>日にち（必須）</label><input type="date" id="rq-d">
+  <label>行事名（必須）</label><input id="rq-t" placeholder="例：交通安全教室" autocomplete="off">
+  <label>何時間目（時間）</label><input id="rq-p" placeholder="例：3・4限　／　13:30〜14:20" autocomplete="off">
+  <label>使う場所</label><input id="rq-w" placeholder="例：体育館、音楽室、運動場" autocomplete="off">
+  <label>対象</label><select id="rq-s"><option value="">わからない（おまかせ）</option><option value="elem">小学校</option><option value="mid">中学校</option><option value="both">小中どちらも</option></select>
+  <label>連絡事項など（あれば）</label><textarea id="rq-n" rows="2" placeholder="例：外部講師が来ます、1年生は事前指導あり"></textarea>
+ </div>
+ <div id="rq-ab-box" hidden>
+  <p class="hint" style="margin-top:8px">出張・年休・特休のほか、校内の会議や打ち合わせ、行事などで時間割に変更が必要なときもここから送ってください。</p>
+  <label>日にち（必須）</label><input type="date" id="ab-d">
+  <label>区分（必須）</label><select id="ab-k"><option>出張</option><option>年休</option><option>特休</option><option>代休</option><option>会議・打ち合わせ</option><option>行事</option><option>その他</option></select>
+  <label class="ck"><input type="checkbox" id="ab-all"> 終日</label>
+  <div class="r2" id="ab-times"><div><label>開始時間</label><input type="time" id="ab-s"></div><div><label>終了時間</label><input type="time" id="ab-e"></div></div>
+  <label>授業を入れない時限</label><input id="ab-p" placeholder="例：5〜6　／　1〜4" autocomplete="off">
+  <label>メモ（行き先・理由など。あれば）</label><textarea id="ab-n" rows="2" placeholder="例：初任研、市教委での会議"></textarea>
+ </div>
  <div class="rbtn"><button id="rq-cancel" type="button">閉じる</button><button id="rq-ok" class="pri" type="button">管理者に送る</button></div>
  <div id="rq-mine"></div>
 </div></div>
 <div id="inbm" class="rqm" hidden><div class="rbox">
- <h4>📥 行事の追加依頼</h4>
- <p class="hint">「予定に追加する」を押すと、小学校・中学校・共通のどこに入れるかを選んで、予定に入ります。入れた依頼は消えます。</p>
+ <h4>📥 先生からの依頼</h4>
+ <p class="hint">行事は「予定に追加する」で予定に入ります。出張・年休などは、時間割を変更したら「変更した（確認済み）」を押してください。確認済みにしても、送った先生は履歴で見られます。</p>
  <div id="inb-list"></div>
- <div class="rbtn"><button id="inb-close" type="button">閉じる</button></div>
+ <div class="rbtn"><button id="inb-clear" type="button">確認済みを全部消す</button><button id="inb-close" type="button">閉じる</button></div>
 </div></div>
 <div id="disp" hidden><div class="dbox">
  <h4>この文を、どこに反映しますか？</h4>
@@ -1753,45 +1773,78 @@ const rqList=()=>Object.entries(RQS).map(([id,v])=>({id,...v})).sort((a,b)=>(a.a
 const rqDate=d=>d?`${+d.slice(5,7)}月${+d.slice(8,10)}日（${WD[new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)).getDay()]}）`:"日にち未入力";
 const rqText=r=>String(r.title||"")+((r.period||r.place)?"("+[r.period,r.place].filter(Boolean).join("・")+")":"");
 const RQSCH={elem:"小学校",mid:"中学校",both:"小中どちらも"};
+const rqPending=()=>rqList().filter(r=>!r.done);
+let rqMode="ev";
+function rqSetMode(m){
+ rqMode=m;$("#rq-m-ev").classList.toggle("on",m==="ev");$("#rq-m-ab").classList.toggle("on",m==="ab");
+ $("#rq-ev").hidden=m!=="ev";$("#rq-ab-box").hidden=m!=="ab";
+}
+const rqAbTime=r=>r.allday?"終日":((r.st||r.en)?(r.st||"")+"〜"+(r.en||""):"");
 function rqSub(){
  if(rqOff)rqOff();
  rqOff=dbOn(RQP,v=>{
-  RQS=v||{};const n=Object.keys(RQS).length;
-  if(isAdmin()&&rqSeen!==null&&n>rqSeen)toast("📥 新しい行事の追加依頼が届きました");
+  RQS=v||{};const n=rqPending().length;
+  if(isAdmin()&&rqSeen!==null&&n>rqSeen)toast("📥 新しい依頼が届きました");
   rqSeen=n;refreshWho();
   if(!$("#inbm").hidden)drawInbox();if(!$("#rqm").hidden)drawMine();
  });
 }
 function openReq(){
  if(!ME()){$("#namebox").hidden=false;return}
- ["#rq-d","#rq-t","#rq-p","#rq-w","#rq-n"].forEach(id=>$(id).value="");$("#rq-s").value="";
+ ["#rq-d","#rq-t","#rq-p","#rq-w","#rq-n","#ab-d","#ab-s","#ab-e","#ab-p","#ab-n"].forEach(id=>$(id).value="");$("#rq-s").value="";$("#ab-k").selectedIndex=0;$("#ab-all").checked=false;abAllChg();
+ rqSetMode("ev");
  $("#rqm").hidden=false;drawMine();$("#rq-d").focus();
 }
+function abAllChg(){const on=$("#ab-all").checked;$("#ab-times").style.opacity=on?".4":"1";$("#ab-s").disabled=on;$("#ab-e").disabled=on;if(on){$("#ab-s").value="";$("#ab-e").value=""}}
 async function sendReq(){
- const d=$("#rq-d").value,t=$("#rq-t").value.trim();
- if(!d){toast("日にちを入れてください");$("#rq-d").focus();return}
- if(!t){toast("行事名を入れてください");$("#rq-t").focus();return}
- const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
- const rec={at:Date.now(),by:ME(),date:d,title:t,period:$("#rq-p").value.trim(),place:$("#rq-w").value.trim(),sch:$("#rq-s").value,note:$("#rq-n").value.trim()};
- try{await rawSet(`${RQP}/${id}`,rec);$("#rqm").hidden=true;toast("管理者に送りました。確認されると予定に入ります")}
+ const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);let rec;
+ if(rqMode==="ab"){
+  const d=$("#ab-d").value;
+  if(!d){toast("日にちを入れてください");$("#ab-d").focus();return}
+  const all=$("#ab-all").checked,st=$("#ab-s").value,en=$("#ab-e").value,pr=$("#ab-p").value.trim();
+  if(!all&&!st&&!en&&!pr){toast("「終日」にチェックするか、時間か時限のどちらかを入れてください");return}
+  rec={at:Date.now(),by:ME(),kind:"ab",date:d,cat:$("#ab-k").value,allday:all,st,en,period:pr,note:$("#ab-n").value.trim()};
+ }else{
+  const d=$("#rq-d").value,t=$("#rq-t").value.trim();
+  if(!d){toast("日にちを入れてください");$("#rq-d").focus();return}
+  if(!t){toast("行事名を入れてください");$("#rq-t").focus();return}
+  rec={at:Date.now(),by:ME(),date:d,title:t,period:$("#rq-p").value.trim(),place:$("#rq-w").value.trim(),sch:$("#rq-s").value,note:$("#rq-n").value.trim()};
+ }
+ try{await rawSet(`${RQP}/${id}`,rec);toast("管理者に送りました");
+  ["#rq-d","#rq-t","#rq-p","#rq-w","#rq-n","#ab-d","#ab-s","#ab-e","#ab-p","#ab-n"].forEach(i=>$(i).value="");$("#ab-all").checked=false;abAllChg();drawMine();$("#rqm .rbox").scrollTop=$("#rqm .rbox").scrollHeight}
  catch(e){toast("送れませんでした："+(e&&e.message||e))}
 }
 function drawMine(){
- const el=$("#rq-mine"),mine=rqList().filter(r=>r.by===ME());
- el.innerHTML=mine.length?'<label>出した依頼（管理者の確認待ち）</label>'+mine.map(r=>`<div class="rc"><b>${esc(r.title||"")}</b><div class="rm">${esc(rqDate(r.date))}</div><div class="rr"><button type="button" data-c="${esc(r.id)}">取り消す</button></div></div>`).join(""):"";
- el.querySelectorAll("button[data-c]").forEach(b=>b.onclick=async()=>{if(!confirm("この依頼を取り消しますか？"))return;try{await rawSet(`${RQP}/${b.dataset.c}`,null)}catch(e){toast("取り消せませんでした："+(e&&e.message||e))}});
+ const el=$("#rq-mine"),mine=rqList().filter(r=>r.by===ME()).sort((a,b)=>(b.at||0)-(a.at||0));
+ el.innerHTML=mine.length?'<label style="margin-top:18px">自分が送ったもの（新しい順）</label>'+mine.map(r=>{
+  const st=r.done?'<span class="st ok">管理者が確認済み</span>':'<span class="st">確認待ち</span>';
+  const head=r.kind==="ab"?esc(r.cat||"")+"　"+esc(rqDate(r.date)):esc(r.title||"")+'<div class="rm">'+esc(rqDate(r.date))+'</div>';
+  const det=r.kind==="ab"?'<div class="rm">'+[rqAbTime(r),r.period?"授業を入れない時限："+esc(r.period):"",r.note?esc(r.note):""].filter(Boolean).join("　")+'</div>':"";
+  return `<div class="rc"><b>${head}</b>${st}${det}${r.done?"":`<div class="rr"><button type="button" data-c="${esc(r.id)}">取り消す</button></div>`}</div>`}).join(""):'<p class="hint" style="margin-top:14px">まだ送ったものはありません。</p>';
+ el.querySelectorAll("button[data-c]").forEach(b=>b.onclick=async()=>{if(!confirm("これを取り消しますか？"))return;try{await rawSet(`${RQP}/${b.dataset.c}`,null)}catch(e){toast("取り消せませんでした："+(e&&e.message||e))}});
 }
+async function rqDone(r){const{id,...v}=r;try{await rawSet(`${RQP}/${id}`,{...v,done:Date.now()})}catch(e){toast("更新できませんでした："+(e&&e.message||e));return false}return true}
 function drawInbox(){
- const L=rqList(),el=$("#inb-list");
- el.innerHTML=L.length?L.map(r=>`<div class="rc" data-id="${esc(r.id)}"><div class="rm">${esc(r.by||"名前なし")}さん　${esc(rqDate(r.date))}${r.sch?"　希望："+esc(RQSCH[r.sch]||""):""}</div>
+ const L=rqPending(),el=$("#inb-list");
+ el.innerHTML=L.length?L.map(r=>r.kind==="ab"?`<div class="rc" data-id="${esc(r.id)}"><div class="rm">${esc(r.by||"名前なし")}さん　${esc(rqDate(r.date))}</div>
+<div style="margin-top:4px"><b>🚌 ${esc(r.cat||"")}</b>　${esc(rqAbTime(r))}</div>${r.period?`<div class="rm" style="margin-top:4px">授業を入れない時限：${esc(r.period)}</div>`:""}${r.note?`<div class="rm" style="margin-top:4px">メモ：${esc(r.note)}</div>`:""}
+<div class="rr"><button type="button" class="pri" data-a="ok">変更した（確認済み）</button><button type="button" data-a="del">削除</button></div></div>`
+ :`<div class="rc" data-id="${esc(r.id)}"><div class="rm">${esc(r.by||"名前なし")}さん　${esc(rqDate(r.date))}${r.sch?"　希望："+esc(RQSCH[r.sch]||""):""}</div>
 <div class="rm" style="margin-top:4px">${[r.period?"何時間目："+esc(r.period):"",r.place?"場所："+esc(r.place):""].filter(Boolean).join("　")}</div>${r.note?`<div class="rm" style="margin-top:4px">連絡事項：${esc(r.note)}</div>`:""}
 <label style="margin:8px 0 2px">予定に入れる文（直してもOK）</label><input class="ri-t" value="${esc(rqText(r))}">
 <div class="rr"><button type="button" class="pri" data-a="add">予定に追加する</button><button type="button" data-a="del">追加しない（削除）</button></div></div>`).join(""):'<p class="hint">いまのところ、依頼はありません。</p>';
  el.querySelectorAll(".rc").forEach(c=>{
   const r=RQS[c.dataset.id];if(!r)return;const rr={id:c.dataset.id,...r};
-  c.querySelector('[data-a="add"]').onclick=()=>approveReq(rr,c.querySelector(".ri-t").value);
-  c.querySelector('[data-a="del"]').onclick=async()=>{if(!confirm("この依頼を、追加せずに削除しますか？"))return;try{await rawSet(`${RQP}/${rr.id}`,null)}catch(e){toast("削除できませんでした："+(e&&e.message||e))}};
+  const ad=c.querySelector('[data-a="add"]'),ok=c.querySelector('[data-a="ok"]');
+  if(ad)ad.onclick=()=>approveReq(rr,c.querySelector(".ri-t").value);
+  if(ok)ok.onclick=async()=>{if(await rqDone(rr))toast("確認済みにしました")};
+  c.querySelector('[data-a="del"]').onclick=async()=>{if(!confirm("この依頼を削除しますか？（送った先生の履歴からも消えます）"))return;try{await rawSet(`${RQP}/${rr.id}`,null)}catch(e){toast("削除できませんでした："+(e&&e.message||e))}};
  });
+}
+async function clearDone(){
+ const L=rqList().filter(r=>r.done);if(!L.length){toast("確認済みのものはありません");return}
+ if(!confirm("確認済みの "+L.length+" 件を全部消しますか？（送った先生の履歴からも消えます）"))return;
+ try{await Promise.all(L.map(r=>rawSet(`${RQP}/${r.id}`,null)));toast("消しました")}catch(e){toast("消せませんでした："+(e&&e.message||e))}
 }
 async function approveReq(r,text){
  const t=String(text||"").trim(),dv=r.date;
@@ -1807,10 +1860,11 @@ async function approveReq(r,text){
   ok=await dbSet(path,{...rec,p,e:rec.e?rec.e+SEP+x:x});
  }
  if(ok===false)return;
- try{await rawSet(`${RQP}/${r.id}`,null)}catch(e){}
+ await rqDone(r);
  toast("予定に追加しました");
  setTimeout(()=>{if(typeof renderAnn==="function"&&!$("#aview").hidden)renderAnn(true)},600);
 }
+$("#rq-m-ev").onclick=()=>rqSetMode("ev");$("#rq-m-ab").onclick=()=>rqSetMode("ab");$("#ab-all").onchange=abAllChg;$("#inb-clear").onclick=clearDone;
 $("#reqbtn").onclick=openReq;$("#na-req").onclick=openReq;$("#rq-ok").onclick=sendReq;$("#rq-cancel").onclick=()=>$("#rqm").hidden=true;
 $("#inbtn").onclick=()=>{drawInbox();$("#inbm").hidden=false};$("#inb-close").onclick=()=>$("#inbm").hidden=true;
 $("#admbtn").onclick=()=>{setTab("set");setTimeout(()=>{const e=$("#adm-state");if(e)e.scrollIntoView({block:"center"})},60)};
@@ -1819,11 +1873,11 @@ function refreshWho(){
  const adm=isAdmin(),nm=ME();
  if(useFb&&lastLock!==null&&lastLock!==!adm&&tab==="in")setTab();
  $("#reqbtn").hidden=!nm;$("#admbtn").hidden=!(useFb&&nm&&!adm);
- {const n=Object.keys(RQS).length;$("#inbtn").hidden=!adm;$("#inbtn").textContent="📥 依頼（"+n+"）";$("#inbtn").classList.toggle("hot",n>0)}
+ {const n=rqPending().length;$("#inbtn").hidden=!adm;$("#inbtn").textContent="📥 依頼（"+n+"）";$("#inbtn").classList.toggle("hot",n>0)}
  $("#who").textContent=useFb?(nm?"👤 "+nm+(adm?"（管理者）":""):"👤 名前未設定"):"";
  document.querySelectorAll(".admonly").forEach(e=>e.hidden=!adm);
  if(document.activeElement!==$("#u-name"))$("#u-name").value=nm;
- $("#adm-state").textContent=!useFb?"（テストモード：すべての操作ができます）":adm?"✔ 管理者になっています":"管理者ではありません（行事の追加は「📝 行事の追加をお願い」から送れます）";
+ $("#adm-state").textContent=!useFb?"（テストモード：すべての操作ができます）":adm?"✔ 管理者になっています":"管理者ではありません（行事や出張等は「📝 行事・出張等のお願い」から送れます）";
  $("#adm-new").hidden=!useFb||!!ADMH;$("#adm-in").hidden=!useFb||!ADMH||adm;$("#adm-out").hidden=!useFb||!adm;
  let has=false;try{has=!!JSON.parse(lsGet("sc")||"{}")[ROOT]}catch(e){}
  $("#mig-box").hidden=!(useFb&&adm&&has);
