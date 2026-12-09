@@ -231,6 +231,11 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
 .sug button{font-size:14px;padding:5px 11px}
 .sug .hint{margin:0 4px 0 0;white-space:nowrap}
 #vpvs [data-d]{cursor:pointer}
+#vtip{position:fixed;z-index:60;max-width:min(360px,90vw);background:#fffef5;color:#222;border:1px solid #888;border-radius:6px;padding:8px 10px;font-size:13px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.28);pointer-events:none;white-space:pre-wrap}
+#vtip b{display:block;margin-bottom:3px;padding-bottom:3px;border-bottom:1px solid #ddd}
+#vtip div{padding-left:1em;text-indent:-1em}#vtip div::before{content:"・"}
+#vsh{position:fixed;z-index:15;overflow:hidden;pointer-events:none;box-shadow:0 3px 6px rgba(0,0,0,.3)}
+#vsh .page{margin:0}
 #vpvs tr[data-d]:hover td{background:#fff3b8!important}
 #vpvs td[data-d]:hover{background:#fff3b8!important}
 .page .bk.vedit{border-style:dashed;background:#fffdf0}
@@ -1168,12 +1173,26 @@ async function bParentM(ymP=$("#pm").value,edit){
   <thead><tr>${TH("日")}${TH("曜日")}${TH("学校行事等")}${TH("給食")}${G.map(g=>TH(g+"年")).join("")}</tr></thead><tbody>${r}</tbody></table>
   <div class="ft" style="${S("foot")}">《最終下校時刻》　小学部：${SE.last||"17:00"}　　中学部：${SM.last||"17:00"}</div>`+boxHtml(ny,nm,rangeItems(ny,nm,nl),{ov:E.nextMainP,edit,path:`${ROOT}/elem/${ymP}/nextMainP`});
 }
+const SHORT_PAREN=/^(AM|PM|am|pm|午前|午後|終日|\d{1,2}[:：]\d{2}.*|[小中]+別?|[小中]学?[部校生]?|全校|全|.*限.*|.*[0-9０-９]+(・[0-9０-９]+)*(〜[0-9０-９]+)?年生?.*)$/;
+function shortEv(t){
+ let r=String(t||"").replace(/［[小中]］/g,"")
+  .replace(/[(（]([^()（）]*)[)）]/g,(m,x)=>SHORT_PAREN.test(x.trim())?"":m)
+  .replace(/\d{1,2}[:：]\d{2}(\s*[〜~-]\s*\d{1,2}[:：]\d{2})?/g,"")
+  .replace(/[0-9０-９]{1,2}限(目)?/g,"")
+  .replace(/^[小中]学部[ 　・]+/,"").replace(/[ 　・]+[小中]学部$/,"")
+  .replace(/[ 　]{2,}/g," ").replace(/^[ 　、・]+|[ 　、・]+$/g,"");
+ return r||String(t||"").trim();
+}
 async function bAnn(staff,o){
  o=o||{};const FY=o.fy||pfy,AS=o.asc||pAsc,ms=o.ms||monthsOf(FY),both=AS==="both",mi=ms.length>=6?Math.ceil(ms.length/2):-1;   /* mi：日の列を真ん中に入れる位置（6か月以上のとき） */
  const get=sch=>(sch==="elem"&&AS==="mid")||(sch==="mid"&&AS==="elem")?Promise.resolve(ms.map(()=>({}))):Promise.all(ms.map(k=>dbGet(`${ROOT}/${sch}/${k}`)));
  const[EL,MI,CO]=await Promise.all([get("elem"),get("mid"),Promise.all(ms.map(k=>dbGet(`${ROOT}/common/${k}`)))]);
  const f=t=>staff?plain(t):pubText(t);
- const ev=(i,dd)=>[...segs(CO[i][dd]&&CO[i][dd].e).map(f),...segs(EL[i][dd]&&EL[i][dd].e).map(f).map(t=>tagOf(t,"小",both)),...segs(MI[i][dd]&&MI[i][dd].e).map(f).map(t=>tagOf(t,"中",both))].filter(Boolean).map(esc).join("<br>");
+ const evA=(i,dd)=>[...segs(CO[i][dd]&&CO[i][dd].e).map(f),...segs(EL[i][dd]&&EL[i][dd].e).map(f).map(t=>tagOf(t,"小",both)),...segs(MI[i][dd]&&MI[i][dd].e).map(f).map(t=>tagOf(t,"中",both))].filter(Boolean);
+ const ev=(i,dd)=>evA(i,dd).map(esc).join("<br>");
+ /* 閲覧用：行事の名前だけにする（時間・何限・対象は、マウスを乗せたときの詳細に出す） */
+ const evS=(i,dd)=>[...new Set(evA(i,dd).map(shortEv))].filter(Boolean).map(esc).join("<br>");
+ const tipOf=(i,dd,y,m,wn)=>{const a=evA(i,dd);return a.length?` data-tip="${esc(m+"月"+(+dd)+"日("+WD[wn]+")\n"+a.join("\n"))}"`:""};
  let r="";RH=rowH("B4L",32,28);RHC=false;
  for(let d=1;d<=31;d++){
   r+=`<tr>${TD(d)}`+ms.map((k,i)=>{
@@ -1181,7 +1200,8 @@ async function bAnn(staff,o){
    if(d>dim(y,m))return `<td colspan="2" style="background:#ddd;height:${RH}mm;padding:0"></td>`+(i===mi-1?TD(d):"");
    const wn=new Date(y,m-1,d).getDay(),dl=pad(d),po=(sc,L)=>{const q=L[i][dl]||{};return offP(q.p!==undefined?q.p:defPS(sc,wn))},hol=(AS!=="mid"?po("elem",EL):true)&&(AS!=="elem"?po("mid",MI):true),htx=[CO[i][dl],EL[i][dl],MI[i][dl]].map(q=>segs(q&&q.e).map(plain).join("／")).join("／"),c=wn==0?"sun":wn==6?"sat":(staff?RX_HOLI.test(htx):hol)?"sun":"";
    const da=`data-k="${k}" data-d="${pad(d)}"`;
-   return TD(WD[wn],c,da)+TD(ev(i,pad(d)),"l "+c,da)+(i===mi-1?TD(d):"");
+   const tp=o.short?tipOf(i,dl,y,m,wn):"";
+   return TD(WD[wn],c,da+tp)+TD(o.short?evS(i,dl):ev(i,dl),"l "+c,da+tp)+(i===mi-1?TD(d):"");
   }).join("")+TD(d)+"</tr>";
  }
  const nmz=AS==="both"?NAMES.both:NAMES[AS],ttl=o.label?o.label+"行事予定表"+(staff?"（職員用）":""):(staff?"年間行事計画表（職員用）":"年間行事予定表");
@@ -1513,13 +1533,51 @@ async function renderView(){
   else{
    const t=+vMode,ms=monthsOf(vfy).filter(k=>t===0||TERMS[t-1][2].includes(+k.slice(5)));
    doc=vAud==="s"?"annStaff":"annParent";pgk="B4L";styDoc=doc;k0=ms.length<=3?1.9:ms.length<=5?1.5:1;
-   inner=await bAnn(vAud==="s",{fy:vfy,asc:school,ms,label:t?TERMS[t-1][1]:""});
+   inner=await bAnn(vAud==="s",{fy:vfy,asc:school,ms,label:t?TERMS[t-1][1]:"",short:true});
   }
  }catch(e){inner="<p>"+esc(e.message||e)+"</p>";pgk=pgk||"A4P"}
  if(tok!==vTok)return;
  $("#vpvs").innerHTML=`<div class="page pg${pgk}" id="vpg" style="--k:1"><div class="pc">${inner}</div></div>`;
- fitEl($("#vpg"),k0);fitCells($("#vpg"));scaleView();
+ fitEl($("#vpg"),k0);fitCells($("#vpg"));scaleView();hideTip();updVHead();
 }
+
+/* ---- マウスを乗せた日の詳細（ふきだし）。スマホではタップで出る ---- */
+const tipEl=document.createElement("div");tipEl.id="vtip";tipEl.hidden=true;document.body.appendChild(tipEl);
+function hideTip(){tipEl.hidden=true}
+function showTip(el,x,y){
+ const L=(el.dataset.tip||"").split("\n");tipEl.textContent="";
+ const h=document.createElement("b");h.textContent=L[0];tipEl.appendChild(h);
+ L.slice(1).forEach(t=>{const d=document.createElement("div");d.textContent=t;tipEl.appendChild(d)});
+ tipEl.hidden=false;
+ const w=tipEl.offsetWidth,hh=tipEl.offsetHeight;
+ let px=x+14,py=y+18;if(px+w>innerWidth-8)px=Math.max(8,innerWidth-w-8);if(py+hh>innerHeight-8)py=Math.max(8,y-hh-12);
+ tipEl.style.left=px+"px";tipEl.style.top=py+"px";
+}
+$("#vpvs").addEventListener("mousemove",e=>{const el=e.target.closest("[data-tip]");if(el)showTip(el,e.clientX,e.clientY);else hideTip()});
+$("#vpvs").addEventListener("mouseleave",hideTip);
+document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closest("#vpvs [data-tip]");if(el)showTip(el,e.clientX,e.clientY);else hideTip()});
+
+/* ---- 下にスクロールしても、いちばん上の見出し（月・日）が上に残る ---- */
+let vsh=null,vshRaf=0;
+function updVHead(){
+ const pg=$("#vpg"),vv=$("#vview");
+ const off=()=>{if(vsh)vsh.hidden=true};
+ if(!pg||!vv||vv.hidden)return off();
+ const th=pg.querySelector("thead"),tb=pg.querySelector("tbody");if(!th||!tb)return off();
+ const stk=vv.querySelector(".stk"),top=stk?stk.getBoundingClientRect().bottom:0;
+ const pr=pg.getBoundingClientRect(),tr=th.getBoundingClientRect(),br=tb.getBoundingClientRect();
+ if(!(tr.top<top&&br.bottom>top+tr.height))return off();
+ if(!vsh){vsh=document.createElement("div");vsh.id="vsh";document.body.appendChild(vsh)}
+ if(vsh._pg!==pg||Math.abs((vsh._w||0)-pr.width)>0.5){
+  const c=pg.cloneNode(true);c.removeAttribute("id");c.querySelectorAll("tbody,.box,.ft").forEach(x=>x.remove());
+  const sc=pr.width/pg.offsetWidth;
+  c.style.boxShadow="none";c.style.transformOrigin="0 0";c.style.transform=`translate(0,${-(tr.top-pr.top)}px) scale(${sc})`;
+  vsh.textContent="";vsh.appendChild(c);vsh._pg=pg;vsh._w=pr.width;
+ }
+ vsh.style.left=pr.left+"px";vsh.style.width=pr.width+"px";vsh.style.height=tr.height+"px";vsh.style.top=top+"px";vsh.hidden=false;
+}
+const reqVHead=()=>{if(vshRaf)return;vshRaf=requestAnimationFrame(()=>{vshRaf=0;updVHead()})};
+addEventListener("scroll",()=>{hideTip();reqVHead()},{passive:true});addEventListener("resize",()=>{if(vsh)vsh._w=0;reqVHead()});
 $("#vpvs").addEventListener("click",e=>{
  if(e.target.closest("textarea"))return;
  if(!VEDIT())return;
