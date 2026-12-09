@@ -307,7 +307,6 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
 
 /* ---- 印刷・PDF：色（土日・休みの日・見出しの色）をそのまま出す ---- */
 html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-.page.vfree.uni tr[data-d] .cf{min-height:var(--rowh)}
 </style>
 <style id="pgcss"></style>
 </head>
@@ -1608,9 +1607,7 @@ async function renderView(){
  }catch(e){inner="<p>"+esc(e.message||e)+"</p>";pgk=pgk||"A4P"}
  if(tok!==vTok)return;
  $("#vpvs").innerHTML=`<div class="page pg${pgk}" id="vpg" style="--k:1"><div class="pc">${inner}</div></div>`;
- {const pg=$("#vpg");pg.classList.add("vfree");pg.style.setProperty("--k",k0);pg.style.setProperty("--rk",1);
-  /* 月の表：全部の行を、いちばん高い行に合わせて同じ高さにする */
-  if(isM){let mx=0;pg.querySelectorAll("tbody tr[data-d]").forEach(r=>{mx=Math.max(mx,r.offsetHeight)});if(mx){pg.classList.add("uni");pg.style.setProperty("--rowh",mx+"px")}}}$("#vsch").hidden=!isM;scaleView();hideTip();updVHead();
+ {const pg=$("#vpg");pg.classList.add("vfree");pg.style.setProperty("--k",k0);pg.style.setProperty("--rk",1)}$("#vsch").hidden=!isM;scaleView();hideTip();updVHead();
 }
 
 /* ---- マウスを乗せた日の詳細（ふきだし）。スマホではタップで出る ---- */
