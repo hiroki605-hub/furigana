@@ -293,6 +293,18 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
 #ed .card{padding:12px 14px}
 #ed .card h4{font-size:19px}
 #ed #ed-ok{font-size:20px;padding:16px;margin:14px 0 0;position:sticky;bottom:0}
+
+/* ---- 印刷：ボタンを整理 ---- */
+#pview>.pstep{display:none}
+#pstick .pq-l{min-width:92px;font-size:14px}
+#pstick #pact{padding:10px 0;gap:10px}
+#pstick #pact #bp{font-size:19px;padding:12px 34px}
+#pstick #pact #bpdf{font-size:17px;padding:12px 22px}
+#pstick #pact #addbox{margin-left:auto;font-size:13px;padding:6px 12px;opacity:.75;font-weight:normal}
+#pstick #pk-aud,#pstick #pk-desc{display:none}
+#pstick #pk-q button{font-size:15px;padding:9px 14px}
+#pstick #po-sch button{font-size:15px;padding:9px 16px}
+#vsch[hidden]{display:none}
 </style>
 <style id="pgcss"></style>
 </head>
@@ -324,13 +336,14 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
   <div class="sc"><table><thead><tr><th>日</th><th>曜</th><th>行事・予定</th><th></th></tr></thead><tbody id="atb"></tbody></table></div>
  </div>
  <div id="vview" hidden>
-  <div class="bar stk" style="padding-left:0">
+  <div class="stk"><div class="bar" style="padding-left:0">
    <span class="seg" id="vmode"><button data-v="m" class="on">月ごと</button><button data-v="1">1学期</button><button data-v="2">2学期</button><button data-v="3">3学期</button><button data-v="0">年間</button></span>
    <span id="vmw"><button id="vp">◀</button> <input type="month" id="vm"> <button id="vn">▶</button></span>
    <span id="vyw" hidden><button id="vyp">◀</button> <b id="vyl"></b> <button id="vyn">▶</button></span>
-   <span class="seg schsw" id="vsch"><button type="button" data-v="elem" class="on">小学校</button><button type="button" data-v="mid">中学校</button></span>
    <span class="seg" id="vaud"><button data-v="s" class="on">職員用</button><button data-v="p">保護者用</button></span>
    <button id="vref" title="最新の入力を読み込み直す">↻ 更新</button>
+  </div>
+  <div class="bar" id="vsch" style="padding:0 0 8px"><b style="font-size:15px">月の予定表の学校：</b><span class="seg schsw"><button type="button" data-v="elem" class="on">小学校</button><button type="button" data-v="mid">中学校</button></span></div>
   </div>
   <p class="hint">印刷プレビューと同じ形で表示します。予定がない日も、すべての日が出ます。（今選んでいる「小学校／中学校」の分）<br><b>表の行（年間・学期なら日付や行事のところ）をクリックすると、その日の入力画面が開いて直せます（管理者のみ）。</b>職員用の月の表は、いちばん下の【備考】もその場で直接書けます。</p>
   <div id="vpvw"><div id="vpvh"><div id="vpvs"></div></div></div>
@@ -348,8 +361,8 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
     </div></div>
    <div id="pstick" class="stk">
     <div class="prow">
-     <span class="pq-l">資料</span><span id="pk-q" class="seg"><span class="gl">職員用</span><button data-v="staffM">月の予定表</button><button data-v="annStaff">年間行事計画表</button><span class="gl par">保護者用</span><button data-v="parentM">下校時刻表(月)</button><button data-v="annParent">年間行事予定表</button></span></div>
-    <div class="prow" id="prow2"><span class="pq-l">対象</span>
+     <span class="pq-l">① 何を出す？</span><span id="pk-q" class="seg"><span class="gl">職員用</span><button data-v="staffM">月の予定表</button><button data-v="annStaff">年間行事計画表</button><span class="gl par">保護者用</span><button data-v="parentM">下校時刻表(月)</button><button data-v="annParent">年間行事予定表</button></span></div>
+    <div class="prow" id="prow2"><span class="pq-l">② 対象</span>
      <span id="po-sch" class="seg"><button data-v="elem" class="on">小学校の資料</button><button data-v="mid">中学校の資料</button></span>
      <span id="po-asc" class="seg"><button data-v="both" class="on">小中まとめ</button><button data-v="elem">小学校</button><button data-v="mid">中学校</button></span>
      <span id="po-month"><input type="month" id="pm"></span>
@@ -359,7 +372,7 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
      <span id="po-aud" class="seg"><button data-v="s" class="on">職員用</button><button data-v="p">保護者用</button></span>
      <select id="ver"><option value="確定版">確定版</option><option value="案">案</option><option value="">版の表示なし</option></select>
     </div>
-    <div class="prow" id="pact"><button class="bigbtn pr" id="bp">印刷</button><button class="bigbtn" id="bpdf">PDF保存</button><button class="bigbtn" id="addbox">＋ テキストボックス</button><span id="pk-aud" class="audb"></span><span class="hint" id="pk-desc" style="margin:0"></span></div>
+    <div class="prow" id="pact"><button class="bigbtn pr" id="bp">🖨 印刷</button><button class="bigbtn" id="bpdf">PDF保存</button><button class="bigbtn" id="addbox" title="表の上に好きな文字を置けます">＋ 文字を足す</button><span id="pk-aud" class="audb"></span><span class="hint" id="pk-desc" style="margin:0"></span></div>
    </div>
    <div id="pvw"><div id="pvh"><div id="pvs"></div></div></div>
   <div id="bxtool" class="prow" hidden><b>テキストボックス</b>
