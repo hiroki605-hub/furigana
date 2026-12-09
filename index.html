@@ -189,6 +189,8 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
 #disp .dseg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 #disp .dbtn{display:flex;gap:10px;margin-top:16px}
 #disp .dbtn button{flex:1;font:inherit;font-size:17px;padding:12px;border-radius:8px;border:1px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer}
+.nacard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0;max-width:640px}.nacard h3{margin:0 0 8px;font-size:18px}
+body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.vo #trbtn,body.vo #seedbar,body.vo #vview>p.hint,body.vo #vref{display:none!important}
 .hbtn{font:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--ac);border-radius:6px;background:#fff;color:var(--ac);cursor:pointer}
 .hbtn.hot{background:#c0392b;border-color:#c0392b;color:#fff}
 .rqm{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:70;display:flex;align-items:center;justify-content:center;padding:12px}
@@ -258,7 +260,7 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
 <style id="pgcss"></style>
 </head>
 <body>
-<div id="namebox" hidden><div class="nbc"><h3 style="margin-top:0">はじめに、名前を入れてください</h3><p style="font-size:14px">行事を入れた人として記録されます。一般の先生は、自分が入れた行事だけ直せます。</p><input id="nb-in" placeholder="例：山田"><button id="nb-ok" type="button">OK</button></div></div>
+<div id="namebox" hidden><div class="nbc"><h3 style="margin-top:0">はじめに、名前を入れてください</h3><p style="font-size:14px">行事の追加は、画面の「📝 行事の追加をお願い」から管理者に送ってください（予定の確認は「閲覧」から）。</p><input id="nb-in" placeholder="例：山田"><button id="nb-ok" type="button">OK</button></div></div>
 <div id="toast" hidden></div>
 <header>
  <h1>行事予定 共有ツール</h1>
@@ -270,6 +272,7 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
 <main>
  <div id="seedbar" hidden><b>2026年度の年間行事計画（PDF）を取り込めます</b><div>小学校・中学校・共通の行事と、休みの日がまとめて入ります。</div><button id="seedb2">取り込む</button><button id="seedx">あとで</button></div>
  <div id="subin" hidden></div>
+  <div id="nonadm" hidden><div class="nacard"><h3>行事の追加は、管理者に送ってください</h3><p>行事名・何時間目・使う場所などを入力して送ると、管理者に届きます。管理者が確認して、予定に入れます。</p><button id="na-req" class="hbtn" type="button" style="font-size:16px;padding:10px 18px">📝 行事の追加をお願いする</button><p class="hint">いまの予定は、上の「閲覧」からいつでも確認できます。</p></div></div>
  <div id="guide"></div>
  <div id="aview" hidden>
   <div class="stk">
@@ -291,7 +294,7 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
    <span class="seg" id="vaud"><button data-v="s" class="on">職員用</button><button data-v="p">保護者用</button></span>
    <button id="vref" title="最新の入力を読み込み直す">↻ 更新</button>
   </div>
-  <p class="hint">印刷プレビューと同じ形で表示します。予定がない日も、すべての日が出ます。（今選んでいる「小学校／中学校」の分）<br><b>表の行（年間・学期なら日付や行事のところ）をクリックすると、その日の入力画面が開いて直せます。</b>職員用の月の表は、いちばん下の【備考】もその場で直接書けます。</p>
+  <p class="hint">印刷プレビューと同じ形で表示します。予定がない日も、すべての日が出ます。（今選んでいる「小学校／中学校」の分）<br><b>表の行（年間・学期なら日付や行事のところ）をクリックすると、その日の入力画面が開いて直せます（管理者のみ）。</b>職員用の月の表は、いちばん下の【備考】もその場で直接書けます。</p>
   <div id="vpvw"><div id="vpvh"><div id="vpvs"></div></div></div>
  </div>
  <div id="mview" hidden>
@@ -540,11 +543,7 @@ async function guardW(p,prev,next){
  const os=segs(ov.e),ns=segs(nv.e),rem=sMinus(os,ns),add=sMinus(ns,os);
  const same=nj(stripRec(ov,sch,k,dd))===nj(stripRec(nv,sch,k,dd));
  if(same&&!rem.length&&!add.length)return{ok:true,skip:true};
- if(!adm){
-  if(!ME()){toast("先に、設定タブで名前を入れてください");return{ok:false}}
-  if(!same){toast("時間割・給食・備考などは、管理者だけが変えられます");return{ok:false}}
-  for(const t of rem){const o=(ov.own||{})[hk(t)];if(o!==ME()){toast("「"+plain(t).slice(0,20)+"」は"+(o?o+"さん":"管理者")+"が入力した行事なので、直せません");return{ok:false}}}
- }
+ if(!adm){toast("行事は管理者だけが入れられます。「📝 行事の追加をお願い」から管理者に送ってください");return{ok:false}}   /* 一般の先生は依頼を送るだけ */
  const own={...(ov.own||{})};rem.forEach(t=>delete own[hk(t)]);add.forEach(t=>own[hk(t)]=ME()||"管理者");
  if(next==null)return{ok:true,val:null};
  const val={...next};delete val.own;if(Object.keys(own).length&&segs(val.e).length)val.own=own;
@@ -1002,7 +1001,9 @@ function annSub(){
   asubs.push(dbOn(`${ROOT}/common/${k}`,v=>{annC[k]=v;renderAnn()}));
  });
 }
-let tab="in",sub="l";
+/* 他の先生向けの「見るだけ」表示：index.html?view=1 （Googleサイトへの埋め込み・リンク用）  ?view=1&aud=p で保護者用、&sch=mid で中学校 */
+const QS=new URLSearchParams(location.search),VIEWONLY=QS.get("view")==="1";
+let tab="in",sub="l",lastLock=null;
 const GUIDE={
  "in:m":"日付の行をタップすると入力画面が開きます。行事は1か所に入力して、文を選んで「振り分ける」と、小学校・中学校・共通に分けて反映できます。前後の日へ ◀ ▶ で続けて入れられます。",
  "in:l":"文字を直接書き換えたり、日付を選んで行事を追加できます。上のボタンで、年間・1〜3学期の範囲を切り替えます。「行事名で絞り込み」に文字（例：職員会議）を入れると、その文字が入った行事だけが出て、まとめて置き換えもできます。",
@@ -1013,11 +1014,12 @@ function setTab(t,m){
  if(t)tab=t;if(m)sub=m;
  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
  document.querySelectorAll("#subin button").forEach(b=>b.classList.toggle("on",b.dataset.m===sub));
- const inM=tab==="in"&&sub==="m",aV=tab==="in"&&sub==="l";
- annEdit=tab==="in"&&sub==="l";
+ const lock=useFb&&!isAdmin();lastLock=lock;   /* 管理者以外は「入力」タブで直接入れられない（依頼のみ） */
+ const inM=tab==="in"&&sub==="m"&&!lock,aV=tab==="in"&&sub==="l"&&!lock;
+ annEdit=aV;$("#nonadm").hidden=!(tab==="in"&&lock);
  $("#subin").hidden=true;$("#mview").hidden=!inM;$("#aview").hidden=!aV;$("#pview").hidden=tab!=="print";$("#vview").hidden=tab!=="view";$("#sview").hidden=tab!=="set";
  $(".addwrap").hidden=!annEdit;
- $("#guide").textContent=GUIDE[tab==="in"?"in:"+sub:tab];
+ $("#guide").textContent=(tab==="in"&&lock)?"":GUIDE[tab==="in"?"in:"+sub:tab];
  if(aV)annSub();else{asubs.forEach(f=>f());asubs=[]}
  styDoc=null;
  if(tab==="print"){$("#pm").value=ym;showPo()}
@@ -1495,6 +1497,7 @@ $("#add-e").addEventListener("focus",loadHist);
 
 /* ---- 閲覧（印刷プレビューと同じ表示。月ごと／学期ごと／年間。予定のない日も全部出す） ---- */
 let vMode="m",vAud="s",vym=ym,vfy=fy,vTok=0;
+const VEDIT=()=>!VIEWONLY&&isAdmin();
 function fitEl(pg,k0){const pc=pg.querySelector(".pc");let k=k0||1;pg.style.setProperty("--k",k);fitRk(pg);while(pc.scrollHeight>pc.clientHeight+1&&k>0.35){k-=0.02;pg.style.setProperty("--k",k.toFixed(2))}}
 function scaleView(){
  const pg=$("#vpg");if(!pg)return;
@@ -1506,7 +1509,7 @@ async function renderView(){
  $("#vmw").hidden=!isM;$("#vyw").hidden=isM;$("#vm").value=vym;$("#vyl").textContent=`${vfy}年度`;
  let inner,doc,pgk,k0=1;
  try{
-  if(isM){doc=vAud==="s"?"staffM":"parentM";pgk="A4P";styDoc=doc;inner=await(vAud==="s"?bStaffM(vym,"",true):bParentM(vym,true))}
+  if(isM){doc=vAud==="s"?"staffM":"parentM";pgk="A4P";styDoc=doc;inner=await(vAud==="s"?bStaffM(vym,"",VEDIT()):bParentM(vym,VEDIT()))}
   else{
    const t=+vMode,ms=monthsOf(vfy).filter(k=>t===0||TERMS[t-1][2].includes(+k.slice(5)));
    doc=vAud==="s"?"annStaff":"annParent";pgk="B4L";styDoc=doc;k0=ms.length<=3?1.9:ms.length<=5?1.5:1;
@@ -1519,6 +1522,7 @@ async function renderView(){
 }
 $("#vpvs").addEventListener("click",e=>{
  if(e.target.closest("textarea"))return;
+ if(!VEDIT())return;
  const el=e.target.closest("[data-d]");if(!el||!el.dataset.k)return;
  openDayFor(el.dataset.d,el.dataset.k);
 });
@@ -1614,19 +1618,20 @@ async function approveReq(r,text){
  toast("予定に追加しました");
  setTimeout(()=>{if(typeof renderAnn==="function"&&!$("#aview").hidden)renderAnn(true)},600);
 }
-$("#reqbtn").onclick=openReq;$("#rq-ok").onclick=sendReq;$("#rq-cancel").onclick=()=>$("#rqm").hidden=true;
+$("#reqbtn").onclick=openReq;$("#na-req").onclick=openReq;$("#rq-ok").onclick=sendReq;$("#rq-cancel").onclick=()=>$("#rqm").hidden=true;
 $("#inbtn").onclick=()=>{drawInbox();$("#inbm").hidden=false};$("#inb-close").onclick=()=>$("#inbm").hidden=true;
 $("#admbtn").onclick=()=>{setTab("set");setTimeout(()=>{const e=$("#adm-state");if(e)e.scrollIntoView({block:"center"})},60)};
 /* ---- 名前・管理者の画面 ---- */
 function refreshWho(){
  const adm=isAdmin(),nm=ME();
+ if(useFb&&lastLock!==null&&lastLock!==!adm&&tab==="in")setTab();
  $("#reqbtn").hidden=!nm;$("#admbtn").hidden=!(useFb&&nm&&!adm);
  {const n=Object.keys(RQS).length;$("#inbtn").hidden=!adm;$("#inbtn").textContent="📥 依頼（"+n+"）";$("#inbtn").classList.toggle("hot",n>0)}
  $("#who").textContent=useFb?(nm?"👤 "+nm+(adm?"（管理者）":""):"👤 名前未設定"):"";
  document.querySelectorAll(".admonly").forEach(e=>e.hidden=!adm);
  $("#trbtn").hidden=!adm;
  if(document.activeElement!==$("#u-name"))$("#u-name").value=nm;
- $("#adm-state").textContent=!useFb?"（テストモード：すべての操作ができます）":adm?"✔ 管理者になっています":"管理者ではありません（自分が入れた行事だけ直せます）";
+ $("#adm-state").textContent=!useFb?"（テストモード：すべての操作ができます）":adm?"✔ 管理者になっています":"管理者ではありません（行事の追加は「📝 行事の追加をお願い」から送れます）";
  $("#adm-new").hidden=!useFb||!!ADMH;$("#adm-in").hidden=!useFb||!ADMH||adm;$("#adm-out").hidden=!useFb||!adm;
  let has=false;try{has=!!JSON.parse(lsGet("sc")||"{}")[ROOT]}catch(e){}
  $("#mig-box").hidden=!(useFb&&adm&&has);
@@ -1689,9 +1694,19 @@ async function importTrips(){
 $("#trbtn").onclick=importTrips;$("#tr-go").onclick=importTrips;
 $("#tr-open").onclick=()=>{const u=($("#tr-url").value||"").trim(),k=$("#tr-key").value;if(!u){toast("取り込み用URLを入れてください");return}lsSet("trurl",u);lsSet("trkey",k);window.open(u+(u.includes("?")?"&":"?")+"key="+encodeURIComponent(k),"_blank")};
 
-subscribe();setTab("in","l");setTabH();rqSub();
+subscribe();rqSub();
+if(VIEWONLY){   /* 見るだけ：閲覧（年間）だけを出して、5分ごとと開き直したときに最新を読み込む */
+ document.body.classList.add("vo");
+ if(QS.get("sch")==="mid")$("#t-mid").click();
+ vAud=QS.get("aud")==="p"?"p":"s";vMode="0";
+ document.querySelectorAll("#vmode button").forEach(b=>b.classList.toggle("on",b.dataset.v===vMode));document.querySelectorAll("#vaud button").forEach(b=>b.classList.toggle("on",b.dataset.v===vAud));
+ setTab("view");
+ setInterval(()=>{if(!document.hidden)renderView()},300000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)renderView()});
+}else setTab("in","l");
+setTabH();
 refreshWho();
-if(useFb){ready.then(()=>db.ref("schoolAdmin/hash").on("value",sn=>{ADMH=sn.val()||"";refreshWho()},()=>{}));if(!ME())$("#namebox").hidden=false}
+if(useFb){ready.then(()=>db.ref("schoolAdmin/hash").on("value",sn=>{ADMH=sn.val()||"";refreshWho()},()=>{}));if(!ME()&&!VIEWONLY)$("#namebox").hidden=false}
 </script>
 </body>
 </html>
