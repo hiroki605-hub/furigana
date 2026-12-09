@@ -700,6 +700,9 @@ function autoInfo(sch,y,m,d,getEv){
   if(RX_IND.test(t)&&!RX_TRIPNG.test(t)){const gi=gradesIn(t),gs=gi.length?gi.filter(g=>G.includes(g)):G;gs.forEach(g=>{if(!out.ind.includes(g))out.ind.push(g)})}   /* 職場体験は下校時刻が生徒ごとに違う */
   if(RX_TRIP.test(t)&&!RX_TRIPNG.test(t)){const gi=gradesIn(t),gs=gi.length?gi.filter(g=>G.includes(g)):G;gs.forEach(g=>{if(!out.sh.includes(g))out.sh.push(g)})}
  }
+ /* 始業式〜給食開始の前日、給食最終日の翌日〜給食開始の前日で、式（始業式・終業式・入学式など）でない平日は「3限・給食なし」の下校 */
+ if(!out.p){const wd=new Date(y,m-1,d).getDay();
+  if(wd!==0&&wd!==6&&!sg.some(t=>RX_HOLI.test(plainT(t)))&&mealGap(getEv,y,m,d))out.p="h3"}
  return out;
 }
 const isManual=(sch,x,w)=>!!(x&&x.m)||!!(x&&x.p!==undefined&&x.p!==defPS(sch,w));
