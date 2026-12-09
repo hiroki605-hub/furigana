@@ -856,12 +856,12 @@ function openDay(dd,k){
   sel.innerHTML=perOpts(sch,p,true).map(([v])=>`<option value="${v}">${PLS(sch,v)}</option>`).join("");sel.value=p;pchips(sch);
   $("#ed-pd-"+sch).textContent=(PD[p]||"")+(ef.auto?"　【行事名から自動で設定】":"");
   seg("#ed-l-"+sch,mealOpts(sch,(x,p)=>mealAutoLbl(sch)),r.l||"");
-  if(sch==="mid")seg("#ed-b-mid",mealOpts("mid",clubOf),r.b||"");
+  if(sch==="mid")seg("#ed-b-mid",mealOpts("mid",(x,p)=>clubAutoLbl()),r.b||"");
   edTimes(sch,p,r.o||{},ef.sh,ef.ind);
   sel.onchange=()=>{
    edTimes(sch,sel.value,{},shFor(sch,sel.value),indFor(sch,sel.value));$("#ed-pd-"+sch).textContent=PD[sel.value]||"";
    seg("#ed-l-"+sch,mealOpts(sch,(x,p)=>mealAutoLbl(sch)),segVal("#ed-l-"+sch));
-   if(sch==="mid")seg("#ed-b-mid",mealOpts("mid",clubOf),segVal("#ed-b-mid"));
+   if(sch==="mid")seg("#ed-b-mid",mealOpts("mid",(x,p)=>clubAutoLbl()),segVal("#ed-b-mid"));
   };
  });
  const cr=recOf(edYm,school,dd);
@@ -1230,6 +1230,32 @@ const to9=(sch,a)=>sch==="elem"?[...a,"","",""]:["","","","","","",...a];
 const mealTip=gm=>{const ok=[],ng=[];gm.forEach((m,i)=>{if(m==="○")ok.push(i+1);else if(m==="×")ng.push(i+1)});return(ok.length?"○"+gradeRuns(ok):"")+(ok.length&&ng.length?"／":"")+(ng.length?"×"+gradeRuns(ng):"")};
 const mealBtn=gm=>{const ok=[],ng=[];gm.forEach((m,i)=>{if(m==="○")ok.push(i+1);else if(m==="×")ng.push(i+1)});if(!ng.length)return ok.length?"○":"";if(!ok.length)return "×";return "×"+gradeRuns(ng)};
 const clubOf=(x,p)=>x.b==="o"?"○":x.b==="x"?"×":(offP(p)?"":"○");
+/* ==== 部活動の自動判定（中学校） ====
+   ・水曜日は基本的に ×
+   ・「テスト一週間前」の表記がある日から、中間テストなら1日目まで、期末テストなら2日目まで ×
+   ※部活動を手で ○／× にした日は、手入力を優先します */
+const RX_TWK=/テスト\s*(?:前\s*)?[1一]\s*週\s*間?\s*前?/;
+function clubGap(getEv,y,m,d){
+ const addD=(dt,n)=>new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+n),ev=dt=>(getEv(dt.getFullYear(),dt.getMonth()+1,dt.getDate())||[]).map(plainT);
+ const kindOf=ts=>ts.some(t=>!RX_SKIP.test(t)&&!RX_TESTNG.test(t)&&RX_MID.test(t))?"mid":ts.some(t=>!RX_SKIP.test(t)&&!RX_TESTNG.test(t)&&RX_FIN.test(t))?"fin":"";
+ const D0=new Date(y,m-1,d);
+ for(let i=0;i<=21;i++){
+  const M=addD(D0,-i);
+  if(!ev(M).some(t=>RX_TWK.test(t)&&!RX_SKIP.test(t)))continue;
+  let kind="",n=0,E=null;
+  for(let j=0;j<=28;j++){
+   const dt=addD(M,j),k=kindOf(ev(dt));
+   if(!k)continue;
+   if(!kind){kind=k;n=1;E=dt;if(k==="mid")break}
+   else if(k===kind&&(dt-E)/864e5<=4){n++;E=dt;if(n>=2)break}
+   else break;
+  }
+  if(E&&D0<=E)return true;
+ }
+ return false;
+}
+const clubAuto=(x,p,w,tw)=>x.b==="o"||x.b==="x"||offP(p)?clubOf(x,p):(w===3||tw?"×":"○");
+const clubAutoLbl=()=>{const[y,m]=edYm.split("-").map(Number),w=new Date(y,m-1,+edDay).getDay();return clubAuto({},$("#ed-p-mid").value,w,clubGap(getEvD("mid"),y,m,+edDay))};
 const dim=(y,m)=>new Date(y,m,0).getDate();
 function rangeItems(y,m,list){
  const out=[];
@@ -1251,7 +1277,7 @@ async function bStaffM(ymP=$("#pm").value,verArg,edit){
  RH=rowH("A4P",dim(y,m)+1,86);RHC=true;const mid=school==="mid",ver=verArg!==undefined?verArg:$("#ver").value;let r="",anyP=false;
  for(let d=1;d<=dim(y,m);d++){
   const dd=pad(d),x=E[dd]||{},w=new Date(y,m-1,d).getDay(),ef=eff(school,x,w,autoInfo(school,y,m,d,gS)),p=ef.p,mc=parentMeal(to9(school,mealSet(school,x,ef,{},mealGap(gS,y,m,d))));if(/<br>/.test(mc))anyP=true;
-  r+=`<tr data-k="${ymP}" data-d="${dd}" class="${w==0?"sun":w==6?"sat":offP(p)?"sun":""}">${TD(d)}${TD(WD[w])}${TD(esc(plain(dayEv(x,C[dd],"s")))+(x.n?`<small>${esc(x.n)}</small>`:""),"l")}${TD(kxHtml([x.kx,x.k].filter(Boolean).join("／")),"l")}${TD(mc)}${mid?TD(clubOf(x,p)):""}</tr>`;
+  r+=`<tr data-k="${ymP}" data-d="${dd}" class="${w==0?"sun":w==6?"sat":offP(p)?"sun":""}">${TD(d)}${TD(WD[w])}${TD(esc(plain(dayEv(x,C[dd],"s")))+(x.n?`<small>${esc(x.n)}</small>`:""),"l")}${TD(kxHtml([x.kx,x.k].filter(Boolean).join("／")),"l")}${TD(mc)}${mid?TD(clubAuto(x,p,w,clubGap(gS,y,m,d))):""}</tr>`;
  }
  const nl=[];for(let d=1;d<=dim(ny,nm);d++){const dd=pad(d),t=plain(dayEv(N[dd],NC[dd],"s"));if(t)nl.push([d,t])}
  const memo=plain(memoOf(E.memo,"s")).trim();
