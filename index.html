@@ -267,7 +267,6 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
 .page.vfree .pc{height:auto;overflow:visible}
 .page.vfree th,.page.vfree td{height:auto!important}
 .page.vfree .cf{height:auto!important;min-height:7mm;font-size:100%!important}
-.page.vfree col[style*="38%"]{width:42%!important}
 .schsw[hidden]{display:none}
 /* ---- 日の入力画面（大きく・見やすく） ---- */
 #ed .sheet{max-width:1100px;width:96vw;padding:0 20px 0}
@@ -305,6 +304,9 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
 #pstick #pk-q button{font-size:15px;padding:9px 14px}
 #pstick #po-sch button{font-size:15px;padding:9px 16px}
 #vsch[hidden]{display:none}
+
+/* ---- 印刷・PDF：色（土日・休みの日・見出しの色）をそのまま出す ---- */
+html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 </style>
 <style id="pgcss"></style>
 </head>
@@ -1211,7 +1213,7 @@ async function bStaffM(ymP=$("#pm").value,verArg,edit){
  const nl=[];for(let d=1;d<=dim(ny,nm);d++){const dd=pad(d),t=plain(dayEv(N[dd],NC[dd],"s"));if(t)nl.push([d,t])}
  const memo=plain(memoOf(E.memo,"s")).trim();
  return HD(`${y}年 ${m}月　行事予定表${ver?"　【"+ver+"】":""}`,NAMES[school])+
-  `<table data-rk="1" data-kx="1"><colgroup><col style="width:8mm"><col style="width:11mm"><col><col style="width:38%"><col style="width:10mm">${mid?'<col style="width:13mm">':""}</colgroup>
+  `<table data-rk="1" data-kx="1"><colgroup><col style="width:8mm"><col style="width:11mm"><col><col style="width:80mm"><col style="width:10mm">${mid?'<col style="width:13mm">':""}</colgroup>
   <thead><tr>${TH("日")}${TH("曜日")}${TH("学校行事等")}${TH("研修・出張・校外行事等")}${TH("給食")}${mid?TH("部活動"):""}</tr></thead><tbody>${r}</tbody></table>`+
   (edit?`<div class="bk vedit" style="${S("foot")}"><b>【備考】</b><textarea id="vmemo" data-k="${ymP}" data-s="${school}" rows="${Math.max(2,String(E.memo||"").split("\n").length)}" placeholder="（ここをクリックして備考を入力できます）">${esc(String(E.memo||""))}</textarea></div>`:memo?`<div class="bk" style="${S("foot")}"><b>【備考】</b>${esc(memo)}</div>`:"")+boxHtml(ny,nm,rangeItems(ny,nm,nl),{ov:E.nextMain,edit,path:`${ROOT}/${school}/${ymP}/nextMain`});
 }
@@ -1317,11 +1319,7 @@ function fitRk(pg){
  pg.style.setProperty("--rk",1);
  const base=cfs[0].clientHeight||1;
  const need=()=>{let h=0;cfs.forEach(d=>{const sp=d.firstElementChild;if(!sp)return;d.style.fontSize=(SMIN*100)+"%";h=Math.max(h,sp.offsetHeight)});return h};
- if(tb.dataset.kx){   /* 職員用：出張の欄の幅を、いちばん高さが小さくて済む幅にする */
-  const col=tb.querySelectorAll("col")[3];
-  if(col){let best=need(),bw=38;[42,46,50,54,58].forEach(w=>{col.style.width=w+"%";const h=need();if(h<best-1){best=h;bw=w}});col.style.width=bw+"%"}
- }
- let rk=Math.min(3,Math.max(1,(need()+2)/base));
+  let rk=Math.min(3,Math.max(1,(need()+2)/base));
  pg.style.setProperty("--rk",rk.toFixed(2));
  while(pc.scrollHeight>pc.clientHeight+1&&rk>0.5){rk-=0.03;pg.style.setProperty("--rk",rk.toFixed(2))}
 }
