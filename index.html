@@ -307,6 +307,7 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
 
 /* ---- 印刷・PDF：色（土日・休みの日・見出しの色）をそのまま出す ---- */
 html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+.page.vfree.uni tr[data-d] .cf{min-height:var(--rowh)}
 </style>
 <style id="pgcss"></style>
 </head>
@@ -1213,7 +1214,7 @@ async function bStaffM(ymP=$("#pm").value,verArg,edit){
  const nl=[];for(let d=1;d<=dim(ny,nm);d++){const dd=pad(d),t=plain(dayEv(N[dd],NC[dd],"s"));if(t)nl.push([d,t])}
  const memo=plain(memoOf(E.memo,"s")).trim();
  return HD(`${y}年 ${m}月　行事予定表${ver?"　【"+ver+"】":""}`,NAMES[school])+
-  `<table data-rk="1" data-kx="1"><colgroup><col style="width:8mm"><col style="width:11mm"><col><col style="width:80mm"><col style="width:10mm">${mid?'<col style="width:13mm">':""}</colgroup>
+  `<table data-rk="1" data-kx="1"><colgroup><col style="width:8mm"><col style="width:11mm"><col><col style="width:80mm"><col style="width:${mid?10:23}mm">${mid?'<col style="width:13mm">':""}</colgroup>
   <thead><tr>${TH("日")}${TH("曜日")}${TH("学校行事等")}${TH("研修・出張・校外行事等")}${TH("給食")}${mid?TH("部活動"):""}</tr></thead><tbody>${r}</tbody></table>`+
   (edit?`<div class="bk vedit" style="${S("foot")}"><b>【備考】</b><textarea id="vmemo" data-k="${ymP}" data-s="${school}" rows="${Math.max(2,String(E.memo||"").split("\n").length)}" placeholder="（ここをクリックして備考を入力できます）">${esc(String(E.memo||""))}</textarea></div>`:memo?`<div class="bk" style="${S("foot")}"><b>【備考】</b>${esc(memo)}</div>`:"")+boxHtml(ny,nm,rangeItems(ny,nm,nl),{ov:E.nextMain,edit,path:`${ROOT}/${school}/${ymP}/nextMain`});
 }
@@ -1607,7 +1608,9 @@ async function renderView(){
  }catch(e){inner="<p>"+esc(e.message||e)+"</p>";pgk=pgk||"A4P"}
  if(tok!==vTok)return;
  $("#vpvs").innerHTML=`<div class="page pg${pgk}" id="vpg" style="--k:1"><div class="pc">${inner}</div></div>`;
- {const pg=$("#vpg");pg.classList.add("vfree");pg.style.setProperty("--k",k0);pg.style.setProperty("--rk",1)}$("#vsch").hidden=!isM;scaleView();hideTip();updVHead();
+ {const pg=$("#vpg");pg.classList.add("vfree");pg.style.setProperty("--k",k0);pg.style.setProperty("--rk",1);
+  /* 月の表：全部の行を、いちばん高い行に合わせて同じ高さにする */
+  if(isM){let mx=0;pg.querySelectorAll("tbody tr[data-d]").forEach(r=>{mx=Math.max(mx,r.offsetHeight)});if(mx){pg.classList.add("uni");pg.style.setProperty("--rowh",mx+"px")}}}$("#vsch").hidden=!isM;scaleView();hideTip();updVHead();
 }
 
 /* ---- マウスを乗せた日の詳細（ふきだし）。スマホではタップで出る ---- */
