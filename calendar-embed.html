@@ -191,7 +191,7 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
 #disp .dbtn{display:flex;gap:10px;margin-top:16px}
 #disp .dbtn button{flex:1;font:inherit;font-size:17px;padding:12px;border-radius:8px;border:1px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer}
 .nacard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0;max-width:640px}.nacard h3{margin:0 0 8px;font-size:18px}
-body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.vo #trbtn,body.vo #seedbar,body.vo #vview>p.hint,body.vo #vref{display:none!important}
+body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.vo #seedbar,body.vo #vview>p.hint,body.vo #vref{display:none!important}
 .hbtn{font:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--ac);border-radius:6px;background:#fff;color:var(--ac);cursor:pointer}
 .hbtn.hot{background:#c0392b;border-color:#c0392b;color:#fff}
 .rqm{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:70;display:flex;align-items:center;justify-content:center;padding:12px}
@@ -254,7 +254,6 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
 #pstick #pact .bigbtn{font-size:15px;padding:7px 16px;margin-right:0}
 [hidden]{display:none!important}
 #who{font-size:13px;color:var(--mut)}
-#trbtn{font:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--ac);border-radius:6px;background:#fff;color:var(--ac);cursor:pointer}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2b3a;color:#fff;padding:10px 16px;border-radius:8px;z-index:10000;max-width:90vw;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #namebox{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center}
 #namebox .nbc{background:#fff;border-radius:12px;padding:22px 26px;max-width:420px}
@@ -317,7 +316,7 @@ html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;pri
 <header>
  <h1>行事予定 共有ツール</h1>
  <div class="tabs" style="display:none"><button id="t-elem" class="on">小学校</button><button id="t-mid">中学校</button></div>
- <span id="who"></span><button id="reqbtn" class="hbtn" type="button" hidden>📝 行事の追加をお願い</button><button id="admbtn" class="hbtn" type="button" hidden>🔑 管理者</button><button id="inbtn" class="hbtn" type="button" hidden>📥 依頼（0）</button><button id="trbtn" type="button" hidden>🔄 出張を更新</button>
+ <span id="who"></span><button id="reqbtn" class="hbtn" type="button" hidden>📝 行事の追加をお願い</button><button id="admbtn" class="hbtn" type="button" hidden>🔑 管理者</button><button id="inbtn" class="hbtn" type="button" hidden>📥 依頼（0）</button>
  <span id="st"></span>
 </header>
 <nav id="tabs"><button data-tab="in" class="on">入力</button><button data-tab="view">閲覧</button><button data-tab="print">印刷・保存</button><button data-tab="set">設定</button><button class="ur" id="undo" title="元に戻す（Ctrl+Z）">↶ 戻る</button><button class="ur" id="redo" title="やり直す（Ctrl+Y）">↷ 進む</button></nav>
@@ -1823,7 +1822,6 @@ function refreshWho(){
  {const n=Object.keys(RQS).length;$("#inbtn").hidden=!adm;$("#inbtn").textContent="📥 依頼（"+n+"）";$("#inbtn").classList.toggle("hot",n>0)}
  $("#who").textContent=useFb?(nm?"👤 "+nm+(adm?"（管理者）":""):"👤 名前未設定"):"";
  document.querySelectorAll(".admonly").forEach(e=>e.hidden=!adm);
- $("#trbtn").hidden=!adm;
  if(document.activeElement!==$("#u-name"))$("#u-name").value=nm;
  $("#adm-state").textContent=!useFb?"（テストモード：すべての操作ができます）":adm?"✔ 管理者になっています":"管理者ではありません（行事の追加は「📝 行事の追加をお願い」から送れます）";
  $("#adm-new").hidden=!useFb||!!ADMH;$("#adm-in").hidden=!useFb||!ADMH||adm;$("#adm-out").hidden=!useFb||!adm;
@@ -1855,7 +1853,7 @@ async function importTrips(){
  if(!pasted)pasted=ex(($("#tr-paste")||{}).value);
  if(!pasted&&(!url||url.includes("/a/macros/"))){msg("先に「① 出張データを開く」で出た文字を Ctrl+A → Ctrl+C でコピーしてから、②を押してください");setTab("set");return}
  const[y0,m0]=ym.split("-").map(Number),fy0=m0>=4?y0:y0-1,from=`${fy0}0401`,to=`${fy0+1}0331`;
- [$("#trbtn"),$("#tr-go")].forEach(b=>b.disabled=true);msg("スプレッドシートを読み込み中…");
+ [$("#tr-go")].forEach(b=>b.disabled=true);msg("スプレッドシートを読み込み中…");
  try{
   const j=pasted?JSON.parse(pasted):await(await fetch(url+(url.includes("?")?"&":"?")+"key="+encodeURIComponent(lsGet("trkey"))+"&from="+from+"&to="+to)).json();
   if(j.error)throw new Error(j.error);
@@ -1882,10 +1880,10 @@ async function importTrips(){
   msg(`${SCHOOLS[school]}の出張を更新しました（${n}日分が変わりました${names.length?"・職員名で絞り込み":"・全員分"}）`);
   if(tab==="view")renderView();
  }catch(e){msg("取り込めませんでした："+(e&&e.message||e))}
- finally{[$("#trbtn"),$("#tr-go")].forEach(b=>b.disabled=false)}
+ finally{[$("#tr-go")].forEach(b=>b.disabled=false)}
 }
 {const c=$("#kxshow");c.checked=KXSHOW();c.onchange=()=>{lsSet("kxhide",c.checked?"":"1");fill()}}
-$("#trbtn").onclick=importTrips;$("#tr-go").onclick=importTrips;
+$("#tr-go").onclick=importTrips;
 $("#tr-open").onclick=()=>{const u=($("#tr-url").value||"").trim(),k=$("#tr-key").value;if(!u){toast("取り込み用URLを入れてください");return}lsSet("trurl",u);lsSet("trkey",k);window.open(u+(u.includes("?")?"&":"?")+"key="+encodeURIComponent(k),"_blank")};
 
 subscribe();rqSub();
