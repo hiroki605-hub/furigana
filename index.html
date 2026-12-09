@@ -181,6 +181,17 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
 .dpp .dn{display:inline-block;min-width:2.6em;text-align:center}
 .dpp .stp{width:50mm}.dpp .stp td{width:25mm}
 .dpp{height:279mm;display:flex;flex-direction:column}
+.dpp.tr{position:relative;display:block;width:595pt;height:840pt;margin:0;padding:0;overflow:hidden;font-family:"MS PMincho","ＭＳ Ｐ明朝","MS Mincho","Yu Mincho","YuMincho","Hiragino Mincho ProN",serif;line-height:1}
+.dpp.tr .tt{position:absolute;white-space:nowrap;color:#000;font-feature-settings:"palt"}
+.dpp.tr .tt.gt{font-family:"MS PGothic","ＭＳ Ｐゴシック","Yu Gothic",sans-serif}
+.dpp.tr .tl{position:absolute;background:#000}
+.dpp.tr .tl.dt{background:repeating-linear-gradient(to bottom,#000 0,#000 1pt,transparent 1pt,transparent 2pt)}
+.dpp.tr .tc{position:absolute;border:.69pt solid #000;border-radius:50%;box-sizing:border-box}
+.dpp.tr .tb{position:absolute;display:flex;align-items:center;box-sizing:border-box;font-size:9pt;line-height:9pt;overflow:hidden;text-align:left}
+.dpp.tr .tb>div{width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.dpp.tr .tb.tbt{align-items:flex-start;padding-top:4pt!important}
+#dpv .pgw.pg0{padding:0;width:595pt;min-height:842pt}
+
 .dpp.kyu{font-size:12pt}
 .dpp.tr{font-size:10.5pt}
 .dpp.tr .sp{height:3mm}
@@ -2174,49 +2185,52 @@ async function syncAb(id,D){
 /* ---- 書類の見た目（今の書式のまま）と印刷 ---- */
 const dEs=s=>esc(s==null?"":s);
 function dStamp(){return `<table class="stp"><tr><td class="c">校長</td><td class="c">教頭</td></tr><tr><td style="height:16mm"></td><td></td></tr></table>`}
+const TR_L=[[35.7, 82.2, 35.7, 131.2, 0], [35.7, 143.6, 35.7, 515.5, 0], [35.7, 576.9, 35.7, 785.9, 0], [57.0, 640.4, 57.0, 785.9, 0], [99.8, 143.6, 99.8, 338.1, 0], [99.8, 576.9, 99.8, 641.0, 0], [164.0, 143.6, 164.0, 211.2, 0], [164.0, 337.5, 164.0, 494.8, 0], [164.0, 576.9, 164.0, 785.9, 0], [185.4, 106.3, 185.4, 131.2, 0], [206.8, 589.3, 206.8, 641.0, 0], [270.9, 337.5, 270.9, 494.8, 0], [270.9, 640.4, 270.9, 785.9, 0], [292.3, 143.6, 292.3, 211.2, 0], [292.3, 320.2, 292.3, 338.1, 0], [377.9, 143.6, 377.9, 211.2, 0], [377.9, 337.5, 377.9, 494.8, 0], [35.3, 106.7, 399.6, 106.7, 0], [399.3, 82.2, 399.3, 131.2, 0], [163.6, 612.4, 399.6, 612.4, 0], [399.3, 576.9, 399.3, 641.0, 0], [463.4, 143.6, 463.4, 211.2, 0], [463.4, 337.5, 463.4, 494.8, 0], [509.7, 337.5, 509.7, 494.8, 0], [35.3, 82.5, 559.7, 82.5, 0], [35.3, 130.8, 559.7, 130.8, 0], [559.3, 82.2, 559.3, 131.2, 0], [35.3, 143.9, 559.7, 143.9, 0], [35.3, 157.7, 559.7, 157.7, 0], [35.3, 210.8, 559.7, 210.8, 0], [35.3, 251.6, 559.7, 251.6, 0], [99.5, 286.1, 559.7, 286.1, 0], [99.5, 303.3, 559.7, 303.3, 0], [99.5, 320.6, 559.7, 320.6, 0], [35.3, 337.8, 559.7, 337.8, 0], [35.3, 362.0, 559.7, 362.0, 0], [35.3, 406.1, 559.7, 406.1, 0], [35.3, 450.3, 559.7, 450.3, 0], [35.3, 494.4, 559.7, 494.4, 0], [35.3, 515.1, 559.7, 515.1, 0], [559.3, 143.6, 559.3, 515.5, 0], [35.3, 577.2, 559.7, 577.2, 0], [35.3, 589.6, 559.7, 589.6, 0], [35.3, 640.7, 559.7, 640.7, 0], [56.7, 689.0, 559.7, 689.0, 0], [56.7, 737.3, 559.7, 737.3, 0], [35.3, 785.6, 559.7, 785.6, 0], [559.3, 576.9, 559.3, 785.9, 0], [57.0, 362.3, 57.0, 405.8, 1], [57.0, 406.5, 57.0, 449.9, 1], [57.0, 450.6, 57.0, 494.1, 1], [78.4, 82.9, 78.4, 106.3, 1], [78.4, 107.0, 78.4, 130.5, 1], [228.2, 107.0, 228.2, 130.5, 1], [463.4, 82.9, 463.4, 130.5, 1]];
+const TR_ST=[[38.1, 18.5, 139.1, 9.9, "様式第１号（第４条関係）", 0], [171.9, 40.6, 416.8, 12.6, "旅行伺・旅行命令簿兼私有自動車使用承認簿", 0], [47.0, 89.6, 66.8, 9.9, "所属", 0], [413.4, 97.3, 448.8, 9.0, "職務の級", 0], [494.1, 101.3, 502.1, 9.9, "Ａ", 0], [515.2, 101.3, 522.2, 9.9, "Ｂ", 0], [535.3, 101.3, 542.8, 9.9, "Ｃ", 0], [51.9, 113.7, 61.7, 9.9, "職", 0], [196.8, 113.7, 216.5, 9.9, "名前", 0], [383.7, 113.9, 392.7, 9.0, "㊞", 0], [414.8, 107.2, 447.1, 8.1, "（旅費級）", 0], [42.9, 146.5, 91.3, 8.1, "旅行命令権者", 0], [123.6, 146.5, 139.8, 8.1, "教頭", 0], [194.0, 145.5, 263.1, 9.9, "旅行命令年月日", 0], [315.4, 145.5, 354.9, 9.9, "宿泊承認", 0], [389.3, 146.8, 453.8, 7.2, "私有自動車使用承認", 0], [492.1, 145.5, 531.5, 9.9, "精算確認", 0], [213.0, 177.9, 222.9, 9.9, "年", 0], [242.5, 177.9, 252.4, 9.9, "月", 0], [272.1, 177.9, 281.9, 9.9, "日", 0], [307.8, 179.3, 317.7, 9.9, "要", 0], [350.5, 179.3, 360.3, 9.9, "泊", 0], [49.8, 226.4, 85.7, 9.0, "旅行期間", 0], [169.2, 212.8, 179.9, 10.8, "年", 0], [233.3, 212.8, 244.1, 10.8, "月", 0], [297.5, 212.8, 308.3, 10.8, "日", 0], [327.2, 212.8, 332.6, 10.8, "（", 0], [380.3, 212.8, 385.7, 10.8, "）", 0], [399.4, 212.8, 417.8, 10.8, "から", 0], [169.2, 238.3, 179.9, 10.8, "年", 0], [233.3, 238.3, 244.1, 10.8, "月", 0], [297.5, 238.3, 308.3, 10.8, "日", 0], [327.2, 238.3, 332.6, 10.8, "（", 0], [380.3, 238.3, 385.7, 10.8, "）", 0], [398.8, 238.3, 417.8, 10.8, "まで", 0], [434.1, 238.3, 439.5, 10.8, "（", 0], [490.7, 238.3, 506.8, 10.8, "泊）", 0], [39.4, 286.6, 75.3, 9.0, "旅行方法", 0], [75.3, 288.2, 78.9, 7.2, "（", 1], [78.8, 288.7, 83.1, 7.2, "○", 1], [83.1, 288.2, 96.1, 7.2, "をつ", 1], [59.5, 295.6, 76.0, 7.2, "ける）", 1], [114.1, 255.3, 179.5, 9.0, "１．公共交通機関", 0], [185.4, 255.3, 189.9, 9.0, "（", 0], [195.9, 255.3, 213.8, 9.0, "近鉄", 0], [219.8, 255.3, 224.3, 9.0, "・", 0], [230.2, 255.3, 240.0, 9.0, "ＪＲ", 0], [245.9, 255.3, 250.4, 9.0, "・", 0], [256.4, 255.3, 308.3, 9.0, "奈良交通バス", 0], [314.3, 255.3, 318.8, 9.0, "・", 0], [324.7, 255.3, 351.6, 9.0, "地下鉄", 0], [357.6, 255.3, 362.1, 9.0, "・", 0], [368.0, 255.3, 393.8, 9.0, "その他", 0], [402.0, 255.3, 406.5, 9.0, "〔", 0], [512.1, 255.3, 519.3, 9.0, "］)", 0], [180.2, 272.6, 183.0, 9.0, "(", 0], [273.4, 272.6, 291.3, 9.0, "駅～", 0], [380.3, 272.6, 393.8, 9.0, "駅）", 0], [415.5, 272.6, 418.2, 9.0, "(", 0], [512.1, 272.6, 532.7, 9.0, "経由)", 0], [114.1, 289.8, 197.4, 9.0, "２．登録済私有自動車", 0], [264.0, 289.8, 268.5, 9.0, "（", 0], [273.4, 289.8, 318.2, 9.0, "同乗者氏名", 0], [465.9, 289.8, 468.6, 9.0, ")", 0], [114.1, 307.1, 215.4, 9.0, "３．登録済私有自動車同乗", 0], [265.8, 307.1, 268.5, 9.0, "(", 0], [273.4, 307.1, 318.2, 9.0, "運転者氏名", 0], [512.1, 307.1, 514.8, 9.0, ")", 0], [114.1, 324.3, 174.3, 9.0, "４．借り上げバス", 0], [327.7, 324.3, 365.0, 9.0, "５．その他", 0], [371.0, 324.3, 375.5, 9.0, "（", 0], [536.9, 324.3, 539.6, 9.0, ")", 0], [80.2, 344.9, 90.0, 9.9, "用", 0], [109.7, 344.9, 119.5, 9.9, "務", 0], [196.1, 344.9, 205.9, 9.9, "用", 0], [212.5, 344.9, 222.4, 9.9, "務", 0], [228.9, 344.9, 238.8, 9.9, "先", 0], [294.1, 344.9, 303.9, 9.9, "用", 0], [306.9, 344.9, 316.8, 9.9, "務", 0], [319.8, 344.9, 329.6, 9.9, "先", 0], [332.6, 344.9, 342.5, 9.9, "住", 0], [345.5, 344.9, 355.4, 9.9, "所", 0], [391.3, 344.9, 401.2, 9.9, "滞", 0], [407.8, 344.9, 417.6, 9.9, "在", 0], [424.2, 344.9, 434.0, 9.9, "時", 0], [440.6, 344.9, 450.5, 9.9, "間", 0], [468.6, 345.0, 504.5, 9.0, "途中帰校", 0], [512.8, 346.4, 556.7, 6.3, "旅行方法（数字）", 0], [43.6, 378.7, 48.5, 9.9, "1", 0], [481.7, 378.7, 491.6, 9.9, "有", 0], [43.6, 422.8, 48.5, 9.9, "2", 0], [481.7, 422.8, 491.6, 9.9, "有", 0], [43.6, 467.0, 48.5, 9.9, "3", 0], [481.7, 467.0, 491.6, 9.9, "有", 0], [86.4, 499.1, 97.1, 10.8, "☐", 0], [109.8, 499.1, 131.4, 10.8, "直行", 0], [214.7, 499.1, 225.5, 10.8, "□", 0], [241.9, 499.1, 263.4, 10.8, "直帰", 0], [275.4, 499.4, 396.8, 9.9, "（直行・直帰の場合□を記入）", 0], [44.6, 517.4, 67.2, 9.9, "＊１．", 0], [73.7, 517.4, 337.0, 9.9, "旅行伺いの内容に変更がある場合は、赤字で訂正してください。", 0], [44.6, 532.5, 67.2, 9.9, "＊２．", 0], [73.7, 532.5, 418.4, 9.9, "「旅行方法」の欄には、２ヶ所以上の「用務先」がある場合に数字を記入してください。", 0], [234.7, 564.3, 247.3, 12.6, "復", 0], [272.3, 564.3, 284.8, 12.6, "命", 0], [309.9, 564.3, 322.4, 12.6, "事", 0], [347.4, 564.3, 360.0, 12.6, "項", 0], [42.9, 579.1, 91.3, 8.1, "旅行命令権者", 0], [123.6, 579.1, 139.8, 8.1, "教頭", 0], [254.0, 578.1, 263.9, 9.9, "旅", 0], [277.0, 578.1, 286.9, 9.9, "行", 0], [300.0, 578.1, 309.8, 9.9, "者", 0], [435.5, 578.1, 523.8, 9.9, "旅費別途支給の有無", 0], [180.2, 596.0, 190.1, 9.9, "職", 0], [447.9, 609.8, 457.8, 9.9, "有", 0], [477.4, 609.8, 482.4, 9.9, "・", 0], [502.0, 609.8, 511.9, 9.9, "無", 0], [175.4, 621.5, 195.1, 9.9, "名前", 0], [383.7, 625.0, 393.6, 9.9, "㊞", 0], [41.5, 678.8, 51.4, 9.9, "用", 0], [41.5, 707.8, 51.4, 9.9, "務", 0], [41.5, 736.8, 51.4, 9.9, "地", 0], [85.0, 659.5, 114.6, 9.9, "用務先", 0], [121.1, 659.5, 137.1, 9.9, "（１）", 0], [188.5, 659.5, 198.4, 9.9, "用", 0], [204.9, 659.5, 214.8, 9.9, "務", 0], [221.3, 659.5, 231.2, 9.9, "内", 0], [237.7, 659.5, 247.6, 9.9, "容", 0], [85.0, 707.8, 114.6, 9.9, "用務先", 0], [121.1, 707.8, 137.1, 9.9, "（２）", 0], [188.5, 707.8, 198.4, 9.9, "用", 0], [204.9, 707.8, 214.8, 9.9, "務", 0], [221.3, 707.8, 231.2, 9.9, "内", 0], [237.7, 707.8, 247.6, 9.9, "容", 0], [85.0, 756.1, 114.6, 9.9, "用務先", 0], [121.1, 756.1, 137.1, 9.9, "（３）", 0], [188.5, 756.1, 198.4, 9.9, "用", 0], [204.9, 756.1, 214.8, 9.9, "務", 0], [221.3, 756.1, 231.2, 9.9, "内", 0], [237.7, 756.1, 247.6, 9.9, "容", 0], [45.2, 798.6, 56.0, 10.8, "※", 0], [63.1, 798.6, 505.9, 10.8, "教職員の５日以上の長期にわたる出張及び校長の宿泊を要する県外出張については、あらかじめ、", 0], [62.8, 811.0, 180.1, 10.8, "教育委員会の承認が必要", 0]];
 function paperTr(D){
- const C=(on,x)=>on?`<span class="cir">${x}</span>`:x,g=D.grade,o1=dfz(D.d1),o2=dfz(D.d2);
- const M=n=>D.method===String(n)?`<span class="cir">${n}</span>`:n;
- const P=(k,x)=>D["pt_"+k]?`<span class="cir">${x}</span>`:x;
- const rs=[0,1,2].map(i=>({task:D["r"+i+"_task"]||"",place:D["r"+i+"_place"]||"",addr:D["r"+i+"_addr"]||"",from:dtf(D["r"+i+"_from"]),to:dtf(D["r"+i+"_to"]),back:D["r"+i+"_back"]||"",m:D["r"+i+"_m"]||""}));
- const has=r=>r.task||r.place||r.addr||r.from||r.to;
- const ln=h=>`<div class="ml">${h}</div>`;
- return `<div class="dpp tr"><div style="font-size:9pt">様式第1号（第4条関係）</div>
- <h1 class="c" style="font-size:14pt;margin:2mm 0 1mm;letter-spacing:.08em;font-weight:bold">旅行伺・旅行命令簿兼私有自動車使用承認簿</h1>
- <div class="r" style="margin-bottom:1.5mm">${dEs(dfj(D.sub))}</div>
- <table><colgroup><col style="width:16mm"><col style="width:40mm"><col style="width:18mm"><col style="width:50mm"><col style="width:22mm"><col style="width:44mm"></colgroup>
- <tr><td class="c">所属</td><td colspan="3">${dEs(D.school)}</td><td rowspan="2" class="c" style="font-size:8.5pt">職務の級<br>(旅費級)</td><td rowspan="2" class="c" style="font-size:12pt">${C(g==="A","A")}　${C(g==="B","B")}　${C(g==="C","C")}</td></tr>
- <tr><td class="c">職</td><td class="c">${dEs(D.job)}</td><td class="c">名前</td><td class="c">${dEs(D.name)}　㊞</td></tr></table>
- <div class="sp"></div>
- <table><colgroup><col style="width:24mm"><col style="width:24mm"><col style="width:52mm"><col style="width:32mm"><col style="width:30mm"><col style="width:28mm"></colgroup>
- <tr class="c" style="font-size:9.5pt"><td>旅行命令権者</td><td>教頭</td><td>旅行命令年月日</td><td>宿泊承認</td><td style="font-size:8pt">私有自動車使用承認</td><td>精算確認</td></tr>
- <tr style="height:15mm"><td></td><td></td><td class="c">年　　月　　日</td><td class="c">要　　　泊</td><td></td><td></td></tr></table>
- <div class="sp"></div>
- <table><colgroup><col style="width:20mm"><col style="width:170mm"></colgroup>
- <tr><td class="c" rowspan="2">旅行期間</td><td style="height:9mm;text-align:left;padding-left:6mm">${o1?`${o1.y}年　${o1.m}月　${o1.d}日（${o1.w}）　から`:"　　年　　月　　日（　）　から"}</td></tr>
- <tr><td style="height:9mm;text-align:left;padding-left:6mm">${o2?`${o2.y}年　${o2.m}月　${o2.d}日（${o2.w}）`:"　　年　　月　　日（　）"}　まで（　${dEs(D.nights)}　泊）</td></tr>
- <tr><td class="c" style="font-size:8.5pt">旅行方法<br>(○をつける)</td><td style="padding:0">
- ${ln(`${M(1)}. 公共交通機関（${P("kin","近鉄")}・${P("jr","JR")}・${P("bus","奈良交通バス")}・${P("sub","地下鉄")}・${P("oth","その他")}［${dEs(D.pt_othtxt)}］）`)}
- ${ln(`（${dEs(D.sta1)}　駅〜　${dEs(D.sta2)}　駅）　（${dEs(D.via)}　経由）`)}
- ${ln(`${M(2)}. 登録済私有自動車　（同乗者氏名　${dEs(D.comp)}）`)}
- ${ln(`${M(3)}. 登録済私有自動車同乗　（運転者氏名　${dEs(D.drv)}）`)}
- ${ln(`${M(4)}. 借り上げバス　　　　　${M(5)}. その他（${dEs(D.moth)}）`)}
- </td></tr></table>
- <div class="sp"></div>
- <table><colgroup><col style="width:7mm"><col style="width:45mm"><col style="width:34mm"><col style="width:48mm"><col style="width:30mm"><col style="width:13mm"><col style="width:13mm"></colgroup>
- <tr class="c" style="font-size:9.5pt"><td colspan="2">用　　務</td><td>用　務　先</td><td>用 務 先 住 所</td><td>滞 在 時 間</td><td style="font-size:7pt">途中帰校</td><td style="font-size:6.5pt">旅行方法(数字)</td></tr>
- ${rs.map((r,i)=>`<tr style="height:15mm"><td class="c">${i+1}</td><td>${dEs(r.task)}</td><td>${dEs(r.place)}</td><td style="font-size:9pt">${dEs(r.addr)}</td><td class="c" style="font-size:9pt">${has(r)?`${r.from?r.from+"　から":"　"}<br>${r.to?r.to+"　まで":"　"}`:""}</td><td class="c">${has(r)?dEs(r.back):""}</td><td class="c">${dEs(r.m)}</td></tr>`).join("")}</table>
- <table><tr><td style="height:9mm">${D.chok?"☑":"□"} 直行　　　　　　　　${D.chokk?"☑":"□"} 直帰（直行・直帰の場合□を記入）</td></tr></table>
- <div style="font-size:9pt;margin-top:1.5mm">＊1．旅行伺いの内容に変更がある場合は、赤字で訂正してください。<br>＊2．「旅行方法」の欄には、2ヶ所以上の「用務先」がある場合に数字を記入してください。</div>
- <div class="c" style="font-size:13pt;letter-spacing:.8em;margin:3mm 0 2mm;font-weight:bold">復　命　事　項</div>
- <table><colgroup><col style="width:24mm"><col style="width:24mm"><col style="width:22mm"><col style="width:70mm"><col style="width:50mm"></colgroup>
- <tr class="c" style="font-size:9.5pt"><td>旅行命令権者</td><td>教頭</td><td colspan="2">旅　行　者</td><td>旅費別途支給の有無</td></tr>
- <tr><td rowspan="2" style="height:14mm"></td><td rowspan="2"></td><td class="c">職</td><td class="c">${dEs(D.job)}</td><td rowspan="2" class="c">${C(D.pay==="有","有")}　・　${C(D.pay!=="有","無")}</td></tr>
- <tr><td class="c">名前</td><td class="c">${dEs(D.name)}　㊞</td></tr></table>
- <div class="sp"></div>
- <table class="grow"><colgroup><col style="width:8mm"><col style="width:34mm"><col style="width:26mm"><col style="width:122mm"></colgroup>
- ${[0,1,2].map(i=>{const pl=D["f"+i+"_place"]||rs[i].place;return `<tr style="height:15mm">${i===0?`<td rowspan="3" class="c" style="writing-mode:vertical-rl;letter-spacing:.5em;padding:0">用　務　地</td>`:""}<td class="c" style="font-size:9pt">用務先（${i+1}）<br>${dEs(pl)}</td><td class="c" style="font-size:9pt">用 務 内 容</td><td style="vertical-align:top;white-space:pre-wrap">${dEs(D["f"+i+"_body"])}</td></tr>`}).join("")}</table>
- <div style="font-size:8.5pt;margin-top:2mm">※　教職員の5日以上の長期にわたる出張及び校長の宿泊を要する県外出張については、あらかじめ、教育委員会の承認が必要</div></div>`;
+ const e=dEs,o1=dfz(D.d1),o2=dfz(D.d2),g=D.grade;
+ let h="";
+ const P=n=>n.toFixed(2)+"pt";
+ const T=(x,y,sz,t,x1,gt)=>{const w=x1?x1-x:0;const j=w&&[...t].length>1?";width:"+P(w+.4)+";text-align:justify;text-align-last:justify":"";return `<div class="tt${gt?" gt":""}" style="left:${P(x)};top:${P(y)};font-size:${sz}pt;line-height:${sz}pt${j}">${t}</div>`};
+ const Cn=(cx,y,sz,t,w)=>t===""||t==null?"":`<div class="tt" style="left:${P(cx-(w||150)/2)};top:${P(y)};width:${P(w||150)};text-align:center;font-size:${sz}pt;line-height:${sz}pt">${t}</div>`;
+ const Ci=(cx,cy,dm)=>`<div class="tc" style="left:${P(cx-dm/2)};top:${P(cy-dm/2)};width:${P(dm)};height:${P(dm)}"></div>`;
+ const El=(x,y,w,hh)=>`<div class="tc" style="left:${P(x)};top:${P(y)};width:${P(w)};height:${P(hh)}"></div>`;
+ const Bx=(x,y,w,hh,pad,body,cls)=>`<div class="tb ${cls||""}" style="left:${P(x)};top:${P(y)};width:${P(w)};height:${P(hh)};padding:0 ${P(pad)}"><div>${body}</div></div>`;
+ TR_L.forEach(([x0,y0,x1,y1,dt])=>{const v=Math.abs(x1-x0)<Math.abs(y1-y0);h+=v?`<div class="tl${dt?" dt":""}" style="left:${P(x0-.35)};top:${P(y0)};width:.69pt;height:${P(y1-y0)}"></div>`:`<div class="tl" style="left:${P(x0)};top:${P(y0-.35)};width:${P(x1-x0)};height:.69pt"></div>`});
+ TR_ST.forEach(([x,y,x1,sz,t,gt])=>{h+=T(x,y,sz,t,x1,gt)});
+ /* 日付・所属・職・名前 */
+ h+=`<div class="tt" style="right:${P(595-558.3)};top:65.4pt;font-size:9.9pt;line-height:9.9pt;white-space:nowrap">${e(dfj(D.sub))}</div>`;
+ h+=T(102.2,89.3,10.8,e(D.school));
+ h+=Cn(131.9,113.7,9.9,e(D.job),100);
+ h+=Cn(302,113.4,10.8,e(String(D.name||"").trim().replace(/\s+/g,"　")),150);
+ [[498.1,"A"],[518.7,"B"],[539,"C"]].forEach(([cx,k])=>{if(g===k)h+=Ci(cx+1.6,105.3,16)});
+ /* 旅行期間 */
+ const per=(oo,y)=>oo?Cn(150.25,y,10.8,e(oo.y),40)+Cn(222.9,y,10.8,e(oo.m),24)+Cn(281.5,y,10.8,e(oo.d),24)+Cn(356,y,10.8,e(oo.w),20):"";
+ h+=per(o1,212.8)+per(o2,238.3)+Cn(465.1,238.3,10.8,e(D.nights),50);
+ /* 旅行方法 */
+ [[195.9,213.8,"kin"],[230.2,240.0,"jr"],[256.4,308.3,"bus"],[324.7,351.6,"sub"],[368.0,393.8,"oth"]].forEach(([a,b,k])=>{if(D["pt_"+k])h+=El(a-3,252.6,b-a+6,14.4)});
+ [[114.1,255.3],[114.1,289.8],[114.1,307.1],[114.1,324.3],[327.7,324.3]].forEach(([x,y],i)=>{if(D.method===String(i+1))h+=Ci(x+2.65,y+6.6,15.9)});
+ h+=Cn(459,255.3,9,e(D.pt_othtxt),100)+Cn(228,272.6,9,e(D.sta1),90)+Cn(335.8,272.6,9,e(D.sta2),90)+Cn(465,272.6,9,e(D.via),90)+Cn(392,289.8,9,e(D.comp),140)+Cn(415,307.1,9,e(D.drv),190)+Cn(456,324.3,9,e(D.moth),160);
+ /* 用務 */
+ const dtf2=v=>v?e(v):"";
+ [0,1,2].forEach(i=>{
+  const r={task:D["r"+i+"_task"]||"",place:D["r"+i+"_place"]||"",addr:D["r"+i+"_addr"]||"",from:dtf(D["r"+i+"_from"]),to:dtf(D["r"+i+"_to"]),back:D["r"+i+"_back"]||"",m:D["r"+i+"_m"]||""};
+  const y=362.0+i*44.17,has=r.task||r.place||r.addr||r.from||r.to;
+  h+=Bx(57.0,y,107,44.1,2.5,e(r.task))+Bx(164.0,y,106.9,44.1,2.4,e(r.place))+Bx(270.9,y,107,44.1,2.5,e(r.addr));
+  if(r.from)h+=Cn(409.8,y+4.3,12.6,e(r.from),60)+T(445.7,y+7.9,9,"から",461);
+  if(r.to)h+=Cn(409.8,y+27.1,12.6,e(r.to),60)+T(445.2,y+27.2,9,"まで",461);
+  if(r.back==="有")h+=Ci(486.65,y+21.6,15);
+  h+=Cn(534.4,y+16.2,11.7,e(r.m),48);
+ });
+ /* 直行・直帰 */
+ h+=D.chok?T(86.4,499.1,10.8,"☑"):"";h+=D.chokk?T(214.7,499.1,10.8,"☑"):"";
+ /* 復命事項 */
+ h+=Cn(303.25,596.0,9.9,e(D.job),120)+Cn(292.2,621.5,9.9,e(String(D.name||"").trim().replace(/\s+/g,"　")),120);
+ if(D.pay==="有")h+=Ci(449.7,613.9,16);else h+=Ci(503.8,613.8,16);
+ [0,1,2].forEach(i=>{const y=640.7+i*48.3;const pl=D["f"+i+"_place"]||"";
+  if(pl)h+=Cn(110.5,y+33,8,e(pl),100);
+  const b=D["f"+i+"_body"]||"";if(b)h+=Bx(270.9,y,288.4,48.3,4,e(b),"tbt");});
+ return `<div class="dpp tr">${h}</div>`;
 }
 function paperKyu(D,title,sub,intro,dates,note){
  return `<div class="dpp kyu">${dStamp()}<div style="height:8mm"></div>
@@ -2239,7 +2253,7 @@ function paperKa(D){
 }
 const paperOf=D=>D.t==="tr"?paperTr(D):D.t==="nk"?paperNk(D):paperKa(D);
 function dPreview(D){
- $("#dpv-body").innerHTML=`<div class="pgw">${paperOf(D)}</div>`;
+ $("#dpv-body").innerHTML=`<div class="pgw${D.t==="tr"?" pg0":""}">${paperOf(D)}</div>`;
  $("#dpv-t").textContent=`${DOCI[D.t]} ${DOCT[D.t]}`;
  $("#dpv").hidden=false;$("#dpv").dataset.id="";window._dpD=D;
 }
@@ -2247,7 +2261,7 @@ function dPrint(){
  const D=window._dpD;if(!D)return;
  $("#dpa").innerHTML=paperOf(D);
  const css=$("#pgcss"),old=css?css.textContent:"";
- if(css)css.textContent="@page{size:A4 portrait;margin:8mm}";
+ if(css)css.textContent="@page{size:A4 portrait;margin:"+(D.t==="tr"?"0":"8mm")+"}";
  document.body.classList.add("dprint");
  const done=()=>{document.body.classList.remove("dprint");if(css)css.textContent=old;$("#dpa").innerHTML="";window.removeEventListener("afterprint",done)};
  window.addEventListener("afterprint",done);
