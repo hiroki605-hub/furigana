@@ -101,6 +101,17 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
 .mcol .sub{font-size:12px;color:var(--mut)}
 .mcol textarea.memo{min-height:56px}
 .stk{position:sticky;top:var(--tabh,64px);z-index:20;background:var(--bg)}
+.abbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.abbar button{font:inherit;font-size:15px;padding:8px 12px;border:2px solid var(--ac);background:#fff;color:var(--ac);border-radius:10px;cursor:pointer}
+.abbar button.on{background:var(--ac);color:#fff}
+.abbar .nb{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;font-size:12px;background:#c0392b;color:#fff}
+.abt{border-collapse:collapse;background:#fff;font-size:15px;min-width:760px}
+.abt th{background:#0b3d7a;color:#fff;padding:8px 10px;font-weight:bold;white-space:nowrap}
+.abt td{border:1px solid #bbb;padding:7px 10px;text-align:center}
+.abt td.l{text-align:left}
+.abt button{font:inherit;font-size:14px;padding:5px 12px;border-radius:8px;border:1px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer}
+.abt button.ok{background:#ff7a00;border-color:#ff7a00;color:#fff;font-weight:bold}
+.abt button.ng{background:#c0392b;border-color:#c0392b;color:#fff}
 #tabs .ur{flex:0 0 auto;font-size:14px;padding:6px 10px;border:1px solid #999;color:#444;font-weight:normal}
 #tabs .ur:disabled{opacity:.35;cursor:default}
 .prow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
@@ -327,7 +338,7 @@ html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;pri
  <span id="who"></span><button id="reqbtn" class="hbtn" type="button" hidden>📝 行事・出張等のお願い</button><button id="admbtn" class="hbtn" type="button" hidden>🔑 管理者</button><button id="inbtn" class="hbtn" type="button" hidden>📥 依頼（0）</button>
  <span id="st"></span>
 </header>
-<nav id="tabs"><button data-tab="in" class="on">入力</button><button data-tab="view">閲覧</button><button data-tab="print">印刷・保存</button><button data-tab="set">設定</button><button class="ur" id="undo" title="元に戻す（Ctrl+Z）">↶ 戻る</button><button class="ur" id="redo" title="やり直す（Ctrl+Y）">↷ 進む</button></nav>
+<nav id="tabs"><button data-tab="in" class="on">入力</button><button data-tab="view">閲覧</button><button data-tab="ab" id="abtab" hidden>出張・年休</button><button data-tab="print">印刷・保存</button><button data-tab="set">設定</button><button class="ur" id="undo" title="元に戻す（Ctrl+Z）">↶ 戻る</button><button class="ur" id="redo" title="やり直す（Ctrl+Y）">↷ 進む</button></nav>
 <main>
  <div id="seedbar" hidden><b>2026年度の年間行事計画（PDF）を取り込めます</b><div>小学校・中学校・共通の行事と、休みの日がまとめて入ります。</div><button id="seedb2">取り込む</button><button id="seedx">あとで</button></div>
  <div id="subin" hidden></div>
@@ -397,6 +408,12 @@ html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;pri
    <div class="prow"><label>大きさ <input type="number" id="st-fs" step="0.5" min="4" max="40" style="width:70px"> pt</label><label>色 <input type="color" id="st-c"></label><label><input type="checkbox" id="st-b"> 太字</label><label><input type="checkbox" id="st-u"> 下線</label><button id="st-reset">初期値に戻す</button></div>
    <p class="hint">文字の設定は、表ごと（書類ごと）に別々に覚えます。はみ出すときは、全体が自動で小さくなります。</p>
   </details>
+ </div>
+ <div id="abview" hidden>
+  <div class="abbar" id="ab-top"></div>
+  <div class="abbar" id="ab-mon"></div>
+  <div id="ab-sum" class="hint" style="margin:4px 0 8px"></div>
+  <div style="overflow-x:auto"><table class="abt" id="ab-tbl"></table></div>
  </div>
  <div id="sview" hidden>
   <div class="bar" style="padding-left:0;margin-bottom:6px"><b>設定の対象：</b><span class="seg schsw"><button type="button" data-v="elem" class="on">小学校</button><button type="button" data-v="mid">中学校</button></span><span class="hint" style="margin:0">下校時刻・職員名・出張の更新は、ここで選んだ学校の分です</span></div>
@@ -517,9 +534,9 @@ html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;pri
 </div></div>
 <div id="inbm" class="rqm" hidden><div class="rbox">
  <h4>📥 先生からの依頼</h4>
- <p class="hint">行事は「予定に追加する」で予定に入ります。出張・年休などは、時間割を変更したら「変更した（確認済み）」を押してください。確認済みにしても、送った先生は履歴で見られます。</p>
+ <p class="hint">行事は「予定に追加する」で予定に入ります。出張・年休などは、時間割を変更したら「変更した（確認済み）」を押してください。確認済みにしても、上の「出張・年休」タブに月ごとに残り、送った先生も履歴で見られます。</p>
  <div id="inb-list"></div>
- <div class="rbtn"><button id="inb-clear" type="button">確認済みを全部消す</button><button id="inb-close" type="button">閉じる</button></div>
+ <div class="rbtn"><button id="inb-close" type="button">閉じる</button></div>
 </div></div>
 <div id="disp" hidden><div class="dbox">
  <h4>この文を、どこに反映しますか？</h4>
@@ -1105,22 +1122,25 @@ const GUIDE={
  "in:m":"日付の行をタップすると入力画面が開きます。行事は1か所に入力して、文を選んで「振り分ける」と、小学校・中学校・共通に分けて反映できます。前後の日へ ◀ ▶ で続けて入れられます。",
  "in:l":"文字を直接書き換えたり、日付を選んで行事を追加できます。上のボタンで、年間・1〜3学期の範囲を切り替えます。「行事名で絞り込み」に文字（例：職員会議）を入れると、その文字が入った行事だけが出て、まとめて置き換えもできます。",
  "view":"入力した予定を、印刷プレビューと同じ形で確認する画面です。月ごと・学期ごと・年間を切り替えられます。行をクリックするとその日を直せます（職員用の月の表は、下の【備考】も直接書けます）。",
- "print":"出したいものを選んで、印刷またはPDF保存します。",
+ "ab":"先生から届いた出張・年休・特休などを、月ごとに確認する画面です。時間割を変更したら、右の「未確認」を押して「済み」にします。",
+  "print":"出したいものを選んで、印刷またはPDF保存します。",
  "set":"下校時刻の基準・最終下校時刻・年間行事の取り込みなどの設定です。"};
 function setTab(t,m){
  if(t)tab=t;if(m)sub=m;
+ if(tab==="ab"&&!isAdmin())tab="in";
  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
  document.querySelectorAll("#subin button").forEach(b=>b.classList.toggle("on",b.dataset.m===sub));
  const lock=useFb&&!isAdmin();lastLock=lock;   /* 管理者以外は「入力」タブで直接入れられない（依頼のみ） */
  const inM=tab==="in"&&sub==="m"&&!lock,aV=tab==="in"&&sub==="l"&&!lock;
  annEdit=aV;$("#nonadm").hidden=!(tab==="in"&&lock);
- $("#subin").hidden=true;$("#mview").hidden=!inM;$("#aview").hidden=!aV;$("#pview").hidden=tab!=="print";$("#vview").hidden=tab!=="view";$("#sview").hidden=tab!=="set";
+ $("#subin").hidden=true;$("#mview").hidden=!inM;$("#aview").hidden=!aV;$("#pview").hidden=tab!=="print";$("#vview").hidden=tab!=="view";$("#sview").hidden=tab!=="set";$("#abview").hidden=tab!=="ab";
  $(".addwrap").hidden=!annEdit;
  $("#guide").textContent=(tab==="in"&&lock)?"":GUIDE[tab==="in"?"in:"+sub:tab];
  if(aV)annSub();else{asubs.forEach(f=>f());asubs=[]}
  styDoc=null;
  if(tab==="print"){$("#pm").value=ym;showPo()}
  if(tab==="view")renderView();
+ if(tab==="ab")renderAb();
  sizeM();
 }
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
@@ -1786,7 +1806,7 @@ function rqSub(){
   RQS=v||{};const n=rqPending().length;
   if(isAdmin()&&rqSeen!==null&&n>rqSeen)toast("📥 新しい依頼が届きました");
   rqSeen=n;refreshWho();
-  if(!$("#inbm").hidden)drawInbox();if(!$("#rqm").hidden)drawMine();
+  if(!$("#inbm").hidden)drawInbox();if(!$("#rqm").hidden)drawMine();if(tab==="ab")renderAb();
  });
 }
 function openReq(){
@@ -1838,13 +1858,36 @@ function drawInbox(){
   const ad=c.querySelector('[data-a="add"]'),ok=c.querySelector('[data-a="ok"]');
   if(ad)ad.onclick=()=>approveReq(rr,c.querySelector(".ri-t").value);
   if(ok)ok.onclick=async()=>{if(await rqDone(rr))toast("確認済みにしました")};
-  c.querySelector('[data-a="del"]').onclick=async()=>{if(!confirm("この依頼を削除しますか？（送った先生の履歴からも消えます）"))return;try{await rawSet(`${RQP}/${rr.id}`,null)}catch(e){toast("削除できませんでした："+(e&&e.message||e))}};
+  c.querySelector('[data-a="del"]').onclick=async()=>{if(!confirm("この依頼を削除しますか？（出張・年休タブと、送った先生の履歴からも消えます）"))return;try{await rawSet(`${RQP}/${rr.id}`,null)}catch(e){toast("削除できませんでした："+(e&&e.message||e))}};
  });
 }
-async function clearDone(){
- const L=rqList().filter(r=>r.done);if(!L.length){toast("確認済みのものはありません");return}
- if(!confirm("確認済みの "+L.length+" 件を全部消しますか？（送った先生の履歴からも消えます）"))return;
- try{await Promise.all(L.map(r=>rawSet(`${RQP}/${r.id}`,null)));toast("消しました")}catch(e){toast("消せませんでした："+(e&&e.message||e))}
+/* ---- 出張・年休の確認（月ごと）：管理者用 ---- */
+let abFy=null,abM=null,abOnly=false;
+const AB_MONTHS=[4,5,6,7,8,9,10,11,12,1,2,3];
+const abFyOf=d=>{const y=+d.slice(0,4),m=+d.slice(5,7);return m>=4?y:y-1};
+const abDate=d=>{const y=+d.slice(0,4),m=+d.slice(5,7),dd=+d.slice(8,10);return `${pad(m)}/${pad(dd)}（${WD[new Date(y,m-1,dd).getDay()]}）`};
+function renderAb(){
+ if(tab!=="ab")return;
+ if(abFy===null){const n=new Date(),m=n.getMonth()+1;abFy=m>=4?n.getFullYear():n.getFullYear()-1;abM=m}
+ const all=rqList().filter(r=>r.kind==="ab"&&r.date&&abFyOf(r.date)===abFy);
+ const cnt={},pen={};all.forEach(r=>{const m=+r.date.slice(5,7);cnt[m]=(cnt[m]||0)+1;if(!r.done)pen[m]=(pen[m]||0)+1});
+ $("#ab-top").innerHTML=`<button id="ab-p" type="button">◀</button><b style="font-size:18px">${abFy}年度</b><button id="ab-n" type="button">▶</button><label style="margin-left:14px;cursor:pointer"><input type="checkbox" id="ab-only" ${abOnly?"checked":""} style="width:18px;height:18px;vertical-align:-3px"> 未確認だけ表示</label>`;
+ $("#ab-mon").innerHTML=AB_MONTHS.map(m=>`<button type="button" data-m="${m}" class="${m===abM?"on":""}">${m}月${pen[m]?`<span class="nb">${pen[m]}</span>`:""}</button>`).join("");
+ $("#ab-p").onclick=()=>{abFy--;renderAb()};$("#ab-n").onclick=()=>{abFy++;renderAb()};
+ $("#ab-only").onchange=e=>{abOnly=e.target.checked;renderAb()};
+ $("#ab-mon").querySelectorAll("button").forEach(b=>b.onclick=()=>{abM=+b.dataset.m;renderAb()});
+ const rows=all.filter(r=>+r.date.slice(5,7)===abM&&(!abOnly||!r.done)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.at||0)-(b.at||0));
+ $("#ab-sum").textContent=`${abM}月：${cnt[abM]||0}件`+(pen[abM]?`（未確認 ${pen[abM]}件）`:"")+"　※赤い数字は、その月の未確認の件数です";
+ const tb=$("#ab-tbl");
+ tb.innerHTML='<thead><tr><th>名前</th><th>日付</th><th>区分</th><th>開始時間</th><th>終了時間</th><th>終日</th><th>授業を入れない時限</th><th>メモ</th><th>反映状況</th><th></th></tr></thead><tbody>'+
+ (rows.length?rows.map(r=>`<tr data-id="${esc(r.id)}"><td>${esc(r.by||"")}</td><td>${esc(abDate(r.date))}</td><td>${esc(r.cat||"")}</td><td>${esc(r.st||"")}</td><td>${esc(r.en||"")}</td><td>${r.allday?"☑":"☐"}</td><td>${esc(r.period||"")}</td><td class="l">${esc(r.note||"")}</td><td><button type="button" data-a="tg" class="${r.done?"ok":"ng"}">${r.done?"済み":"未確認"}</button></td><td><button type="button" data-a="del">削除</button></td></tr>`).join(""):'<tr><td colspan="10" style="padding:22px;color:var(--mut)">この月の出張・年休の連絡は、まだありません。</td></tr>')+'</tbody>';
+ tb.querySelectorAll("tr[data-id]").forEach(tr=>{
+  const r=RQS[tr.dataset.id];if(!r)return;const rr={id:tr.dataset.id,...r};
+  tr.querySelector('[data-a="tg"]').onclick=async()=>{
+   if(rr.done){if(!confirm("「未確認」に戻しますか？"))return;const{id,done,...v}=rr;try{await rawSet(`${RQP}/${id}`,v)}catch(e){toast("更新できませんでした："+(e&&e.message||e))}}
+   else await rqDone(rr)};
+  tr.querySelector('[data-a="del"]').onclick=async()=>{if(!confirm(`${rr.by||""}さんの ${abDate(rr.date)} ${rr.cat||""} を削除しますか？（送った先生の履歴からも消えます）`))return;try{await rawSet(`${RQP}/${rr.id}`,null)}catch(e){toast("削除できませんでした："+(e&&e.message||e))}};
+ });
 }
 async function approveReq(r,text){
  const t=String(text||"").trim(),dv=r.date;
@@ -1864,7 +1907,7 @@ async function approveReq(r,text){
  toast("予定に追加しました");
  setTimeout(()=>{if(typeof renderAnn==="function"&&!$("#aview").hidden)renderAnn(true)},600);
 }
-$("#rq-m-ev").onclick=()=>rqSetMode("ev");$("#rq-m-ab").onclick=()=>rqSetMode("ab");$("#ab-all").onchange=abAllChg;$("#inb-clear").onclick=clearDone;
+$("#rq-m-ev").onclick=()=>rqSetMode("ev");$("#rq-m-ab").onclick=()=>rqSetMode("ab");$("#ab-all").onchange=abAllChg;
 $("#reqbtn").onclick=openReq;$("#na-req").onclick=openReq;$("#rq-ok").onclick=sendReq;$("#rq-cancel").onclick=()=>$("#rqm").hidden=true;
 $("#inbtn").onclick=()=>{drawInbox();$("#inbm").hidden=false};$("#inb-close").onclick=()=>$("#inbm").hidden=true;
 $("#admbtn").onclick=()=>{setTab("set");setTimeout(()=>{const e=$("#adm-state");if(e)e.scrollIntoView({block:"center"})},60)};
@@ -1872,6 +1915,7 @@ $("#admbtn").onclick=()=>{setTab("set");setTimeout(()=>{const e=$("#adm-state");
 function refreshWho(){
  const adm=isAdmin(),nm=ME();
  if(useFb&&lastLock!==null&&lastLock!==!adm&&tab==="in")setTab();
+ $("#abtab").hidden=!adm;if(!adm&&tab==="ab")setTab("in");
  $("#reqbtn").hidden=!nm;$("#admbtn").hidden=!(useFb&&nm&&!adm);
  {const n=rqPending().length;$("#inbtn").hidden=!adm;$("#inbtn").textContent="📥 依頼（"+n+"）";$("#inbtn").classList.toggle("hot",n>0)}
  $("#who").textContent=useFb?(nm?"👤 "+nm+(adm?"（管理者）":""):"👤 名前未設定"):"";
