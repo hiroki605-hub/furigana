@@ -147,7 +147,11 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
 .dcard input,.dcard select{font:inherit;font-size:16px;padding:8px;width:100%;border:1px solid var(--line);border-radius:6px;box-sizing:border-box}
 .dnew{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
 .dnew button{flex:1 1 210px;font:inherit;font-size:17px;font-weight:bold;padding:16px 10px;border-radius:12px;border:2px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer}
-#docm .rbox{max-width:760px}
+#docm .rbox{max-width:760px;padding-top:0;padding-bottom:0}
+#docm .dmh{position:sticky;top:0;z-index:3;background:#fff;display:flex;align-items:center;gap:8px;padding:12px 0 8px;border-bottom:1px solid var(--line)}
+#docm .dmh h4{margin:0;flex:1}
+#docm .dmh .dmx{flex:none;width:44px;height:44px;font-size:22px;line-height:1;border-radius:50%;border:1px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer;padding:0}
+#docm .rbtn{position:sticky;bottom:0;z-index:3;background:#fff;padding:10px 0 12px;margin-top:10px;border-top:1px solid var(--line)}
 .rqm h5.sec{margin:16px 0 4px;padding:4px 0;border-bottom:2px solid var(--ac);font-size:15px}
 .rqm .r3,.rqm .r4{display:flex;gap:8px;flex-wrap:wrap}.rqm .r3>div{flex:1 1 30%;min-width:130px}.rqm .r4>div{flex:1 1 22%;min-width:110px}
 .rqm .rowck{display:flex;gap:6px 16px;flex-wrap:wrap}.rqm .rowck label.ck{margin:6px 0 0}
@@ -169,8 +173,11 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
 .dpp .cir{display:inline-block;border:.3mm solid #000;border-radius:50%;min-width:1.5em;height:1.5em;line-height:1.4em;text-align:center;padding:0 .25em}
 .dpp .dn{display:inline-block;min-width:2.6em;text-align:center}
 .dpp .stp{width:50mm}.dpp .stp td{width:25mm}
+.dpp{height:279mm;display:flex;flex-direction:column}
 .dpp.kyu{font-size:11pt}
-.dpp .kbox{border:.4mm solid #000;padding:8mm 12mm 12mm;min-height:170mm;line-height:1.8}
+.dpp .kbox{flex:1 1 auto;min-height:0;border:.4mm solid #000;padding:8mm 12mm 12mm;line-height:1.8}
+.dpp .grow{flex:1 1 auto}
+.dpp .grow td{height:auto}
 .dpp .kbox p{line-height:1.8}
 #pa{display:none}
 @media print{
@@ -2080,7 +2087,7 @@ function openDoc(t,id,preset){
  const D=id?{...MYDOCS[id]}:(preset?{...docDefaults(t),...preset}:docDefaults(t));
  dEd={id:id||null,t,at:D.at||0};
  const box=$("#docm .rbox");
- box.innerHTML=`<h4>${DOCI[t]} ${DOCT[t]}${id?"（変更）":""}</h4><div id="dm-form">${dForm(t)}</div>
+ box.innerHTML=`<div class="dmh"><h4>${DOCI[t]} ${DOCT[t]}${id?"（変更）":""}</h4><button type="button" class="dmx" id="dm-x" title="閉じる" aria-label="閉じる">✕</button></div><div id="dm-form">${dForm(t)}</div>
  <div class="rbtn"><button id="dm-close" type="button">閉じる</button><button id="dm-save" type="button">保存</button><button id="dm-print" class="pri" type="button">保存して印刷</button></div>`;
  const book={};FACS.forEach(([n,a])=>book[n]=a);dcList().forEach(d=>[0,1,2].forEach(i=>{const p=d["r"+i+"_place"];if(p&&d["r"+i+"_addr"])book[p]=d["r"+i+"_addr"]}));
  $("#dl-place").innerHTML=Object.keys(book).map(p=>`<option value="${esc(p)}" label="${esc(book[p])}">`).join("");
@@ -2089,7 +2096,7 @@ function openDoc(t,id,preset){
   if(e.type==="checkbox")e.checked=!!v;else if(e.type==="radio")e.checked=String(v==null?"":v)===e.value;else e.value=v==null?"":v;
  });
  [0,1,2].forEach(i=>{const p=box.querySelector(`[data-k="r${i}_place"]`);if(!p)return;p.onchange=()=>{const a=box.querySelector(`[data-k="r${i}_addr"]`);if(book[p.value.trim()]&&(!a.value||Object.values(book).includes(a.value)))a.value=book[p.value.trim()]}});
- $("#dm-close").onclick=()=>{$("#docm").hidden=true};
+ $("#dm-close").onclick=$("#dm-x").onclick=()=>{$("#docm").hidden=true};
  $("#dm-save").onclick=()=>dSave(false);$("#dm-print").onclick=()=>dSave(true);
  $("#docm").hidden=false;box.scrollTop=0;
 }
@@ -2174,7 +2181,7 @@ function paperTr(D){
  <tr class="c" style="font-size:9pt"><td>旅行命令権者</td><td>教頭</td><td>旅行命令年月日</td><td>宿泊承認</td><td style="font-size:8pt">私有自動車使用承認</td><td>精算確認</td></tr>
  <tr style="height:13mm"><td></td><td></td><td class="c">年　　月　　日</td><td class="c">要　　　泊</td><td></td><td></td></tr></table>
  <div style="height:1.5mm"></div>
- <table><colgroup><col style="width:20mm"><col></colgroup>
+ <table><colgroup><col style="width:20mm"><col style="width:170mm"></colgroup>
  <tr><td class="c" rowspan="2">旅行期間</td><td style="height:7mm">${o1?`${o1.y}年　${o1.m}月　${o1.d}日（${o1.w}）　から`:"　　年　　月　　日（　）　から"}</td></tr>
  <tr><td style="height:7mm">${o2?`${o2.y}年　${o2.m}月　${o2.d}日（${o2.w}）`:"　　年　　月　　日（　）"}　まで（　${dEs(D.nights)}　泊）</td></tr>
  <tr><td class="c" style="font-size:8.5pt">旅行方法<br>(○をつける)</td><td style="padding:0">
@@ -2196,7 +2203,7 @@ function paperTr(D){
  <tr><td rowspan="2" style="height:14mm"></td><td rowspan="2"></td><td class="c">職</td><td class="c">${dEs(D.job)}</td><td rowspan="2" class="c">${C(D.pay==="有","有")}　・　${C(D.pay!=="有","無")}</td></tr>
  <tr><td class="c">名前</td><td class="c">${dEs(D.name)}　㊞</td></tr></table>
  <div style="height:1.5mm"></div>
- <table><colgroup><col style="width:8mm"><col style="width:34mm"><col style="width:26mm"><col></colgroup>
+ <table class="grow"><colgroup><col style="width:8mm"><col style="width:34mm"><col style="width:26mm"><col style="width:122mm"></colgroup>
  ${[0,1,2].map(i=>{const pl=D["f"+i+"_place"]||rs[i].place;return `<tr style="height:15mm">${i===0?`<td rowspan="3" class="c" style="writing-mode:vertical-rl;letter-spacing:.5em;padding:0">用　務　地</td>`:""}<td class="c" style="font-size:9pt">用務先（${i+1}）<br>${dEs(pl)}</td><td class="c" style="font-size:9pt">用 務 内 容</td><td style="vertical-align:top;white-space:pre-wrap">${dEs(D["f"+i+"_body"])}</td></tr>`}).join("")}</table>
  <div style="font-size:8.5pt;margin-top:2mm">※　教職員の5日以上の長期にわたる出張及び校長の宿泊を要する県外出張については、あらかじめ、教育委員会の承認が必要</div></div>`;
 }
@@ -2239,6 +2246,7 @@ function dPrint(){
 $("#dc-new-tr").onclick=()=>openDoc("tr");$("#dc-new-nk").onclick=()=>openDoc("nk");$("#dc-new-ka").onclick=()=>openDoc("ka");
 $("#dc-setname").onclick=()=>{$("#namebox").hidden=false};
 $("#dpv-print").onclick=dPrint;$("#dpv-close").onclick=()=>{$("#dpv").hidden=true};
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#dpv").hidden)$("#dpv").hidden=true;else if(!$("#docm").hidden)$("#docm").hidden=true});
 $("#na-doc").onclick=()=>setTab("doc");
 $("#rq-to-doc").onclick=()=>{$("#rqm").hidden=true;setTab("doc")};
 {const j=$("#dl-job");j.innerHTML=JOBS.map(x=>`<option value="${x}">`).join("");const s=$("#dl-sch");s.innerHTML=`<option value="御所市立葛中学校"><option value="御所市立葛小学校">`}
