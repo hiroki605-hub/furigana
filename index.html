@@ -189,6 +189,21 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
 #disp .dseg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 #disp .dbtn{display:flex;gap:10px;margin-top:16px}
 #disp .dbtn button{flex:1;font:inherit;font-size:17px;padding:12px;border-radius:8px;border:1px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer}
+.hbtn{font:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--ac);border-radius:6px;background:#fff;color:var(--ac);cursor:pointer}
+.hbtn.hot{background:#c0392b;border-color:#c0392b;color:#fff}
+.rqm{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:70;display:flex;align-items:center;justify-content:center;padding:12px}
+.rqm[hidden]{display:none}
+.rqm .rbox{background:#fff;border-radius:14px;max-width:620px;width:100%;padding:16px 18px;max-height:92vh;overflow:auto}
+.rqm h4{margin:0 0 6px;font-size:17px}
+.rqm label{display:block;font-size:14px;font-weight:bold;margin:10px 0 4px}
+.rqm input,.rqm select,.rqm textarea{font:inherit;font-size:16px;padding:8px;width:100%;border:1px solid var(--line);border-radius:6px;box-sizing:border-box}
+.rqm .rbtn{display:flex;gap:10px;margin-top:14px}
+.rqm .rbtn button{flex:1;font:inherit;font-size:16px;padding:11px;border-radius:8px;border:1px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer}
+.rqm .rbtn button.pri,.rqm .rr button.pri{background:var(--ac);color:#fff}
+.rqm .rc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;background:#fafbf9}
+.rqm .rm{font-size:12px;color:var(--mut)}
+.rqm .rr{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.rqm .rr button{font:inherit;font-size:14px;padding:7px 14px;border-radius:8px;border:1px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer}
 #disp #disp-ok{background:var(--ac);color:#fff}#disp #disp-ok:disabled{opacity:.35;cursor:default}
 .mcol .sc{overflow:visible}
 .mcol h3{position:sticky;top:0;z-index:6;margin:0;padding:6px 4px;height:34px;line-height:22px;background:var(--card)}
@@ -248,13 +263,13 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
 <header>
  <h1>行事予定 共有ツール</h1>
  <div class="tabs"><button id="t-elem" class="on">小学校</button><button id="t-mid">中学校</button></div>
- <span id="who"></span><button id="trbtn" type="button" hidden>🔄 出張を更新</button>
+ <span id="who"></span><button id="reqbtn" class="hbtn" type="button" hidden>📝 行事の追加をお願い</button><button id="admbtn" class="hbtn" type="button" hidden>🔑 管理者</button><button id="inbtn" class="hbtn" type="button" hidden>📥 依頼（0）</button><button id="trbtn" type="button" hidden>🔄 出張を更新</button>
  <span id="st"></span>
 </header>
 <nav id="tabs"><button data-tab="in" class="on">入力</button><button data-tab="view">閲覧</button><button data-tab="print">印刷・保存</button><button data-tab="set">設定</button><button class="ur" id="undo" title="元に戻す（Ctrl+Z）">↶ 戻る</button><button class="ur" id="redo" title="やり直す（Ctrl+Y）">↷ 進む</button></nav>
 <main>
  <div id="seedbar" hidden><b>2026年度の年間行事計画（PDF）を取り込めます</b><div>小学校・中学校・共通の行事と、休みの日がまとめて入ります。</div><button id="seedb2">取り込む</button><button id="seedx">あとで</button></div>
- <div id="subin" class="seg" style="margin:10px 0"><button data-m="m" class="on">月ごとに入れる</button><button data-m="l">一覧で直す・追加する</button></div>
+ <div id="subin" hidden></div>
  <div id="guide"></div>
  <div id="aview" hidden>
   <div class="stk">
@@ -279,7 +294,7 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
   <p class="hint">印刷プレビューと同じ形で表示します。予定がない日も、すべての日が出ます。（今選んでいる「小学校／中学校」の分）<br><b>表の行（年間・学期なら日付や行事のところ）をクリックすると、その日の入力画面が開いて直せます。</b>職員用の月の表は、いちばん下の【備考】もその場で直接書けます。</p>
   <div id="vpvw"><div id="vpvh"><div id="vpvs"></div></div></div>
  </div>
- <div id="mview">
+ <div id="mview" hidden>
   <div class="bar stk" style="padding-left:0"><button id="prev">◀</button> <input type="month" id="ym"> <button id="next">▶</button><span class="seg" id="mcnt" style="margin-left:8px"><button data-v="1">1か月</button><button data-v="2">2か月</button><button data-v="3">3か月</button></span><span id="mscl" class="seg" hidden><button id="mleft" type="button">◀ 左へ</button><button id="mright" type="button">右へ ▶</button></span><label style="margin-left:10px;white-space:nowrap;cursor:pointer"><input type="checkbox" id="kxshow" style="width:18px;height:18px;vertical-align:-3px"> 出張の先生を表示</label><span class="hint" style="margin:0 0 0 8px">時間割と給食は、この表で小・中とも直接変えられます。行事は日付の行をタップして入力し、「振り分ける」で小・中・共通を選びます。</span></div>
   <div id="mcols"></div>
  </div>
@@ -392,6 +407,24 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
  <label class="l">研修・出張・校外行事等（<span class="sn"></span>の分）</label><input id="ed-k" list="dl-k">
  <label class="l">注記（司書・業務支援など）（<span class="sn"></span>の分）</label><input id="ed-n" list="dl-n"><datalist id="dl-k"></datalist><datalist id="dl-n"></datalist>
  <button id="ed-ok">完了</button>
+</div></div>
+<div id="rqm" class="rqm" hidden><div class="rbox">
+ <h4>📝 行事の追加をお願いする</h4>
+ <p class="hint">入力して送ると、管理者に届きます。管理者が内容を確認して、予定に追加します。</p>
+ <label>日にち（必須）</label><input type="date" id="rq-d">
+ <label>行事名（必須）</label><input id="rq-t" placeholder="例：交通安全教室" autocomplete="off">
+ <label>何時間目（時間）</label><input id="rq-p" placeholder="例：3・4限　／　13:30〜14:20" autocomplete="off">
+ <label>使う場所</label><input id="rq-w" placeholder="例：体育館、音楽室、運動場" autocomplete="off">
+ <label>対象</label><select id="rq-s"><option value="">わからない（おまかせ）</option><option value="elem">小学校</option><option value="mid">中学校</option><option value="both">小中どちらも</option></select>
+ <label>連絡事項など（あれば）</label><textarea id="rq-n" rows="2" placeholder="例：外部講師が来ます、1年生は事前指導あり"></textarea>
+ <div class="rbtn"><button id="rq-cancel" type="button">閉じる</button><button id="rq-ok" class="pri" type="button">管理者に送る</button></div>
+ <div id="rq-mine"></div>
+</div></div>
+<div id="inbm" class="rqm" hidden><div class="rbox">
+ <h4>📥 行事の追加依頼</h4>
+ <p class="hint">「予定に追加する」を押すと、小学校・中学校・共通のどこに入れるかを選んで、予定に入ります。入れた依頼は消えます。</p>
+ <div id="inb-list"></div>
+ <div class="rbtn"><button id="inb-close" type="button">閉じる</button></div>
 </div></div>
 <div id="disp" hidden><div class="dbox">
  <h4>この文を、どこに反映しますか？</h4>
@@ -969,7 +1002,7 @@ function annSub(){
   asubs.push(dbOn(`${ROOT}/common/${k}`,v=>{annC[k]=v;renderAnn()}));
  });
 }
-let tab="in",sub="m";
+let tab="in",sub="l";
 const GUIDE={
  "in:m":"日付の行をタップすると入力画面が開きます。行事は1か所に入力して、文を選んで「振り分ける」と、小学校・中学校・共通に分けて反映できます。前後の日へ ◀ ▶ で続けて入れられます。",
  "in:l":"文字を直接書き換えたり、日付を選んで行事を追加できます。上のボタンで、年間・1〜3学期の範囲を切り替えます。「行事名で絞り込み」に文字（例：職員会議）を入れると、その文字が入った行事だけが出て、まとめて置き換えもできます。",
@@ -982,7 +1015,7 @@ function setTab(t,m){
  document.querySelectorAll("#subin button").forEach(b=>b.classList.toggle("on",b.dataset.m===sub));
  const inM=tab==="in"&&sub==="m",aV=tab==="in"&&sub==="l";
  annEdit=tab==="in"&&sub==="l";
- $("#subin").hidden=tab!=="in";$("#mview").hidden=!inM;$("#aview").hidden=!aV;$("#pview").hidden=tab!=="print";$("#vview").hidden=tab!=="view";$("#sview").hidden=tab!=="set";
+ $("#subin").hidden=true;$("#mview").hidden=!inM;$("#aview").hidden=!aV;$("#pview").hidden=tab!=="print";$("#vview").hidden=tab!=="view";$("#sview").hidden=tab!=="set";
  $(".addwrap").hidden=!annEdit;
  $("#guide").textContent=GUIDE[tab==="in"?"in:"+sub:tab];
  if(aV)annSub();else{asubs.forEach(f=>f());asubs=[]}
@@ -1499,9 +1532,79 @@ function ownDraw(){
  add(((D[edYm]||{c:{}}).c||{})[edDay]);add(recOf(edYm,"elem",edDay));add(recOf(edYm,"mid",edDay));
  el.textContent=useFb&&out.length?"入力した人："+out.join("　／　"):"";
 }
+/* ---- 行事の追加のお願い（先生 → 管理者）：${ROOT}/requests に入る ---- */
+const RQP=ROOT+"/requests";
+let RQS={},rqOff=null,rqSeen=null;
+const rqList=()=>Object.entries(RQS).map(([id,v])=>({id,...v})).sort((a,b)=>(a.at||0)-(b.at||0));
+const rqDate=d=>d?`${+d.slice(5,7)}月${+d.slice(8,10)}日（${WD[new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)).getDay()]}）`:"日にち未入力";
+const rqText=r=>String(r.title||"")+((r.period||r.place)?"("+[r.period,r.place].filter(Boolean).join("・")+")":"");
+const RQSCH={elem:"小学校",mid:"中学校",both:"小中どちらも"};
+function rqSub(){
+ if(rqOff)rqOff();
+ rqOff=dbOn(RQP,v=>{
+  RQS=v||{};const n=Object.keys(RQS).length;
+  if(isAdmin()&&rqSeen!==null&&n>rqSeen)toast("📥 新しい行事の追加依頼が届きました");
+  rqSeen=n;refreshWho();
+  if(!$("#inbm").hidden)drawInbox();if(!$("#rqm").hidden)drawMine();
+ });
+}
+function openReq(){
+ if(!ME()){$("#namebox").hidden=false;return}
+ ["#rq-d","#rq-t","#rq-p","#rq-w","#rq-n"].forEach(id=>$(id).value="");$("#rq-s").value="";
+ $("#rqm").hidden=false;drawMine();$("#rq-d").focus();
+}
+async function sendReq(){
+ const d=$("#rq-d").value,t=$("#rq-t").value.trim();
+ if(!d){toast("日にちを入れてください");$("#rq-d").focus();return}
+ if(!t){toast("行事名を入れてください");$("#rq-t").focus();return}
+ const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const rec={at:Date.now(),by:ME(),date:d,title:t,period:$("#rq-p").value.trim(),place:$("#rq-w").value.trim(),sch:$("#rq-s").value,note:$("#rq-n").value.trim()};
+ try{await rawSet(`${RQP}/${id}`,rec);$("#rqm").hidden=true;toast("管理者に送りました。確認されると予定に入ります")}
+ catch(e){toast("送れませんでした："+(e&&e.message||e))}
+}
+function drawMine(){
+ const el=$("#rq-mine"),mine=rqList().filter(r=>r.by===ME());
+ el.innerHTML=mine.length?'<label>出した依頼（管理者の確認待ち）</label>'+mine.map(r=>`<div class="rc"><b>${esc(r.title||"")}</b><div class="rm">${esc(rqDate(r.date))}</div><div class="rr"><button type="button" data-c="${esc(r.id)}">取り消す</button></div></div>`).join(""):"";
+ el.querySelectorAll("button[data-c]").forEach(b=>b.onclick=async()=>{if(!confirm("この依頼を取り消しますか？"))return;try{await rawSet(`${RQP}/${b.dataset.c}`,null)}catch(e){toast("取り消せませんでした："+(e&&e.message||e))}});
+}
+function drawInbox(){
+ const L=rqList(),el=$("#inb-list");
+ el.innerHTML=L.length?L.map(r=>`<div class="rc" data-id="${esc(r.id)}"><div class="rm">${esc(r.by||"名前なし")}さん　${esc(rqDate(r.date))}${r.sch?"　希望："+esc(RQSCH[r.sch]||""):""}</div>
+<div class="rm" style="margin-top:4px">${[r.period?"何時間目："+esc(r.period):"",r.place?"場所："+esc(r.place):""].filter(Boolean).join("　")}</div>${r.note?`<div class="rm" style="margin-top:4px">連絡事項：${esc(r.note)}</div>`:""}
+<label style="margin:8px 0 2px">予定に入れる文（直してもOK）</label><input class="ri-t" value="${esc(rqText(r))}">
+<div class="rr"><button type="button" class="pri" data-a="add">予定に追加する</button><button type="button" data-a="del">追加しない（削除）</button></div></div>`).join(""):'<p class="hint">いまのところ、依頼はありません。</p>';
+ el.querySelectorAll(".rc").forEach(c=>{
+  const r=RQS[c.dataset.id];if(!r)return;const rr={id:c.dataset.id,...r};
+  c.querySelector('[data-a="add"]').onclick=()=>approveReq(rr,c.querySelector(".ri-t").value);
+  c.querySelector('[data-a="del"]').onclick=async()=>{if(!confirm("この依頼を、追加せずに削除しますか？"))return;try{await rawSet(`${RQP}/${rr.id}`,null)}catch(e){toast("削除できませんでした："+(e&&e.message||e))}};
+ });
+}
+async function approveReq(r,text){
+ const t=String(text||"").trim(),dv=r.date;
+ if(!t){toast("予定に入れる文が空です");return}
+ if(!dv){toast("日にちが入っていません");return}
+ const res=await askDispatch(t,`${+dv.slice(5,7)}月${+dv.slice(8,10)}日の行事として追加します（${r.by||""}さんからの依頼）`);
+ if(!res)return;
+ markUsed(t);
+ const x=markPar(t,res.par),k=dv.slice(0,7),d=dv.slice(8,10);let ok;
+ if(res.to==="both"){const oc=((await dbGet(`${ROOT}/common/${k}/${d}`))||{}).e;ok=await setCommon(k,d,oc?oc+SEP+x:x)}
+ else{
+  const path=`${ROOT}/${res.to}/${k}/${d}`,rec=(await dbGet(path))||{},w=new Date(+k.slice(0,4),+k.slice(5,7)-1,+d).getDay(),p=rec.p!==undefined?rec.p:defPS(res.to,w);
+  ok=await dbSet(path,{...rec,p,e:rec.e?rec.e+SEP+x:x});
+ }
+ if(ok===false)return;
+ try{await rawSet(`${RQP}/${r.id}`,null)}catch(e){}
+ toast("予定に追加しました");
+ setTimeout(()=>{if(typeof renderAnn==="function"&&!$("#aview").hidden)renderAnn(true)},600);
+}
+$("#reqbtn").onclick=openReq;$("#rq-ok").onclick=sendReq;$("#rq-cancel").onclick=()=>$("#rqm").hidden=true;
+$("#inbtn").onclick=()=>{drawInbox();$("#inbm").hidden=false};$("#inb-close").onclick=()=>$("#inbm").hidden=true;
+$("#admbtn").onclick=()=>{setTab("set");setTimeout(()=>{const e=$("#adm-state");if(e)e.scrollIntoView({block:"center"})},60)};
 /* ---- 名前・管理者の画面 ---- */
 function refreshWho(){
  const adm=isAdmin(),nm=ME();
+ $("#reqbtn").hidden=!nm;$("#admbtn").hidden=!(useFb&&nm&&!adm);
+ {const n=Object.keys(RQS).length;$("#inbtn").hidden=!adm;$("#inbtn").textContent="📥 依頼（"+n+"）";$("#inbtn").classList.toggle("hot",n>0)}
  $("#who").textContent=useFb?(nm?"👤 "+nm+(adm?"（管理者）":""):"👤 名前未設定"):"";
  document.querySelectorAll(".admonly").forEach(e=>e.hidden=!adm);
  $("#trbtn").hidden=!adm;
@@ -1569,7 +1672,7 @@ async function importTrips(){
 $("#trbtn").onclick=importTrips;$("#tr-go").onclick=importTrips;
 $("#tr-open").onclick=()=>{const u=($("#tr-url").value||"").trim(),k=$("#tr-key").value;if(!u){toast("取り込み用URLを入れてください");return}lsSet("trurl",u);lsSet("trkey",k);window.open(u+(u.includes("?")?"&":"?")+"key="+encodeURIComponent(k),"_blank")};
 
-subscribe();setTab("in","m");setTabH();
+subscribe();setTab("in","l");setTabH();rqSub();
 refreshWho();
 if(useFb){ready.then(()=>db.ref("schoolAdmin/hash").on("value",sn=>{ADMH=sn.val()||"";refreshWho()},()=>{}));if(!ME())$("#namebox").hidden=false}
 </script>
