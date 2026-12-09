@@ -556,6 +556,8 @@ const auto=(g,p)=>autoS(times,g,p);
    遠足・修学旅行・海洋体験・野外活動など → 対象学年だけ「しおりをご覧下さい」
    ※その日の時間割を手で変えた日（m=1）や、前から手で変えてあった日は、自動より手入力を優先します */
 const SHIORI="しおりをご覧下さい",INDIV="生徒により異なる";
+/* 職員用の年間表で色をつける日（土日のほか）：祝日・閉庁日・振替休日（振替休業日） */
+const RX_HOLI=/振替休(?:業日|日)|閉庁日|国民の休日|元日|成人の日|建国記念の日|天皇誕生日|春分の日|昭和の日|憲法記念日|みどりの日|こどもの日|海の日|山の日|敬老の日|秋分の日|スポーツの日|体育の日|文化の日|勤労感謝の日|祝日/;
 const RX_END=/式/,RX_ENDNG=/予行|練習|リハ|準備|前日|式場|開会|閉会|結団|解団|壮行|表彰|授賞|方式|形式|様式|公式|正式|図式|数式|株式|儀式/,RX_IND=/職場体験/,RX_MID=/中間テスト|中間考査/,RX_FIN=/期末テスト|期末考査/,RX_TRIP=/遠足|修学旅行|海洋体験|野外活動|宿泊学習|校外学習/;
 const RX_SKIP=/予備|雨天|延期|順延|中止/,RX_TRIPNG=/事前|事後|説明|結団|解団|壮行|下見|準備|報告|反省|総括|会議/,RX_TESTNG=/返却|範囲|結果|週間|対策|直前/;
 const NFKC=s=>String(s==null?"":s).normalize("NFKC");
@@ -1055,9 +1057,9 @@ let pDoc="staffM",pAsc="both",pAud2="s",pTerm=1,pfy=fy,spart="title",boxes={},se
 let styDoc=null;const SD=()=>styDoc||pDoc;const dkey=()=>SD()+(DOCS[SD()].sch?"_"+school:"");
 const stOf=part=>{const o=(styles[dkey()]||{})[part]||{};return{fs:o.fs||DEFFS[SD()][part],c:o.c||"#000000",b:o.b!==undefined?!!o.b:(part==="title"||part==="head"),u:!!o.u}};
 const S=part=>{const v=stOf(part);return `font-size:calc(${v.fs}pt*var(--k,1));color:${v.c};font-weight:${v.b?700:400};text-decoration:${v.u?"underline":"none"}`};
-let RH=0;
+let RH=0,RHC=false;   /* RHC=true の表（月の表）は行の高さ全体を --rk で縮められる */
 const rowH=(pg,rows,reserve)=>Math.max(3.5,Math.min(9,((pg==="A4P"?278:242)-reserve)/rows-0.25)).toFixed(2);
-const CELL=(tag,t,c,a,st)=>RH>0?`<${tag} ${a} class="${c}" style="${st};height:${RH}mm;padding:0"><div class="cf ${c}" style="height:${RH}mm"><span>${t}</span></div></${tag}>`:`<${tag} ${a} class="${c}" style="${st}">${t}</${tag}>`;
+const CELL=(tag,t,c,a,st)=>RH>0?(hh=>`<${tag} ${a} class="${c}" style="${st};height:${hh};padding:0"><div class="cf ${c}" style="height:${hh}"><span>${t}</span></div></${tag}>`)(RHC?`calc(${RH}mm*var(--rk,1))`:`${RH}mm`):`<${tag} ${a} class="${c}" style="${st}">${t}</${tag}>`;
 const TH=(t,a="")=>CELL("th",t,"",a,S("head"));
 const kxHtml=t=>segs(t).map(i=>{const m=/^(\d{1,2}:\d{2})\s+(.*)$/.exec(i),tm=m?m[1]:"",r=m?m[2]:i,n=/（([^（）]*)）$/.exec(r),body=n?r.slice(0,n.index):r,nm=n?n[0]:"";return `<div style="margin:0 0 2px">${tm?`<span style="white-space:nowrap">${esc(tm)}</span> `:""}${esc(body)}${nm?`<span style="white-space:nowrap">${esc(nm)}</span>`:""}</div>`}).join("");
 const TD=(t,c="",a="")=>CELL("td",t,c,a,S("body"));
@@ -1095,7 +1097,7 @@ async function bStaffM(ymP=$("#pm").value,verArg,edit){
  const[y,m]=ymP.split("-").map(Number),nk=nextYm(ymP),[ny,nm]=nk.split("-").map(Number);
  const[E,C,N,NC,PE,PC]=await Promise.all([`${ROOT}/${school}/${ymP}`,`${ROOT}/common/${ymP}`,`${ROOT}/${school}/${nk}`,`${ROOT}/common/${nk}`,`${ROOT}/${school}/${prevYm(ymP)}`,`${ROOT}/common/${prevYm(ymP)}`].map(dbGet));
  const gS=mkGet({[ymP]:{r:E,c:C},[nk]:{r:N,c:NC},[prevYm(ymP)]:{r:PE,c:PC}});
- RH=0;const mid=school==="mid",ver=verArg!==undefined?verArg:$("#ver").value;let r="";
+ RH=rowH("A4P",dim(y,m)+1,86);RHC=true;const mid=school==="mid",ver=verArg!==undefined?verArg:$("#ver").value;let r="";
  for(let d=1;d<=dim(y,m);d++){
   const dd=pad(d),x=E[dd]||{},w=new Date(y,m-1,d).getDay(),p=eff(school,x,w,autoInfo(school,y,m,d,gS)).p;
   r+=`<tr data-k="${ymP}" data-d="${dd}" class="${w==0?"sun":w==6?"sat":offP(p)?"sun":""}">${TD(d)}${TD(WD[w])}${TD(esc(plain(dayEv(x,C[dd],"s")))+(x.n?`<small>${esc(x.n)}</small>`:""),"l")}${TD(kxHtml([x.kx,x.k].filter(Boolean).join("／")),"l")}${TD(mealOf(x,p))}${mid?TD(clubOf(x,p)):""}</tr>`;
@@ -1103,7 +1105,7 @@ async function bStaffM(ymP=$("#pm").value,verArg,edit){
  const nl=[];for(let d=1;d<=dim(ny,nm);d++){const dd=pad(d),t=plain(dayEv(N[dd],NC[dd],"s"));if(t)nl.push([d,t])}
  const memo=plain(memoOf(E.memo,"s")).trim();
  return HD(`${y}年 ${m}月　行事予定表${ver?"　【"+ver+"】":""}`,NAMES[school])+
-  `<table><colgroup><col style="width:8mm"><col style="width:11mm"><col><col style="width:38%"><col style="width:10mm">${mid?'<col style="width:13mm">':""}</colgroup>
+  `<table data-rk="1"><colgroup><col style="width:8mm"><col style="width:11mm"><col><col style="width:38%"><col style="width:10mm">${mid?'<col style="width:13mm">':""}</colgroup>
   <thead><tr>${TH("日")}${TH("曜日")}${TH("学校行事等")}${TH("研修・出張・校外行事等")}${TH("給食")}${mid?TH("部活動"):""}</tr></thead><tbody>${r}</tbody></table>`+
   (edit?`<div class="bk vedit" style="${S("foot")}"><b>【備考】</b><textarea id="vmemo" data-k="${ymP}" data-s="${school}" rows="${Math.max(2,String(E.memo||"").split("\n").length)}" placeholder="（ここをクリックして備考を入力できます）">${esc(String(E.memo||""))}</textarea></div>`:memo?`<div class="bk" style="${S("foot")}"><b>【備考】</b>${esc(memo)}</div>`:"")+boxHtml(ny,nm,rangeItems(ny,nm,nl),{ov:E.nextMain,edit,path:`${ROOT}/${school}/${ymP}/nextMain`});
 }
@@ -1113,7 +1115,7 @@ async function bParentM(ymP=$("#pm").value,edit){
  const P=[`${ROOT}/elem/${ymP}`,`${ROOT}/mid/${ymP}`,`${ROOT}/common/${ymP}`,`${ROOT}/elem/${nk}`,`${ROOT}/mid/${nk}`,`${ROOT}/common/${nk}`,`${ROOT}/settings/elem`,`${ROOT}/settings/mid`,`${ROOT}/elem/${prevYm(ymP)}`,`${ROOT}/mid/${prevYm(ymP)}`,`${ROOT}/common/${prevYm(ymP)}`];
  const[E,M,C,EN,MN,CN,SE,SM,PE,PM,PC]=await Promise.all(P.map(dbGet));
  const ev=(e,mm,c,dd)=>[...segs(c[dd]&&c[dd].e).map(pubText),...segs(e[dd]&&e[dd].e).map(pubText).map(t=>tagOf(t,"小学部",true)),...segs(mm[dd]&&mm[dd].e).map(pubText).map(t=>tagOf(t,"中学部",true))].filter(Boolean).join("／");
- const runs=a=>{let h="",i=0;while(i<a.length){let j=i;while(j+1<a.length&&a[j+1]===a[i])j++;h+=TD(a[i],"",`colspan="${j-i+1}"`);i=j+1}return h};RH=0;
+ const runs=a=>{let h="",i=0;while(i<a.length){let j=i;while(j+1<a.length&&a[j+1]===a[i])j++;h+=TD(a[i],"",`colspan="${j-i+1}"`);i=j+1}return h};RH=rowH("A4P",dim(y,m)+1,72);RHC=true;
  const gE=mkGet({[ymP]:{r:E,c:C},[nk]:{r:EN,c:CN},[prevYm(ymP)]:{r:PE,c:PC}}),gM=mkGet({[ymP]:{r:M,c:C},[nk]:{r:MN,c:CN},[prevYm(ymP)]:{r:PM,c:PC}}),tm=(rec,ef,T,g)=>effT(T,rec,g,ef);
  const gmeal=(re_,ee_,SE_,rm_,em_,SM_)=>[1,2,3,4,5,6,7,8,9].map(g=>{const el=g<=6,x=el?re_:rm_,ef=el?ee_:em_,T=el?SE_:SM_,base=mealOf(x,ef.p);
   if(x.l==="o"||x.l==="x"||offP(ef.p))return base;   /* 手で○×を決めた日・休みの日はそのまま */
@@ -1127,7 +1129,7 @@ async function bParentM(ymP=$("#pm").value,edit){
  const nl=[];for(let d=1;d<=dim(ny,nm);d++){const t=ev(EN,MN,CN,pad(d));if(t)nl.push([d,t])}
  const G=[1,2,3,4,5,6,7,8,9],td=new Date();
  return HD(`${y}年 ${m}月行事・下校予定時刻のお知らせ`,`${NAMES.both}<br>${td.getFullYear()}年${td.getMonth()+1}月${td.getDate()}日`)+
-  `<table><colgroup><col style="width:7mm"><col style="width:10mm"><col><col style="width:15mm">${G.map(()=>'<col style="width:11.5mm">').join("")}</colgroup>
+  `<table data-rk="1"><colgroup><col style="width:7mm"><col style="width:10mm"><col><col style="width:15mm">${G.map(()=>'<col style="width:11.5mm">').join("")}</colgroup>
   <thead><tr>${TH("日")}${TH("曜日")}${TH("学校行事等")}${TH("給食")}${G.map(g=>TH(g+"年")).join("")}</tr></thead><tbody>${r}</tbody></table>
   <div class="ft" style="${S("foot")}">《最終下校時刻》　小学部：${SE.last||"17:00"}　　中学部：${SM.last||"17:00"}</div>`+boxHtml(ny,nm,rangeItems(ny,nm,nl),{ov:E.nextMainP,edit,path:`${ROOT}/elem/${ymP}/nextMainP`});
 }
@@ -1137,12 +1139,12 @@ async function bAnn(staff,o){
  const[EL,MI,CO]=await Promise.all([get("elem"),get("mid"),Promise.all(ms.map(k=>dbGet(`${ROOT}/common/${k}`)))]);
  const f=t=>staff?plain(t):pubText(t);
  const ev=(i,dd)=>[...segs(CO[i][dd]&&CO[i][dd].e).map(f),...segs(EL[i][dd]&&EL[i][dd].e).map(f).map(t=>tagOf(t,"小",both)),...segs(MI[i][dd]&&MI[i][dd].e).map(f).map(t=>tagOf(t,"中",both))].filter(Boolean).map(esc).join("<br>");
- let r="";RH=rowH("B4L",32,28);
+ let r="";RH=rowH("B4L",32,28);RHC=false;
  for(let d=1;d<=31;d++){
   r+=`<tr>${TD(d)}`+ms.map((k,i)=>{
    const[y,m]=k.split("-").map(Number);
    if(d>dim(y,m))return `<td colspan="2" style="background:#ddd;height:${RH}mm;padding:0"></td>`;
-   const wn=new Date(y,m-1,d).getDay(),dl=pad(d),po=(sc,L)=>{const q=L[i][dl]||{};return offP(q.p!==undefined?q.p:defPS(sc,wn))},hol=(AS!=="mid"?po("elem",EL):true)&&(AS!=="elem"?po("mid",MI):true),c=wn==0?"sun":wn==6?"sat":hol?"sun":"";
+   const wn=new Date(y,m-1,d).getDay(),dl=pad(d),po=(sc,L)=>{const q=L[i][dl]||{};return offP(q.p!==undefined?q.p:defPS(sc,wn))},hol=(AS!=="mid"?po("elem",EL):true)&&(AS!=="elem"?po("mid",MI):true),htx=[CO[i][dl],EL[i][dl],MI[i][dl]].map(q=>segs(q&&q.e).map(plain).join("／")).join("／"),c=wn==0?"sun":wn==6?"sat":(staff?RX_HOLI.test(htx):hol)?"sun":"";
    const da=`data-k="${k}" data-d="${pad(d)}"`;
    return TD(WD[wn],c,da)+TD(ev(i,pad(d)),"l "+c,da);
   }).join("")+"</tr>";
@@ -1163,7 +1165,7 @@ const tot=blocks.reduce((x,b)=>x+b.n,0);let acc=0,cut=blocks.length;
  for(let i=0;i<blocks.length;i++){if(acc+blocks[i].n/2>=tot/2){cut=i;break}acc+=blocks[i].n}
  if(cut===0&&blocks.length>1)cut=1;
  const colRows=[blocks.slice(0,cut),blocks.slice(cut)].map(g=>g.reduce((x,y)=>x+y.n,0));
- RH=rowH("A4P",Math.max(1,...colRows),14);
+ RH=rowH("A4P",Math.max(1,...colRows),14);RHC=false;
  blocks=raw.map(({y,m,rs})=>({h:`<tr><th colspan="3" style="text-align:left;${S("head")};height:${RH}mm;padding:0"><div class="cf l" style="height:${RH}mm"><span>${y}年${m}月</span></div></th></tr>`+(rs.length?rs.map(r=>`<tr class="${r.wn==0?"sun":r.wn==6?"sat":""}">${TD(+r.d)}${TD(r.w)}${TD(esc(r.t),"l")}</tr>`).join(""):`<tr>${TD("―","","colspan=\"3\"")}</tr>`)}));
  const col=bs=>`<div style="flex:1;min-width:0"><table><colgroup><col style="width:8mm"><col style="width:8mm"><col></colgroup><tbody>${bs.map(b=>b.h).join("")}</tbody></table></div>`;
  return HD(`${pfy}年度 ${nm}行事予定（${SCHOOLS[school]}）`,"")+`<div style="display:flex;gap:4mm;align-items:flex-start">${col(blocks.slice(0,cut))}${col(blocks.slice(cut))}</div>`;
@@ -1179,8 +1181,9 @@ async function bTimes(){
 }
 const BUILD={staffM:bStaffM,parentM:bParentM,annStaff:()=>bAnn(true),annParent:()=>bAnn(false),list:bList,times:bTimes};
 
+function fitRk(pg){const pc=pg.querySelector(".pc");if(!pc.querySelector("table[data-rk]")){pg.style.removeProperty("--rk");return}let r=1;pg.style.setProperty("--rk",r);while(pc.scrollHeight>pc.clientHeight+1&&r>0.5){r-=0.03;pg.style.setProperty("--rk",r.toFixed(2))}}
 function fit(){
- const pg=$("#pg");if(!pg)return;const pc=pg.querySelector(".pc");let k=1;pg.style.setProperty("--k",k);
+ const pg=$("#pg");if(!pg)return;const pc=pg.querySelector(".pc");let k=1;pg.style.setProperty("--k",k);fitRk(pg);
  while(pc.scrollHeight>pc.clientHeight+1&&k>0.35){k-=0.02;pg.style.setProperty("--k",k.toFixed(2))}
 }
 function fitCells(pg){
@@ -1442,7 +1445,7 @@ $("#add-e").addEventListener("focus",loadHist);
 
 /* ---- 閲覧（印刷プレビューと同じ表示。月ごと／学期ごと／年間。予定のない日も全部出す） ---- */
 let vMode="m",vAud="s",vym=ym,vfy=fy,vTok=0;
-function fitEl(pg,k0){const pc=pg.querySelector(".pc");let k=k0||1;pg.style.setProperty("--k",k);while(pc.scrollHeight>pc.clientHeight+1&&k>0.35){k-=0.02;pg.style.setProperty("--k",k.toFixed(2))}}
+function fitEl(pg,k0){const pc=pg.querySelector(".pc");let k=k0||1;pg.style.setProperty("--k",k);fitRk(pg);while(pc.scrollHeight>pc.clientHeight+1&&k>0.35){k-=0.02;pg.style.setProperty("--k",k.toFixed(2))}}
 function scaleView(){
  const pg=$("#vpg");if(!pg)return;
  const W=pg.offsetWidth,H=pg.offsetHeight,s=Math.min(1,($("#vpvw").clientWidth-18)/W);
