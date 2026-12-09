@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月の予定（埋め込み用）</title>
+<!-- ==== 月の予定 埋め込み用ページ ====
+  行事予定 共有ツールの内容を、Googleサイトなどに「埋め込む」ための読み取り専用カレンダーです。
+  ・使い方：このファイルをGitHub Pagesなどに置き、そのURLをGoogleサイトの「埋め込む」に貼ります。
+  ・URLのうしろに付けると表示が変わります（つなぐときは最初だけ ? 、2つ目から &）
+      ?school=both    小・中の両方（初期値）／ ?school=elem 小学校 ／ ?school=mid 中学校
+      ?aud=s          職員用（〈 〉の中も表示・初期値）／ ?aud=p 保護者用（〈 〉の中は非表示）
+      ?ym=2027-04     最初に開く月（なければ今月）
+-->
+<style>
+:root{--line:#dfe3e8;--ink:#202124;--sub:#5f6368;--ac:#1a73e8;--c-bg:#7ad65a;--c-ink:#0f2d0a;--e-bg:#ffc266;--e-ink:#3d2400;--m-bg:#8ec5ff;--m-ink:#0b2a4d;--off:#fff4f4}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Hiragino Sans","Yu Gothic UI","Yu Gothic","Meiryo",system-ui,sans-serif;color:var(--ink);background:#fff;overflow:auto}
+#app{display:flex;flex-direction:column;height:100%;min-height:340px}
+.top{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:6px 8px 4px}
+.top h1{font-size:18px;font-weight:600;margin:0 6px 0 0;white-space:nowrap}
+.top button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:3px 9px;cursor:pointer;line-height:1.3}
+.top button:hover{background:#f1f3f4}
+.top .sp{flex:1}
+.seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}.seg button:last-child{border-radius:0 6px 6px 0}
+.seg button.on{background:#e8f0fe;border-color:#aecbfa;color:#174ea6;font-weight:600;position:relative}
+.lg{display:flex;gap:8px;font-size:11px;color:var(--sub);align-items:center}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:3px;vertical-align:-1px}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px;text-align:center;color:var(--sub);padding:2px 0}
+.wk .su{color:#d93025}.wk .sa{color:#1a56c9}
+#grid{flex:1;display:grid;grid-template-columns:repeat(7,1fr);min-height:0}
+.day{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:2px 2px 1px;overflow:hidden;min-width:0;cursor:pointer;position:relative}
+.day:nth-child(7n){border-right:0}
+.day:hover{background:#f6f9fe}
+.day.out{background:#fafafa}.day.out .n{color:#9aa0a6}
+.day.off{background:var(--off)}
+.n{display:inline-block;min-width:22px;height:22px;line-height:22px;text-align:center;border-radius:11px;font-size:12px;padding:0 3px;margin-bottom:1px}
+.day.su .n,.day.off .n{color:#d93025}.day.sa .n{color:#1a56c9}
+.day.today .n{background:var(--ac);color:#fff!important;font-weight:700}
+.ev{font-size:11px;line-height:17px;height:17px;border-radius:4px;padding:0 4px;margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev b{font-weight:700;margin-right:2px;opacity:.75}
+.ev.c{background:var(--c-bg);color:var(--c-ink)}.ev.e{background:var(--e-bg);color:var(--e-ink)}.ev.m{background:var(--m-bg);color:var(--m-ink)}
+.more{font-size:11px;color:var(--sub);padding-left:4px;line-height:15px}
+#pop{position:fixed;inset:0;background:rgba(0,0,0,.28);display:none;align-items:center;justify-content:center;padding:12px;z-index:9}
+#pop.on{display:flex}
+#pop .card{background:#fff;border-radius:10px;max-width:420px;width:100%;max-height:88%;overflow:auto;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+#pop h2{font-size:16px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+#pop h2 button{font:inherit;border:0;background:none;font-size:20px;cursor:pointer;color:var(--sub)}
+#pop .ev{height:auto;white-space:normal;font-size:13px;line-height:1.5;padding:3px 7px;margin-bottom:4px}
+#pop .none{color:var(--sub);font-size:13px}
+#msg{font-size:12px;color:#b3261e;padding:2px 8px}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="top">
+  <h1 id="ttl"></h1>
+  <button id="prev" title="前の月">◀</button><button id="today">今日</button><button id="next" title="次の月">▶</button>
+  <span class="sp"></span>
+  <span class="lg" id="lg"></span>
+ </div>
+ <div id="msg" hidden></div>
+ <div class="wk"><span class="su">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sa">土</span></div>
+ <div id="grid"></div>
+</div>
+<div id="pop"><div class="card"></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+const FIREBASE_CONFIG={apiKey:"AIzaSyDFUWsZagd05qZUGp8MRVNy8k_fCn0PigE",authDomain:"school-calendar-f5fdf.firebaseapp.com",databaseURL:"https://school-calendar-f5fdf-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"school-calendar-f5fdf",storageBucket:"school-calendar-f5fdf.firebasestorage.app",messagingSenderId:"674648810635",appId:"1:674648810635:web:6b007f15c4f3d0fc27208e"};
+const ROOT="schoolCalendar";
+const Q=new URLSearchParams(location.search);
+let sch=["both","elem","mid"].includes(Q.get("school"))?Q.get("school"):"both";
+const AUD=Q.get("aud")==="p"?"p":"s";
+const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,"0");
+const WD=["日","月","火","水","木","金","土"];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---- 行事の文字列ルール（本体と同じ）：「／」で区切る。〈 〉の中は保護者用に出さない ---- */
+const SEP="／",OPEN="〈",CLOSE="〉";
+function segs(e){const out=[];let c="",d=0;for(const ch of String(e==null?"":e)){if(ch===OPEN)d++;else if(ch===CLOSE)d=Math.max(0,d-1);if(ch===SEP&&d===0){out.push(c);c=""}else c+=ch}out.push(c);return out.map(x=>x.trim()).filter(Boolean)}
+const pubText=t=>String(t||"").replace(/〈[^〉]*〉/g,"").replace(/[ 　]{2,}/g," ").trim();
+const plain=t=>String(t||"").replace(/[〈〉]/g,"");
+const f=t=>AUD==="p"?pubText(t):plain(t);
+const RX_HOLI=/振替休(?:業日|日)|閉庁日|国民の休日|元日|成人の日|建国記念の日|天皇誕生日|春分の日|昭和の日|憲法記念日|みどりの日|こどもの日|海の日|山の日|敬老の日|秋分の日|スポーツの日|体育の日|文化の日|勤労感謝の日|祝日/;
+
+/* ---- データ（Firebase・読み取りのみ） ---- */
+const D={};let unsubs=[];
+const now0=new Date();
+let Y=now0.getFullYear(),M=now0.getMonth()+1;
+{const m=/^(\d{4})-(\d{1,2})$/.exec(Q.get("ym")||"");if(m&&+m[2]>=1&&+m[2]<=12){Y=+m[1];M=+m[2]}}
+const keyOf=(y,m)=>y+"-"+pad(m);
+const shift=(y,m,n)=>{const d=new Date(y,m-1+n,1);return[d.getFullYear(),d.getMonth()+1]};
+function msg(t){const e=$("#msg");e.hidden=!t;e.textContent=t||""}
+let useFb=false,ready=Promise.resolve();
+try{
+ if(typeof firebase==="undefined")throw new Error("Firebaseを読み込めません（ネットワークを確認してください）");
+ firebase.initializeApp(FIREBASE_CONFIG);useFb=true;
+ ready=firebase.auth().signInAnonymously().catch(e=>{console.error(e);msg("ログインできません："+(e&&e.message||e))});
+}catch(e){msg(String(e.message||e))}
+function subscribe(){
+ unsubs.forEach(f=>f());unsubs=[];
+ if(!useFb)return;
+ const names=sch==="both"?["common","elem","mid"]:["common",sch];
+ [-1,0,1].forEach(n=>{
+  const[y,m]=shift(Y,M,n),k=keyOf(y,m);D[k]=D[k]||{};
+  names.forEach(nm=>{
+   let ref=null,off=false;
+   ready.then(()=>{if(off)return;ref=firebase.database().ref(`${ROOT}/${nm}/${k}`);
+    ref.on("value",s=>{D[k][nm]=s.val()||{};render()},e=>msg("読み込めません："+(e&&e.message||e)))});
+   unsubs.push(()=>{off=true;if(ref)ref.off()});
+  });
+ });
+}
+
+/* ---- その日の行事（種類つき）。c=共通／e=小／m=中 ---- */
+function evOf(y,m,d){
+ const R=D[keyOf(y,m)]||{},dd=pad(d),g=nm=>segs(((R[nm]||{})[dd]||{}).e).map(f).filter(Boolean);
+ const c=g("common");
+ if(sch==="elem")return[...c.map(t=>({t,k:"c"})),...g("elem").map(t=>({t,k:"e"}))];
+ if(sch==="mid")return[...c.map(t=>({t,k:"c"})),...g("mid").map(t=>({t,k:"m"}))];
+ const e=g("elem"),mi=g("mid"),same=e.filter(t=>mi.includes(t));   /* 小中で同じ行事は1つにまとめる */
+ return[...c,...same].map(t=>({t,k:"c"})).concat(e.filter(t=>!same.includes(t)).map(t=>({t,k:"e"})),mi.filter(t=>!same.includes(t)).map(t=>({t,k:"m"})));
+}
+function isOff(y,m,d,evs){
+ const R=D[keyOf(y,m)]||{},dd=pad(d),w=new Date(y,m-1,d).getDay();
+ if(w===0||w===6)return false;
+ if(evs.some(x=>x.k==="c"&&RX_HOLI.test(x.t)))return true;
+ const sc=sch==="both"?["elem","mid"]:[sch];
+ return sc.every(s=>(((R[s]||{})[dd])||{}).p==="off");
+}
+
+/* ---- 描画 ---- */
+const TAG={c:"",e:"小",m:"中"};
+function render(){
+ $("#ttl").textContent=`${Y}年 ${M}月`;
+ document.querySelectorAll("#sw button").forEach(b=>b.classList.toggle("on",b.dataset.v===sch));
+ $("#lg").innerHTML=sch==="both"?`<span><i style="background:var(--c-bg)"></i>共通</span><span><i style="background:var(--e-bg)"></i>小</span><span><i style="background:var(--m-bg)"></i>中</span>`:"";
+ const first=new Date(Y,M-1,1),lead=first.getDay(),days=new Date(Y,M,0).getDate(),rows=Math.ceil((lead+days)/7);
+ const g=$("#grid");g.style.gridTemplateRows=`repeat(${rows},minmax(58px,1fr))`;
+ const cellH=Math.max(58,g.clientHeight/rows),max=Math.max(1,Math.floor((cellH-26)/19));
+ const t=new Date(),ty=t.getFullYear(),tm=t.getMonth()+1,td=t.getDate();
+ let h="";
+ for(let i=0;i<rows*7;i++){
+  const dt=new Date(Y,M-1,1-lead+i),y=dt.getFullYear(),m=dt.getMonth()+1,d=dt.getDate(),w=dt.getDay(),evs=evOf(y,m,d),off=isOff(y,m,d,evs);
+  const cls=["day",m!==M?"out":"",w===0?"su":w===6?"sa":"",off?"off":"",(y===ty&&m===tm&&d===td)?"today":""].filter(Boolean).join(" ");
+  const shown=evs.length>max?evs.slice(0,Math.max(1,max-1)):evs,rest=evs.length-shown.length;
+  h+=`<div class="${cls}" data-y="${y}" data-m="${m}" data-d="${d}"><span class="n">${d===1?m+"月"+d+"日":d}</span>`
+   +shown.map(x=>`<div class="ev ${x.k}" title="${esc(x.t)}">${TAG[x.k]&&sch==="both"?`<b>${TAG[x.k]}</b>`:""}${esc(x.t)}</div>`).join("")
+   +(rest>0?`<div class="more">他${rest}件</div>`:"")+`</div>`;
+ }
+ g.innerHTML=h;
+}
+function openDay(y,m,d){
+ const evs=evOf(y,m,d),w=new Date(y,m-1,d).getDay();
+ $("#pop .card").innerHTML=`<h2><span>${m}月${d}日（${WD[w]}）</span><button type="button" id="px" aria-label="閉じる">×</button></h2>`
+  +(evs.length?evs.map(x=>`<div class="ev ${x.k}">${TAG[x.k]&&sch==="both"?`<b>${TAG[x.k]}</b>`:""}${esc(x.t)}</div>`).join(""):`<div class="none">予定はありません</div>`);
+ $("#pop").classList.add("on");
+}
+$("#grid").addEventListener("click",e=>{const c=e.target.closest(".day");if(c)openDay(+c.dataset.y,+c.dataset.m,+c.dataset.d)});
+$("#pop").addEventListener("click",e=>{if(e.target.id==="pop"||e.target.id==="px")$("#pop").classList.remove("on")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#pop").classList.remove("on")});
+function go(n){[Y,M]=shift(Y,M,n);subscribe();render()}
+$("#prev").onclick=()=>go(-1);$("#next").onclick=()=>go(1);
+$("#today").onclick=()=>{const t=new Date();Y=t.getFullYear();M=t.getMonth()+1;subscribe();render()};
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(render,120)});
+render();subscribe();
+</script>
+</body>
+</html>
