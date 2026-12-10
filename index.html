@@ -518,8 +518,7 @@ html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;pri
   <div id="dc-main" hidden>
    <div id="dc-prof"></div>
    <div class="dnew"><button id="dc-new-tr" type="button">🚌 出張伺いを作る</button><button id="dc-new-nk" type="button">🌴 年休届を作る</button><button id="dc-new-ka" type="button">☀️ 夏季特別休暇願を作る</button><button id="dc-new-tk" type="button">🔁 時間割変更の希望だけ出す</button></div>
-   <div id="dc-nk"></div>
-    <div id="dc-pl"></div>
+   <div id="dc-pl"></div>
     <div id="dc-list"></div>
   </div>
  </div>
@@ -2069,7 +2068,7 @@ function docSub(){
  if(k===docKey)return;
  docKey=k;if(docOff)docOff();if(profOff)profOff();docOff=profOff=null;MYPROF={};MYDOCS={};
  if(k){
-  profOff=dbOn(`${ROOT}/profiles/${k}`,v=>{MYPROF=v||{};renderProf();renderPlaces();try{renderNkSum()}catch(e){}});
+  profOff=dbOn(`${ROOT}/profiles/${k}`,v=>{MYPROF=v||{};renderProf();renderPlaces()});
   docOff=dbOn(`${ROOT}/docs/${k}`,v=>{MYDOCS=v||{};renderDocList()});
  }
 }
@@ -2095,6 +2094,10 @@ function renderProf(){
  <label class="dl">学校名</label><input id="dp-school" list="dl-sch" value="${esc(MYPROF.school||DEFSCH)}" autocomplete="off">
  <label class="dl">職務の級（旅費級）<span class="hint">　出張伺いの「○」が自動で付きます</span></label>
  <div class="seg" id="dp-g">${["A","B","C"].map(g=>`<button type="button" data-g="${g}" class="${g===profG?"on":""}">${g}</button>`).join("")}</div>
+  <label class="dl">いまの年休の残り<span class="hint">　年休届を作るときに、残りと今年使った分が出ます</span></label>
+  <div style="display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center"><input id="dp-nkd" type="number" min="0" step="1" inputmode="numeric" placeholder="例：12" value="${MYPROF.nkBase&&MYPROF.nkBase.days!=null?esc(MYPROF.nkBase.days):""}" style="width:80px"> 日 <input id="dp-nkh" type="number" min="0" step="0.25" inputmode="decimal" placeholder="例：3.5" value="${MYPROF.nkBase&&+MYPROF.nkBase.hours?esc(MYPROF.nkBase.hours):""}" style="width:80px"> 時間　<input id="dp-nkdt" type="date" value="${esc(MYPROF.nkBase&&MYPROF.nkBase.d||dToday())}" style="width:auto"> 時点</div>
+  <div class="hint" style="margin-top:2px">1日＝7時間45分。この日より<b>あと</b>に出した年休届を、自動で引いていきます。年が変わって年休が増えたら入れ直してください。</div>
+  <div style="margin-top:6px;font-size:14px">今年の数え方：<select id="dp-nkm" style="width:auto;font-size:14px;padding:3px"><option value="cal"${MYPROF.nkMode==="fy"?"":" selected"}>暦年（1〜12月）</option><option value="fy"${MYPROF.nkMode==="fy"?" selected":""}>年度（4〜3月）</option></select></div>
  <div style="margin-top:12px;display:flex;gap:8px"><button id="dp-save" class="bigbtn" type="button">保存</button>${ok?'<button id="dp-cancel" class="hbtn" type="button" style="font-size:15px;padding:8px 14px">やめる</button>':""}</div></div>`;
  $("#dp-job").onchange=e=>{$("#dp-job2").hidden=e.target.value!=="その他"};
  el.querySelectorAll("#dp-g button").forEach(b=>b.onclick=()=>{profG=b.dataset.g;el.querySelectorAll("#dp-g button").forEach(x=>x.classList.toggle("on",x===b))});
@@ -2103,7 +2106,11 @@ function renderProf(){
   const full=$("#dp-full").value.trim();if(!full){toast("氏名をフルネームで入れてください");$("#dp-full").focus();return}
   const js=$("#dp-job").value,job=js==="その他"?$("#dp-job2").value.trim():js;
   if(!job){toast("職を入れてください");return}
-  try{await rawSet(`${ROOT}/profiles/${pkey()}`,{...MYPROF,full,job,school:$("#dp-school").value.trim()||DEFSCH,grade:profG||""});profEdit=false;toast("保存しました")}
+  const nd=$("#dp-nkd").value.trim(),nh=$("#dp-nkh").value.trim();
+   if((nd!==""&&!(+nd>=0))||(nh!==""&&!(+nh>=0))){toast("年休の残りは、0以上の数字で入れてください");return}
+   const np={...MYPROF,full,job,school:$("#dp-school").value.trim()||DEFSCH,grade:profG||"",nkMode:$("#dp-nkm").value};
+   if(nd!==""||nh!=="")np.nkBase={d:$("#dp-nkdt").value||dToday(),days:nd===""?0:+nd,hours:nh===""?0:+nh};else delete np.nkBase;
+   try{await rawSet(`${ROOT}/profiles/${pkey()}`,np);profEdit=false;toast("保存しました")}
   catch(e){toast("保存できませんでした："+(e&&e.message||e))}
  };
 }
@@ -2121,7 +2128,7 @@ function dcStatus(id){
 }
 function renderDocList(){
  const el=$("#dc-list");if(!el||tab!=="doc"||!ME())return;
- try{renderNkSum();renderPlaces()}catch(e){console.error(e)}
+ try{renderPlaces()}catch(e){console.error(e)}
  if(docFy===null){const n=new Date(),m=n.getMonth()+1;docFy=m>=4?n.getFullYear():n.getFullYear()-1;docM=m}
  const all=dcList().filter(d=>docDate(d)&&dFyOf(docDate(d))===docFy);
  const cnt={};all.forEach(d=>{const m=+docDate(d).slice(5,7);cnt[m]=(cnt[m]||0)+1});
@@ -2184,74 +2191,32 @@ function renderPlaces(){
  });
 }
 
-/* ---- 年休：使った合計と、残りの計算（1日＝7時間45分＝8:15〜16:45） ---- */
-let nkMode="cal",nkY=null,nkEdit=false;
+/* ---- 年休：今年使った分と残り（1日＝7時間45分＝8:15〜16:45）。残りは「あなたの情報」に入れる ---- */
 const NKH=7.75;
-const nkNow=()=>{const n=new Date();return nkMode==="cal"?n.getFullYear():(n.getMonth()+1>=4?n.getFullYear():n.getFullYear()-1)};
 const nkFmt=(d,h)=>{h=+(+h).toFixed(2);return(d?d+"日":"")+(h?(d?" ":"")+h+"時間":"")||"0日"};
 const nkHF=t=>{const neg=t<-1e-9,a=Math.abs(t),d=Math.floor(a/NKH+1e-9),r=+(a-d*NKH).toFixed(2);return(neg?"−":"")+nkFmt(d,r)};
 const nkAmt=D=>{const hrs=+D.hours||0;let dy=+D.days||dDays(D);if(hrs>0&&(!D.d2||D.d2===D.d1)&&dy<=1)dy=0;return{dy,hrs,h:dy*NKH+hrs}};  /* 時間休だけの届は1日と数えない */
-const nkMD=s=>`${+s.slice(5,7)}月${+s.slice(8,10)}日`;
-function renderNkSum(){
- const el=$("#dc-nk");if(!el||!ME())return;
- if(nkY===null)nkY=nkNow();
- const nks=dcList().filter(d=>d.t==="nk"&&d.d1);
- /* 使った合計（期間ごと） */
- const lo=nkMode==="cal"?`${nkY}-01-01`:`${nkY}-04-01`,hi=nkMode==="cal"?`${nkY}-12-31`:`${nkY+1}-03-31`;
- const M={};let D=0,H=0,N=0;
- nks.filter(d=>d.d1>=lo&&d.d1<=hi).forEach(d=>{const a=nkAmt(d),m=+d.d1.slice(5,7);(M[m]=M[m]||{d:0,h:0});M[m].d+=a.dy;M[m].h+=a.hrs;D+=a.dy;H+=a.hrs;N++});
- const order=nkMode==="cal"?[1,2,3,4,5,6,7,8,9,10,11,12]:[4,5,6,7,8,9,10,11,12,1,2,3];
- const chips=order.filter(m=>M[m]).map(m=>`<span style="display:inline-block;margin:2px 6px 2px 0;padding:2px 10px;border-radius:12px;background:#fff;border:1px solid #cfdcd5">${m}月 ${esc(nkFmt(M[m].d,M[m].h))}</span>`).join("");
- /* 残り（入力した残り − そのあとに出した年休届） */
- const B=MYPROF.nkBase,hasB=!!(B&&B.d);
- let remHtml;
- if(hasB){
-  const baseH=(+B.days||0)*NKH+(+B.hours||0),today=dToday();
-  const aft=nks.filter(d=>d.d1>B.d);let used=0,plan=0,pn=0;
-  aft.forEach(d=>{const a=nkAmt(d);used+=a.h;if(d.d1>today){plan+=a.h;pn++}});
-  const rem=baseH-used,neg=rem<-1e-9;
-  remHtml=`<div style="font-size:14px;color:#555">いまの残り</div>
-   <div style="font-size:36px;font-weight:bold;line-height:1.2;color:${neg?"#c0392b":"var(--ac)"}">${esc(nkHF(rem))}</div>
-   ${neg?'<div style="color:#c0392b;font-weight:bold">残りが足りません。入力した数を確かめてください</div>':""}
-   <div class="hint" style="margin-top:6px">${esc(nkMD(B.d))}の残り <b>${esc(nkHF(baseH))}</b> から、そのあとの年休届 <b>${esc(nkHF(used))}</b> を引いています。</div>
-   ${plan>0?`<div class="hint">このうち、これから取る予定（${pn}件）は <b>${esc(nkHF(plan))}</b> です。</div>`:""}`;
- }else remHtml=`<div style="font-size:14px;color:#555">いまの残り</div><div style="font-size:20px;font-weight:bold;margin:8px 0">まだ入れていません</div><div class="hint">下の「残りを入れる」に、いまの残りを入れると、使った分を自動で引いていきます。</div>`;
- const showForm=!hasB||nkEdit;
- const form=showForm?`<div style="margin-top:12px;padding:12px;border:2px solid var(--ac);border-radius:10px;background:#fff">
-   <b>いまの自分の残りの年休を入れてください</b>
-   <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:8px 0">
-    <div><label style="display:block;font-size:14px">残り：日</label><input id="nk-bdays" type="number" min="0" step="1" inputmode="numeric" style="width:90px;font-size:20px" value="${hasB?esc(B.days||0):""}" placeholder="例：12"></div>
-    <div><label style="display:block;font-size:14px">時間（半端な分）</label><input id="nk-bh" type="number" min="0" step="0.25" inputmode="decimal" style="width:90px;font-size:20px" value="${hasB&&+B.hours?esc(B.hours):""}" placeholder="例：3.5"></div>
-    <div><label style="display:block;font-size:14px">いつ時点の残り？</label><input id="nk-bd" type="date" style="font-size:18px" value="${hasB?esc(B.d):dToday()}"></div>
-   </div>
-   <div class="hint">年休の残りは、人事や給与明細などで確かめた数を入れてください。「この日より<b>あと</b>に出した年休届」から、自動で引いていきます。年が変わって年休が増えたら、また入れ直してください。</div>
-   <div style="margin-top:8px"><button id="nk-bsave" type="button" class="bigbtn">残りを保存</button>${hasB?' <button id="nk-bcancel" type="button">やめる</button>':""}</div></div>`
-  :`<div style="margin-top:8px"><button id="nk-bedit" type="button">✏️ 残りを入れ直す</button></div>`;
- el.innerHTML=`<div class="dcard"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:baseline"><b style="font-size:19px">🌴 あなたの年休</b><span class="hint">定時（8:15〜16:45）＝ 1日7時間45分で計算</span></div>
-  <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:10px">
-   <div style="flex:1 1 280px;padding:12px 14px;border:2px solid var(--ac);border-radius:12px;background:#f2f8f5">${remHtml}</div>
-   <div style="flex:1 1 280px;padding:12px 14px;border:1px solid #cfdcd5;border-radius:12px;background:#fafcfb">
-    <div class="abbar" style="margin:0 0 4px"><button id="nk-p" type="button">◀</button><b style="font-size:17px">${nkMode==="cal"?nkY+"年（1〜12月）":nkY+"年度（4月〜翌3月）"}</b><button id="nk-n" type="button">▶</button>
-    <select id="nk-mode" style="font-size:14px;padding:3px;width:auto;flex:0 0 auto"><option value="cal">暦年</option><option value="fy">年度</option></select></div>
-    <div style="font-size:14px;color:#555">使った年休</div>
-    <div style="font-size:28px;font-weight:bold;line-height:1.2">${N?esc(nkFmt(D,H)):"まだありません"}</div>
-    ${H>0&&(Math.abs(H-+(+H).toFixed(2))>0||Math.floor((D*NKH+H)/NKH+1e-9)!==D)?`<div class="hint">合わせると ${esc(nkHF(D*NKH+H))}</div>`:""}
-    <div style="margin-top:4px">${chips}</div>
-    <div class="hint">${N}件の年休届。日付は「はじめの日」の月で数えます。</div></div>
-  </div>${form}</div>`;
- $("#nk-mode").value=nkMode;
- $("#nk-p").onclick=()=>{nkY--;renderNkSum()};$("#nk-n").onclick=()=>{nkY++;renderNkSum()};
- $("#nk-mode").onchange=e=>{nkMode=e.target.value;nkY=nkNow();renderNkSum()};
- const be=$("#nk-bedit");if(be)be.onclick=()=>{nkEdit=true;renderNkSum()};
- const bc=$("#nk-bcancel");if(bc)bc.onclick=()=>{nkEdit=false;renderNkSum()};
- const bs=$("#nk-bsave");if(bs)bs.onclick=async()=>{
-  const dy=$("#nk-bdays").value.trim(),hr=$("#nk-bh").value.trim(),dt=$("#nk-bd").value;
-  if(dy===""&&hr===""){toast("残りの日数（または時間）を入れてください");return}
-  if(!dt){toast("いつ時点の残りか、日付を入れてください");return}
-  const dn=dy===""?0:+dy,hn=hr===""?0:+hr;
-  if(!(dn>=0)||!(hn>=0)){toast("0以上の数字で入れてください");return}
-  try{await rawSet(`${ROOT}/profiles/${pkey()}`,{...MYPROF,nkBase:{d:dt,days:dn,hours:hn}});nkEdit=false;toast("残りを保存しました")}catch(e){toast("保存できませんでした："+(e&&e.message||e))}
- };
+function nkStats(exId){
+ const nks=dcList().filter(d=>d.t==="nk"&&d.d1&&d.id!==exId);
+ const fy=MYPROF.nkMode==="fy",n=new Date(),y=fy?(n.getMonth()+1>=4?n.getFullYear():n.getFullYear()-1):n.getFullYear();
+ const lo=fy?`${y}-04-01`:`${y}-01-01`,hi=fy?`${y+1}-03-31`:`${y}-12-31`;
+ let used=0;nks.filter(d=>d.d1>=lo&&d.d1<=hi).forEach(d=>used+=nkAmt(d).h);
+ const B=MYPROF.nkBase;let rem=null;
+ if(B&&B.d){let u=0;nks.filter(d=>d.d1>B.d).forEach(d=>u+=nkAmt(d).h);rem=(+B.days||0)*NKH+(+B.hours||0)-u}
+ return{used,rem,y,fy};
+}
+function nkInfo(box){
+ const el=box.querySelector("#nk-info");if(!el)return;
+ const g=k=>{const e=box.querySelector(`[data-k="${k}"]`);return e?String(e.value||"").trim():""};
+ const St=nkStats(dEd&&dEd.id),D={d1:g("d1"),d2:g("d2"),days:g("days"),hours:g("hours")};
+ const cur=D.d1?nkAmt(D).h:0;
+ let h=`🌴 ${St.fy?St.y+"年度":St.y+"年"}に使った年休：<b>${esc(nkHF(St.used))}</b>`;
+ if(St.rem===null)h+=`　／　残り：<span style="color:#888">「あなたの情報」の「変更」で、いまの残りを入れると出ます</span>`;
+ else{
+  h+=`　／　残り：<b>${esc(nkHF(St.rem))}</b>`;
+  if(cur>0){const af=St.rem-cur;h+=`　→　この届のあと：<b style="color:${af<-1e-9?"#c0392b":"inherit"}">${esc(nkHF(af))}</b>${af<-1e-9?"（足りません）":""}`}
+ }
+ el.innerHTML=h;
 }
 
 /* ---- 入力画面 ---- */
@@ -2281,7 +2246,7 @@ function dForm(t){
   ${dAB()}
   <details style="margin-top:12px"><summary style="font-weight:bold;cursor:pointer">復命事項（出張のあとで書く）</summary>${fk}</details>`;
  }
- if(t==="nk")return `<h5 class="sec">あなたの情報</h5>${head}<h5 class="sec">期日</h5>
+ if(t==="nk")return `<div id="nk-info" style="margin:0 0 8px;padding:7px 10px;border-radius:8px;background:#eef4f1;font-size:14px;line-height:1.6"></div><h5 class="sec">あなたの情報</h5>${head}<h5 class="sec">期日</h5>
   <div class="r2"><div>${dF("d1","はじめの日（必須）","date")}</div><div>${dF("d2","おわりの日（1日だけなら空）","date")}</div></div>
   <div class="r2"><div>${dF("days","日間（空なら自動）","number","","min=\"0\"")}</div><div>${dF("hours","時間（時間休のとき）","number","","min=\"0\" step=\"0.5\"")}</div></div>
   <label>備考</label><textarea data-k="note" rows="2"></textarea>${dAB()}`;
@@ -2309,6 +2274,7 @@ function openDoc(t,id,preset){
   if(e.type==="checkbox")e.checked=!!v;else if(e.type==="radio")e.checked=String(v==null?"":v)===e.value;else e.value=v==null?"":v;
  });
  [0,1,2].forEach(i=>{const p=box.querySelector(`[data-k="r${i}_place"]`);if(!p)return;const fill=()=>{const a=box.querySelector(`[data-k="r${i}_addr"]`),n=p.value.trim();if(a&&book[n]&&(!a.value.trim()||PB.addrs.has(a.value.trim())))a.value=book[n]};p.addEventListener("input",fill);p.addEventListener("change",fill)});
+ if(t==="nk"){const upd=()=>nkInfo(box);["d1","d2","days","hours"].forEach(k=>{const e=box.querySelector(`[data-k="${k}"]`);if(e){e.addEventListener("input",upd);e.addEventListener("change",upd)}});upd()}
  $("#dm-close").onclick=$("#dm-x").onclick=()=>{$("#docm").hidden=true};
  $("#dm-save").onclick=()=>dSave(false);$("#dm-print").onclick=()=>dSave(true);
  $("#docm").hidden=false;box.scrollTop=0;
