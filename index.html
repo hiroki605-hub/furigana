@@ -292,18 +292,18 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
 .rqm .rbtn{display:flex;gap:10px;margin-top:14px}
 .rqm .rbtn button{flex:1;font:inherit;font-size:16px;padding:11px;border-radius:8px;border:1px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer}
 .rqm .rbtn button.pri,.rqm .rr button.pri{background:var(--ac);color:#fff}
-.rqm .rc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;background:#fafbf9}
-.rqm .rm{font-size:12px;color:var(--mut)}
+.rqm .rc,#na-mine .rc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;background:#fafbf9}
+.rqm .rm,#na-mine .rm{font-size:12px;color:var(--mut)}
 .rqm .rtype{display:flex;gap:8px;margin:8px 0 4px}
 .rqm .rtype button{flex:1;font:inherit;font-size:15px;font-weight:bold;padding:12px 8px;border-radius:10px;border:2px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer}
 .rqm .rtype button.on{background:var(--ac);color:#fff}
 .rqm .r2{display:flex;gap:10px}.rqm .r2>div{flex:1}
 .rqm label.ck{display:flex;align-items:center;gap:8px;font-size:16px;margin:12px 0 0}
 .rqm label.ck input{width:20px;height:20px}
-.rqm .st{display:inline-block;font-size:12px;font-weight:bold;padding:2px 8px;border-radius:10px;margin-left:6px;background:#fdecc8;color:#8a5a00}
-.rqm .st.ok{background:#d9efe3;color:#1f6b4d}
-.rqm .rr{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.rqm .rr button{font:inherit;font-size:14px;padding:7px 14px;border-radius:8px;border:1px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer}
+.rqm .st,#na-mine .st{display:inline-block;font-size:12px;font-weight:bold;padding:2px 8px;border-radius:10px;margin-left:6px;background:#fdecc8;color:#8a5a00}
+.rqm .st.ok,#na-mine .st.ok{background:#d9efe3;color:#1f6b4d}
+.rqm .rr,#na-mine .rr{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.rqm .rr button,#na-mine .rr button{font:inherit;font-size:14px;padding:7px 14px;border-radius:8px;border:1px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer}
 #disp #disp-ok{background:var(--ac);color:#fff}#disp #disp-ok:disabled{opacity:.35;cursor:default}
 .mcol .sc{overflow:visible}
 .mcol h3{position:sticky;top:0;z-index:6;margin:0;padding:6px 4px;height:34px;line-height:22px;background:var(--card)}
@@ -414,6 +414,7 @@ html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;pri
 #ab-tbl tr.abg td{background:#e8eef7;font-weight:bold;text-align:left}
 .abc{display:inline-block;padding:3px 10px;border-radius:14px;font-weight:bold;font-size:14px;color:#1f2a36;background:#e5e7eb}
 .abc.c0{background:#d6e8ff}.abc.c1{background:#d9f2dc}.abc.c2{background:#ffe8c2}.abc.c3{background:#eadcff}.abc.c4{background:#ffd9e2}
+#na-mine{max-width:640px}#na-mine .rc{background:var(--card)}
 </style>
 <style id="pgcss"></style>
 </head>
@@ -430,7 +431,7 @@ html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;pri
 <main>
  <div id="seedbar" hidden><b>2026年度の年間行事計画（PDF）を取り込めます</b><div>小学校・中学校・共通の行事と、休みの日がまとめて入ります。</div><button id="seedb2">取り込む</button><button id="seedx">あとで</button></div>
  <div id="subin" hidden></div>
-  <div id="nonadm" hidden><div class="nacard"><h3>行事を追加したいときは、管理者に送ってください</h3><p>日にち・行事名などを入れて送ると、管理者に届きます。管理者が確認して、予定に反映します。自分が送ったものは、あとからいつでも見られます。<br>出張・年休・特休は、上の「出張・年休届・時間割変更」タブで書類を作ってください。</p><button id="na-req" class="hbtn" type="button" style="font-size:17px;padding:12px 22px">📝 行事を追加する（管理者へ送る）</button><p class="hint">いまの予定は、上の「予定表を見る」からいつでも確認できます。</p></div></div>
+  <div id="nonadm" hidden><div class="nacard"><h3>行事を追加したいときは、管理者に送ってください</h3><p>日にち・行事名などを入れて送ると、管理者に届きます。管理者が確認して、予定に反映します。自分が送ったものは、あとからいつでも見られます。<br>出張・年休・特休は、上の「出張・年休届・時間割変更」タブで書類を作ってください。</p><button id="na-req" class="hbtn" type="button" style="font-size:17px;padding:12px 22px">📝 行事を追加する（管理者へ送る）</button><p class="hint">いまの予定は、上の「予定表を見る」からいつでも確認できます。</p></div><div id="na-mine"></div></div>
  <div id="guide"></div>
  <div id="aview" hidden>
   <div class="stk">
@@ -1908,7 +1909,7 @@ function rqSub(){
   RQS=v||{};const n=rqPending().length;
   if(isAdmin()&&rqSeen!==null&&n>rqSeen)toast("📥 新しい依頼が届きました");
   rqSeen=n;refreshWho();
-  if(!$("#inbm").hidden)drawInbox();if(!$("#rqm").hidden)drawMine();if(tab==="ab")renderAb();if(tab==="doc")renderDocList();
+  if(!$("#inbm").hidden)drawInbox();if(!$("#rqm").hidden)drawMine();drawMine($("#na-mine"),true);if(tab==="ab")renderAb();if(tab==="doc")renderDocList();
  });
 }
 function openReq(){
@@ -1944,9 +1945,9 @@ async function sendReq(){
   ["#rq-d","#rq-t","#rq-p","#rq-w","#rq-n","#ab-d","#ab-s","#ab-e","#ab-p","#ab-n"].forEach(i=>$(i).value="");$("#ab-all").checked=false;abAllChg();drawMine();$("#rqm .rbox").scrollTop=$("#rqm .rbox").scrollHeight}
  catch(e){toast("送れませんでした："+(e&&e.message||e))}
 }
-function drawMine(){
- const el=$("#rq-mine"),mine=rqList().filter(r=>r.by===ME()).sort((a,b)=>(b.at||0)-(a.at||0));
- el.innerHTML=mine.length?'<label style="margin-top:18px">自分が送ったもの（新しい順）</label>'+mine.map(r=>{
+function drawMine(el=$("#rq-mine"),evOnly=false){
+ const mine=rqList().filter(r=>r.by===ME()&&(!evOnly||r.kind!=="ab")).sort((a,b)=>(b.at||0)-(a.at||0));
+ el.innerHTML=mine.length?`<label style="display:block;margin-top:18px;font-weight:bold">${evOnly?"自分が申請した行事":"自分が送ったもの"}（新しい順）</label>`+mine.map(r=>{
   const st=r.done?'<span class="st ok">管理者が確認済み</span>':'<span class="st">確認待ち</span>';
   const head=r.kind==="ab"?esc(r.cat||"")+"　"+esc(rqDate(r.date)):esc(r.title||"")+'<div class="rm">'+esc(rqDate(r.date))+'</div>';
   const det=r.kind==="ab"?'<div class="rm">'+[rqAbTime(r),r.period?"授業を入れない時限："+esc(r.period):"",r.note?esc(r.note):""].filter(Boolean).join("　")+'</div>':"";
@@ -2394,6 +2395,7 @@ $("#admbtn").onclick=()=>{setTab("set");setTimeout(()=>{const e=$("#adm-state");
 /* ---- 名前・管理者の画面 ---- */
 function refreshWho(){
  const adm=isAdmin(),nm=ME();
+ drawMine($("#na-mine"),true);
  document.querySelector('[data-tab="view"]').textContent=adm?"予定表を見る・直す":"予定表を見る";
  if(useFb&&lastLock!==null&&lastLock!==!adm&&tab==="in")setTab();
  if(tab==="doc")renderDoc();
