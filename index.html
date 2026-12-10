@@ -2268,7 +2268,31 @@ async function osmQ(q){
   const addr=[a.state&&a.state!=="奈良県"?a.state:"",a.county,a.city||a.town||a.village,a.city_district,a.suburb,a.neighbourhood||a.quarter,a.house_number].filter(Boolean).join("");
   return{name:x.name||String(x.display_name||"").split(",")[0],addr,ll:[+x.lat,+x.lon]}});
 }
+let GMOK=0,GMWAIT=0;
 const gmKey=()=>String((MYPROF&&MYPROF.gmkey)||"").trim();
+/* ---- 用務（何をしに行くか）：先生方が今まで入れた用務が、よく使われる順に候補で出る ---- */
+const TASKS=new Map();
+function taskAdd(d,mine){if(!d||d.t!=="tr")return;const u=d.upd||d.at||0;[0,1,2].forEach(i=>{const t=String(d["r"+i+"_task"]||"").trim();if(!t||t.length>60)return;const o=TASKS.get(t)||{n:0,u:0};o.n++;o.u=Math.max(o.u,u);TASKS.set(t,o)})}
+function taskRebuild(v){TASKS.clear();try{Object.values(v||{}).forEach(x=>{if(!x||typeof x!=="object")return;if(x.t)taskAdd(x);else Object.values(x).forEach(d=>taskAdd(d))});dcList().forEach(d=>{const t=[0,1,2].some(i=>String(d["r"+i+"_task"]||"").trim());if(t&&!Object.values(v||{}).some(x=>x&&x[d.id]))taskAdd(d)})}catch(e){}}
+try{dbOn(`${ROOT}/docs`,taskRebuild)}catch(e){}
+function taskSuggest(inp){
+ const wrap=document.createElement("div");wrap.style.position="relative";inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
+ const box=document.createElement("div");
+ box.style.cssText="display:none;position:absolute;left:0;right:0;top:100%;z-index:60;background:#fff;border:1px solid #2f6f5e;border-radius:8px;box-shadow:0 6px 16px rgba(0,0,0,.18);max-height:260px;overflow:auto;text-align:left";
+ wrap.appendChild(box);
+ let items=[],hi=-1;
+ const hide=()=>{box.style.display="none"};
+ const pick=t=>{inp.value=t;hide()};
+ const draw=()=>{box.innerHTML=items.map((t,i)=>`<div data-i="${i}" style="padding:8px 10px;cursor:pointer;border-bottom:1px solid #eee;${i===hi?"background:#e3f0ea":""}">${esc(t)}</div>`).join("");box.style.display=items.length?"block":"none";box.querySelectorAll("[data-i]").forEach(d=>d.onmousedown=e=>{e.preventDefault();pick(items[+d.dataset.i])})};
+ const run=()=>{const q=inp.value.trim();
+  items=[...TASKS.entries()].filter(([t])=>t!==q&&(!q||t.includes(q))).sort((a,b)=>b[1].n-a[1].n||b[1].u-a[1].u).slice(0,8).map(x=>x[0]);hi=-1;draw()};
+ inp.addEventListener("input",run);inp.addEventListener("focus",run);inp.addEventListener("blur",()=>setTimeout(hide,150));
+ inp.addEventListener("keydown",e=>{if(box.style.display==="none"||!items.length)return;
+  if(e.key==="ArrowDown"){e.preventDefault();hi=Math.min(items.length-1,hi+1);draw()}
+  else if(e.key==="ArrowUp"){e.preventDefault();hi=Math.max(0,hi-1);draw()}
+  else if(e.key==="Enter"&&hi>=0){e.preventDefault();pick(items[hi])}
+  else if(e.key==="Escape")hide()});
+}
 function placeSuggest(inp,adr,PB){
  const wrap=document.createElement("div");wrap.style.position="relative";inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
  const box=document.createElement("div");
@@ -2288,16 +2312,25 @@ function placeSuggest(inp,adr,PB){
   const q=inp.value.trim(),my=++seq;items=items.slice();draw("AI（Gemini）が探しています…（5〜10秒）");
   try{
    const body={contents:[{parts:[{text:`日本の「${q}」という施設（学校・会館・役所など）の正式名称と所在地を、Google検索で確かめてください。同名が複数ある場合は最大3件。次のJSON配列だけを返してください。説明文やコードブロックは付けないこと。形式：[{"name":"正式名称","addr":"都道府県から番地まで"}]。番地が確認できないときは、わかるところまでで止めてください。見つからなければ[]。`}]}],tools:[{google_search:{}}]};
-   const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
-   const j=await r.json();
-   if(!r.ok){if(r.status===400||r.status===403){}throw new Error((j.error&&j.error.message)||r.status)}
+   if(Date.now()<GMWAIT){draw("AIは、使用量の上限のため少し休み中です（しばらくしてから、もう一度文字を入れてください）");return}
+   let r,j,lastErr="";
+   const tries=[["gemini-2.5-flash",1],["gemini-2.5-flash-lite",1],["gemini-flash-latest",1],["gemini-2.5-flash-lite",0]];
+   for(let t=GMOK;t<tries.length;t++){
+    const [md,useSearch]=tries[t],b=Object.assign({},body);if(!useSearch)delete b.tools;
+    r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+md+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(b)});
+    j=await r.json();
+    if(r.ok){GMOK=t;break}
+    lastErr=(j.error&&j.error.message)||String(r.status);
+    if(r.status!==429&&r.status!==404&&!(r.status===400&&/tool|search|ground/i.test(lastErr)))break;
+   }
+   if(!r.ok){if(r.status===429)GMWAIT=Date.now()+60000;const er=new Error(r.status===429?"無料の使用量の上限に達しました。しばらく待つか、時間をおいて試してください":lastErr);er.quota=r.status===429;throw er}
    const txt=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||"").join("");
    const m=txt.match(/\[[\s\S]*\]/);const arr=m?JSON.parse(m[0]):[];
    const sch=await schoolLL();
    aiItems=await Promise.all(arr.slice(0,3).map(async x=>{const l=await addrLL(x.addr);return{name:String(x.name||""),addr:String(x.addr||"").replace(/^奈良県/,""),km:l?hav(sch,l):null,ai:1}}));
    if(my!==seq)return;
    {const by=(x,y)=>(x.km==null)-(y.km==null)||x.km-y.km;items=items.filter(x=>!x.ai).sort(by).slice(0,7).concat(aiItems).sort(by)};hi=-1;draw(aiItems.length?"AIが調べた結果です。住所は、念のため確かめてください":"AIでも見つかりませんでした。住所は自分で入れてください");
-  }catch(e){draw("AI検索できませんでした："+(e&&e.message||e)+"（キーが違うかもしれません。「あなたの情報」の「変更」で、キーを確かめてください）")}
+  }catch(e){draw("AI検索できませんでした："+(e&&e.message||e)+(e&&e.quota?"":"（キーが違うかもしれません。「あなたの情報」の「変更」で、キーを確かめてください）"))}
  }
  async function run(){
   const my=++seq,q=inp.value.trim(),sch=await schoolLL();
@@ -2341,7 +2374,7 @@ function openDoc(t,id,preset){
  box.innerHTML=`<div class="dmh"><h4>${DOCI[t]} ${DOCT[t]}${id?"（変更）":""}</h4><button type="button" class="dmx" id="dm-x" title="閉じる" aria-label="閉じる">✕</button></div><div id="dm-form">${dForm(t)}</div>
  <div class="rbtn"><button id="dm-close" type="button">閉じる</button><button id="dm-save" type="button">保存</button><button id="dm-print" class="pri" type="button">保存して印刷</button></div>`;
  const PB=placeBook(),book=PB.map;
- [0,1,2].forEach(i=>{const p=box.querySelector(`[data-k="r${i}_place"]`),a=box.querySelector(`[data-k="r${i}_addr"]`);if(p&&a)placeSuggest(p,a,PB)});
+ [0,1,2].forEach(i=>{const p=box.querySelector(`[data-k="r${i}_place"]`),a=box.querySelector(`[data-k="r${i}_addr"]`);if(p&&a)placeSuggest(p,a,PB);const tk=box.querySelector(`[data-k="r${i}_task"]`);if(tk)taskSuggest(tk)});
  $("#dl-place").innerHTML=PB.list.map(([p,a])=>`<option value="${esc(p)}" label="${esc(a)}">`).join("");
  box.querySelectorAll("[data-k]").forEach(e=>{
   const k=e.dataset.k,v=D[k];
