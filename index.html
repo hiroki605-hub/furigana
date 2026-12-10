@@ -154,6 +154,18 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
 .dmh .dmx{flex:none;width:44px;height:44px;font-size:22px;line-height:1;border-radius:50%;border:1px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer;padding:0}
 #docm .rbtn,#rqm .rbtn,#inbm .rbtn{position:sticky;bottom:0;z-index:3;background:#fff;padding:10px 0 12px;margin-top:10px;border-top:1px solid var(--line)}
 #rqm .rtype{display:none}
+.dtabs{display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap}
+.dtabs button{font:inherit;font-size:17px;font-weight:bold;padding:10px 20px;border-radius:10px;border:2px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer}
+.dtabs button.on{background:var(--ac);color:#fff}
+.dtabs .nb{margin-left:8px;background:#fff;color:var(--ac);border-radius:10px;padding:1px 8px;font-size:14px}
+.dselbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 10px}
+.dselbar .ck{font-size:16px;margin:0}
+.dselbar button{font:inherit;font-size:16px;padding:9px 16px;border-radius:10px;border:2px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer}
+.dselbar button.pri{background:var(--ac);color:#fff;font-weight:bold}
+.dselbar button:disabled{opacity:.4;cursor:default}
+.abt input[type=checkbox]{width:22px;height:22px}
+#dc-list .abt td,#dc-list .abt th{white-space:nowrap}#dc-list .abt td.l{white-space:normal;min-width:120px}
+.dtabs button:not(.on) .nb{background:var(--ac);color:#fff}
 .dsec{margin:18px 0 6px}.dsec h4{margin:0 0 6px;font-size:18px}
 .dsec .abt{min-width:0;width:100%}
 .dsec .abt td,.dsec .abt th{white-space:nowrap}
@@ -181,7 +193,8 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
 .dpp .dn{display:inline-block;min-width:2.6em;text-align:center}
 .dpp .stp{width:50mm}.dpp .stp td{width:25mm}
 .dpp{height:279mm;display:flex;flex-direction:column}
-.dpp.tr{position:relative;display:block;width:595pt;height:840pt;margin:0;padding:0;overflow:hidden;font-family:"MS PMincho","ＭＳ Ｐ明朝","MS Mincho","Yu Mincho","YuMincho","Hiragino Mincho ProN",serif;line-height:1}
+.dpp.tr .tri{position:absolute;left:-17.3pt;top:-18.5pt;width:595pt;height:842pt}
+.dpp.tr{position:relative;display:block;width:561pt;height:806pt;margin:0;padding:0;overflow:hidden;font-family:"MS PMincho","ＭＳ Ｐ明朝","MS Mincho","Yu Mincho","YuMincho","Hiragino Mincho ProN",serif;line-height:1}
 .dpp.tr .tt{position:absolute;white-space:nowrap;color:#000;font-feature-settings:"palt"}
 .dpp.tr .tt.gt{font-family:"MS PGothic","ＭＳ Ｐゴシック","Yu Gothic",sans-serif}
 .dpp.tr .tl{position:absolute;background:#000}
@@ -190,7 +203,7 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
 .dpp.tr .tb{position:absolute;display:flex;align-items:center;box-sizing:border-box;font-size:9pt;line-height:9pt;overflow:hidden;text-align:left}
 .dpp.tr .tb>div{width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
 .dpp.tr .tb.tbt{align-items:flex-start;padding-top:4pt!important}
-#dpv .pgw.pg0{padding:0;width:595pt;min-height:842pt}
+#dpv .pgw.pg0{padding:6mm}
 
 .dpp.kyu{font-size:12pt}
 .dpp.tr{font-size:10.5pt}
@@ -206,7 +219,9 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
  body>*:not(#pa):not(#dpa){display:none!important}
  body.dprint #pa{display:none!important}
  body.dprint #dpa{display:block!important}
- body.dprint #dpa .dpp{margin:0}
+ body.dprint #dpa .dpp{margin:0 auto;break-after:page;page-break-after:always}
+ body.dprint #dpa .dpp:last-child{break-after:auto;page-break-after:auto}
+ body.dprint #dpa .dpp.tr{margin:0}
  html,body{background:#fff!important;margin:0;padding:0}
  #pa{display:block}
  #pa .page{box-shadow:none;margin:0}
@@ -1972,7 +1987,7 @@ const JOBS=["教諭","講師","主幹教諭","指導教諭","養護教諭","栄�
 const DEFSCH="御所市立葛中学校";
 const FACS=[["御所小学校","御所市610"],["掖上小学校","御所市東寺田55"],["秋津小学校","御所市池之内459-3"],["葛城小学校","御所市林329"],["名柄小学校","御所市名柄185"],["大正小学校","御所市櫛羅2198-1"],["御所中学校","御所市665-1"],["葛上中学校","御所市佐田1-1"],["大正中学校","御所市三室206-1"],["御所市役所","御所市1-3"],["御所市人権センター","御所市柏原235"],["御所市こども家庭相談センター","御所市774-1"],["いきいきライフセンター","御所市774-1"],["葛公民館","御所市戸毛979-1"],["御所市適応指導教室","御所市戸毛979-1"],["御所市給食センター","御所市東寺田64-1"],["御所市立図書館","御所市13"],["アザレホール","御所市13"],["御所市中央公民館","御所市元町382-1"],["御所市文化交流センター","御所市小林330"],["御所市民運動公園","御所市朝町1337"],["水平社博物館","御所市柏原235-2"],["御所市消防署","御所市蛇穴250-1"],["御所警察署","御所市1573"],["御所市防災交流館(ミモーロ)","御所市三室111-1"],["奈良県立教育研究所","磯城郡田原本町秦庄22-1"],["奈良県産業会館","大和高田市幸町2-33"],["奈良県社会福祉総合センター","橿原市大久保町320-11"],["いかるがホール","生駒郡斑鳩町興留10-6-43"],["橿原文化会館","橿原市北八木町3-65-5"]];
 const pkey=()=>String(ME()||"").replace(/[.#$\/\[\]\s]/g,"_");
-let MYPROF={},MYDOCS={},docKey=null,docOff=null,profOff=null,profEdit=false,profG="",docFy=null,docM=null,dEd=null;
+let MYPROF={},MYDOCS={},docKey=null,docOff=null,profOff=null,profEdit=false,profG="",docFy=null,docM=null,docKind="tr",docSel=new Set(),dEd=null;
 const dToday=()=>{const n=new Date();return `${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`};
 const dfz=d=>{if(!d)return null;const[y,m,dd]=String(d).split("-").map(Number);if(!y)return null;return{y,m,d:dd,w:WD[new Date(y,m-1,dd).getDay()]}};
 const dfj=d=>{const o=dfz(d);return o?`${o.y}年${o.m}月${o.d}日`:""};
@@ -2045,11 +2060,22 @@ function renderDocList(){
  const all=dcList().filter(d=>docDate(d)&&dFyOf(docDate(d))===docFy);
  const cnt={};all.forEach(d=>{const m=+docDate(d).slice(5,7);cnt[m]=(cnt[m]||0)+1});
  const rows=all.filter(d=>+docDate(d).slice(5,7)===docM).sort((a,b)=>docDate(a)<docDate(b)?-1:docDate(a)>docDate(b)?1:0);
+ const KINDS=[["tr","🚌 出張伺い"],["nk","🌴 年休届"]].concat(all.some(d=>d.t==="ka")?[["ka","🌞 夏季特休"]]:[]);
+ if(!KINDS.some(k=>k[0]===docKind))docKind="tr";
+ const R=rows.filter(d=>d.t===docKind),cntK={};KINDS.forEach(([t])=>cntK[t]=rows.filter(d=>d.t===t).length);
+ const allSel=R.length&&R.every(d=>docSel.has(d.id));
  el.innerHTML=`<h3 style="margin:18px 0 4px">自分が出した書類</h3>
  <div class="abbar"><button id="dc-p" type="button">◀</button><b style="font-size:18px">${docFy}年度</b><button id="dc-n" type="button">▶</button></div>
  <div class="abbar">${AB_MONTHS.map(m=>`<button type="button" data-m="${m}" class="${m===docM?"on":""}">${m}月${cnt[m]?`<span class="nb" style="background:#2f6f5e">${cnt[m]}</span>`:""}</button>`).join("")}</div>
- ${[["tr","🚌 出張伺い"],["nk","🌴 年休届"],["ka","🌞 夏季特別休暇願"]].map(([t,lb])=>{const R=rows.filter(d=>d.t===t);if(t==="ka"&&!R.length)return "";return `<div class="dsec"><h4>${lb}　<span style="font-size:14px;color:var(--mut)">${R.length}件</span></h4>${R.length?`<div style="overflow-x:auto"><table class="abt"><thead><tr><th>日付</th><th>内容</th><th>提出日</th><th>管理者の確認</th><th>操作</th></tr></thead><tbody>${R.map(d=>`<tr data-id="${esc(d.id)}"><td>${esc(dfj(docDate(d)))}${d.t==="ka"?"〜":(d.d2&&d.d2!==d.d1?"〜":"")}</td><td class="l">${esc(dcSummary(d))}</td><td>${esc(dfj(d.sub))}</td><td>${dcStatus(d.id)}</td><td style="white-space:nowrap"><button type="button" data-a="open">開く・変更</button> <button type="button" data-a="print">印刷</button> <button type="button" data-a="copy">複製</button> <button type="button" data-a="del">削除</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">この月の${DOCT[t]}は、まだありません。</div>`}</div>`}).join("")}`;
+ <div class="dtabs">${KINDS.map(([t,lb])=>`<button type="button" data-k="${t}" class="${t===docKind?"on":""}">${lb}<span class="nb">${cntK[t]}</span></button>`).join("")}</div>
+  <div class="dselbar"><label class="ck"><input type="checkbox" id="dc-all"${allSel?" checked":""}${R.length?"":" disabled"}> この表を全部選ぶ</label><button type="button" id="dc-pall" class="pri"${docSel.size?"":" disabled"}>🖨 選んだ${docSel.size}件をまとめて印刷</button>${docSel.size?'<button type="button" id="dc-clr">選択をやめる</button>':""}</div>
+  ${R.length?`<div style="overflow-x:auto"><table class="abt"><thead><tr><th></th><th>日付</th><th>内容</th><th>提出日</th><th>管理者の確認</th><th>操作</th></tr></thead><tbody>${R.map(d=>`<tr data-id="${esc(d.id)}"><td><input type="checkbox" class="dsel1" data-id="${esc(d.id)}"${docSel.has(d.id)?" checked":""}></td><td>${esc(dfj(docDate(d)))}${d.t==="ka"?"〜":(d.d2&&d.d2!==d.d1?"〜":"")}</td><td class="l">${esc(dcSummary(d))}</td><td>${esc(dfj(d.sub))}</td><td>${dcStatus(d.id)}</td><td style="white-space:nowrap"><button type="button" data-a="open">開く・変更</button> <button type="button" data-a="print">印刷</button> <button type="button" data-a="copy">複製</button> <button type="button" data-a="del">削除</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">この月の${DOCT[docKind]}は、まだありません。</div>`}`;
  $("#dc-p").onclick=()=>{docFy--;renderDocList()};$("#dc-n").onclick=()=>{docFy++;renderDocList()};
+el.querySelectorAll(".dtabs button").forEach(b=>b.onclick=()=>{docKind=b.dataset.k;renderDocList()});
+ el.querySelectorAll(".dsel1").forEach(c=>c.onchange=()=>{c.checked?docSel.add(c.dataset.id):docSel.delete(c.dataset.id);renderDocList()});
+ const ca=$("#dc-all");if(ca)ca.onchange=()=>{R.forEach(d=>ca.checked?docSel.add(d.id):docSel.delete(d.id));renderDocList()};
+ const cp=$("#dc-pall");if(cp)cp.onclick=()=>dPrintMany([...docSel]);
+ const cc=$("#dc-clr");if(cc)cc.onclick=()=>{docSel.clear();renderDocList()};
  el.querySelectorAll(".abbar button[data-m]").forEach(b=>b.onclick=()=>{docM=+b.dataset.m;renderDocList()});
  el.querySelectorAll("tr[data-id]").forEach(tr=>{
   const id=tr.dataset.id,D=MYDOCS[id];if(!D)return;
@@ -2058,7 +2084,7 @@ function renderDocList(){
   tr.querySelector('[data-a="copy"]').onclick=()=>{const c={...D,sub:dToday()};delete c.at;delete c.upd;["d1","d2","d0","d3","d4","d5","d6","days","hours"].forEach(k=>delete c[k]);openDoc(D.t,null,c);toast("コピーしました。日付を入れて保存してください")};
   tr.querySelector('[data-a="del"]').onclick=async()=>{
    if(!confirm(`${DOCT[D.t]}（${dfj(docDate(D))}）を削除しますか？\n管理者の「出張・年休」の一覧からも消えます。`))return;
-   try{await Promise.all(Object.entries(RQS||{}).filter(([k,v])=>v&&v.doc===id).map(([k])=>rawSet(`${RQP}/${k}`,null)));await rawSet(`${ROOT}/docs/${pkey()}/${id}`,null);toast("削除しました")}catch(e){toast("削除できませんでした："+(e&&e.message||e))}
+   docSel.delete(id);try{await Promise.all(Object.entries(RQS||{}).filter(([k,v])=>v&&v.doc===id).map(([k])=>rawSet(`${RQP}/${k}`,null)));await rawSet(`${ROOT}/docs/${pkey()}/${id}`,null);toast("削除しました")}catch(e){toast("削除できませんでした："+(e&&e.message||e))}
   };
  });
 }
@@ -2197,7 +2223,8 @@ function paperTr(D){
  const El=(x,y,w,hh)=>`<div class="tc" style="left:${P(x)};top:${P(y)};width:${P(w)};height:${P(hh)}"></div>`;
  const Bx=(x,y,w,hh,pad,body,cls)=>`<div class="tb ${cls||""}" style="left:${P(x)};top:${P(y)};width:${P(w)};height:${P(hh)};padding:0 ${P(pad)}"><div>${body}</div></div>`;
  TR_L.forEach(([x0,y0,x1,y1,dt])=>{const v=Math.abs(x1-x0)<Math.abs(y1-y0);h+=v?`<div class="tl${dt?" dt":""}" style="left:${P(x0-.35)};top:${P(y0)};width:.69pt;height:${P(y1-y0)}"></div>`:`<div class="tl" style="left:${P(x0)};top:${P(y0-.35)};width:${P(x1-x0)};height:.69pt"></div>`});
- TR_ST.forEach(([x,y,x1,sz,t,gt])=>{h+=T(x,y,sz,t,x1,gt)});
+ TR_ST.forEach(([x,y,x1,sz,t,gt])=>{if(x<100&&y>=286&&y<=296&&(gt===1||t==="旅行方法"))return;h+=T(x,y,sz,t,x1,gt)});
+ h+=Cn(67.75,283.8,9,"旅行方法",62)+Cn(67.75,296.2,7.2,"（○をつける）",62);
  /* 日付・所属・職・名前 */
  h+=`<div class="tt" style="right:${P(595-558.3)};top:65.4pt;font-size:9.9pt;line-height:9.9pt;white-space:nowrap">${e(dfj(D.sub))}</div>`;
  h+=T(102.2,89.3,10.8,e(D.school));
@@ -2230,7 +2257,7 @@ function paperTr(D){
  [0,1,2].forEach(i=>{const y=640.7+i*48.3;const pl=D["f"+i+"_place"]||"";
   if(pl)h+=Cn(110.5,y+33,8,e(pl),100);
   const b=D["f"+i+"_body"]||"";if(b)h+=Bx(270.9,y,288.4,48.3,4,e(b),"tbt");});
- return `<div class="dpp tr">${h}</div>`;
+ return `<div class="dpp tr"><div class="tri">${h}</div></div>`;
 }
 function paperKyu(D,title,sub,intro,dates,note){
  return `<div class="dpp kyu">${dStamp()}<div style="height:8mm"></div>
@@ -2257,11 +2284,22 @@ function dPreview(D){
  $("#dpv-t").textContent=`${DOCI[D.t]} ${DOCT[D.t]}`;
  $("#dpv").hidden=false;$("#dpv").dataset.id="";window._dpD=D;
 }
+function dPrintMany(ids){
+ const L=ids.map(id=>MYDOCS[id]).filter(Boolean).sort((a,b)=>docDate(a)<docDate(b)?-1:docDate(a)>docDate(b)?1:0);
+ if(!L.length)return;
+ $("#dpa").innerHTML=L.map(D=>paperOf(D)).join("");
+ const css=$("#pgcss"),old=css?css.textContent:"";
+ if(css)css.textContent="@page{size:A4 portrait;margin:6mm}";
+ document.body.classList.add("dprint");
+ const done=()=>{document.body.classList.remove("dprint");if(css)css.textContent=old;$("#dpa").innerHTML="";window.removeEventListener("afterprint",done)};
+ window.addEventListener("afterprint",done);
+ setTimeout(()=>{window.print();setTimeout(done,500)},50);
+}
 function dPrint(){
  const D=window._dpD;if(!D)return;
  $("#dpa").innerHTML=paperOf(D);
  const css=$("#pgcss"),old=css?css.textContent:"";
- if(css)css.textContent="@page{size:A4 portrait;margin:"+(D.t==="tr"?"0":"8mm")+"}";
+ if(css)css.textContent="@page{size:A4 portrait;margin:"+(D.t==="tr"?"6mm":"8mm")+"}";
  document.body.classList.add("dprint");
  const done=()=>{document.body.classList.remove("dprint");if(css)css.textContent=old;$("#dpa").innerHTML="";window.removeEventListener("afterprint",done)};
  window.addEventListener("afterprint",done);
