@@ -518,7 +518,7 @@ html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;pri
   <div id="dc-main" hidden>
    <div id="dc-prof"></div>
    <div class="dnew"><button id="dc-new-tr" type="button">🚌 出張伺いを作る</button><button id="dc-new-nk" type="button">🌴 年休届を作る</button><button id="dc-new-ka" type="button">☀️ 夏季特別休暇願を作る</button><button id="dc-new-tk" type="button">🔁 時間割変更の希望だけ出す</button></div>
-   <div id="dc-pl"></div>
+   
     <div id="dc-list"></div>
   </div>
  </div>
@@ -2068,7 +2068,7 @@ function docSub(){
  if(k===docKey)return;
  docKey=k;if(docOff)docOff();if(profOff)profOff();docOff=profOff=null;MYPROF={};MYDOCS={};
  if(k){
-  profOff=dbOn(`${ROOT}/profiles/${k}`,v=>{MYPROF=v||{};renderProf();renderPlaces()});
+  profOff=dbOn(`${ROOT}/profiles/${k}`,v=>{MYPROF=v||{};renderProf()});
   docOff=dbOn(`${ROOT}/docs/${k}`,v=>{MYDOCS=v||{};renderDocList()});
  }
 }
@@ -2128,7 +2128,6 @@ function dcStatus(id){
 }
 function renderDocList(){
  const el=$("#dc-list");if(!el||tab!=="doc"||!ME())return;
- try{renderPlaces()}catch(e){console.error(e)}
  if(docFy===null){const n=new Date(),m=n.getMonth()+1;docFy=m>=4?n.getFullYear():n.getFullYear()-1;docM=m}
  const all=dcList().filter(d=>docDate(d)&&dFyOf(docDate(d))===docFy);
  const cnt={};all.forEach(d=>{const m=+docDate(d).slice(5,7);cnt[m]=(cnt[m]||0)+1});
@@ -2176,21 +2175,6 @@ function placeBook(){
  const map={},addrs=new Set();list.forEach(([n,a])=>{map[n]=a;if(a)addrs.add(a)});
  return{list,map,addrs};
 }
-function renderPlaces(){
- const el=$("#dc-pl");if(!el||!ME())return;
- const own=placeBook().list.filter(x=>x[3]);
- if(!own.length){el.innerHTML="";return}
- const dd=u=>{if(!u)return"";const t=new Date(u);return `${t.getMonth()+1}/${t.getDate()}`};
- const open=el.querySelector("details")&&el.querySelector("details").open;
- el.innerHTML=`<details class="dcard"${open?" open":""}><summary style="cursor:pointer;font-weight:bold">📍 覚えている場所（${own.length}）　<span class="hint" style="font-weight:normal">出張伺いを保存すると自動で増えます。まちがいはここで消せます。</span></summary>
- <div style="overflow-x:auto;margin-top:6px"><table class="abt"><thead><tr><th>場所</th><th>住所</th><th>最後に使った日</th><th></th></tr></thead><tbody>${own.map(([n,a,u])=>`<tr><td class="l">${esc(n)}</td><td class="l">${esc(a)}</td><td>${esc(dd(u))}</td><td><button type="button" data-pl="${esc(n)}">候補から消す</button></td></tr>`).join("")}</tbody></table></div></details>`;
- el.querySelectorAll("button[data-pl]").forEach(b=>b.onclick=async()=>{
-  const n=b.dataset.pl;if(!confirm(`「${n}」を、場所の候補から消しますか？\n（出した書類は消えません。もう一度この場所で保存すると、また候補に出ます）`))return;
-  const hp=Array.isArray(MYPROF.hidePl)?MYPROF.hidePl:[];
-  try{await rawSet(`${ROOT}/profiles/${pkey()}`,{...MYPROF,hidePl:[...hp.filter(x=>x!==n),n]});toast("候補から消しました")}catch(e){toast("消せませんでした："+(e&&e.message||e))}
- });
-}
-
 /* ---- 年休：今年使った分と残り（1日＝7時間45分＝8:15〜16:45）。残りは「あなたの情報」に入れる ---- */
 const NKH=7.75;
 const nkFmt=(d,h)=>{h=+(+h).toFixed(2);return(d?d+"日":"")+(h?(d?" ":"")+h+"時間":"")||"0日"};
@@ -2227,7 +2211,7 @@ const dAB=()=>`<h5 class="sec">時間割の変更（管理者に伝える内容�
 function dForm(t){
  const head=`${dF("sub","提出する日付","date")}${dF("name","氏名（フルネーム）")}<div class="r2"><div>${dF("job","職","text","","list=\"dl-job\"")}</div><div>${dF("school","学校名","text","","list=\"dl-sch\"")}</div></div>`;
  if(t==="tr"){
-  const rows=[0,1,2].map(i=>`<div class="drow"><b>用務 ${i+1}</b>${dF(`r${i}_task`,"用務（何をしに行くか）","text","例：健康部会")}${dF(`r${i}_place`,"用務先","text","例：秋津小学校","list=\"dl-place\"")}${dF(`r${i}_addr`,"用務先の住所","text","例：御所市池之内459−3")}
+  const rows=[0,1,2].map(i=>`<div class="drow"><b>用務 ${i+1}</b>${dF(`r${i}_task`,"用務（何をしに行くか）","text","例：健康部会")}${dF(`r${i}_place`,"用務先","text","例：秋津小学校（入れると、葛中学校から近い順に候補が出ます）")}${dF(`r${i}_addr`,"用務先の住所","text","例：御所市池之内459−3")}
    <div class="r4"><div>${dF(`r${i}_from`,"滞在 から","time")}</div><div>${dF(`r${i}_to`,"滞在 まで","time")}</div><div><label>途中帰校</label><select data-k="r${i}_back"><option>無</option><option>有</option></select></div><div>${dF(`r${i}_m`,"旅行方法（数字）","text","例：2")}</div></div></div>`).join("");
   const fk=[0,1,2].map(i=>`<div class="drow"><b>用務先（${i+1}）</b>${dF(`f${i}_place`,"用務地","text","空なら上の用務先が入ります")}<label>用務内容</label><textarea data-k="f${i}_body" rows="2"></textarea></div>`).join("");
   return `<h5 class="sec">あなたの情報</h5>${head}
@@ -2259,6 +2243,64 @@ function docDefaults(t){
  if(t==="tr"){D.grade=MYPROF.grade||"";D.pay="無";[0,1,2].forEach(i=>D["r"+i+"_back"]="無")}
  return D;
 }
+/* ---- 用務先の候補：入力すると、葛中学校に近い順に候補が出て、住所も自動で入る（APIキー不要） ---- */
+const SCH_ADDR="奈良県御所市樋野270",SCH_FB=[34.4569,135.7345];
+const GEO={cache:new Map(),school:null};
+const hav=(a,b)=>{const r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+async function gsiQ(q){const r=await fetch("https://msearch.gsi.go.jp/address-search/AddressSearch?q="+encodeURIComponent(q));const j=await r.json();return(j||[]).map(x=>({title:x.properties.title,ll:[x.geometry.coordinates[1],x.geometry.coordinates[0]]}))}
+function schoolLL(){if(!GEO.school)GEO.school=gsiQ(SCH_ADDR).then(a=>a[0]?a[0].ll:SCH_FB).catch(()=>SCH_FB);return GEO.school}
+function addrLL(addr){if(!addr)return Promise.resolve(null);if(!GEO.cache.has(addr))GEO.cache.set(addr,gsiQ(/[都道府県]/.test(addr.slice(0,4))?addr:"奈良県"+addr).then(a=>a[0]?a[0].ll:null).catch(()=>null));return GEO.cache.get(addr)}
+async function osmQ(q){
+ const u="https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=10&countrycodes=jp&accept-language=ja&viewbox=135.3,34.9,136.2,34.1&q="+encodeURIComponent(q);
+ const j=await(await fetch(u)).json();
+ return j.map(x=>{const a=x.address||{};
+  const addr=[a.state&&a.state!=="奈良県"?a.state:"",a.county,a.city||a.town||a.village,a.city_district,a.suburb,a.neighbourhood||a.quarter,a.house_number].filter(Boolean).join("");
+  return{name:x.name||String(x.display_name||"").split(",")[0],addr,ll:[+x.lat,+x.lon]}});
+}
+function placeSuggest(inp,adr,PB){
+ const wrap=document.createElement("div");wrap.style.position="relative";inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
+ const box=document.createElement("div");
+ box.style.cssText="display:none;position:absolute;left:0;right:0;top:100%;z-index:60;background:#fff;border:1px solid #2f6f5e;border-radius:8px;box-shadow:0 6px 16px rgba(0,0,0,.18);max-height:300px;overflow:auto;text-align:left";
+ wrap.appendChild(box);
+ let seq=0,timer=null,items=[],hi=-1;
+ const hide=()=>{box.style.display="none"};
+ const pick=it=>{inp.value=it.name;if(it.addr)adr.value=it.addr;hide();adr.dispatchEvent(new Event("change"))};
+ const draw=(note)=>{
+  box.innerHTML=items.map((it,i)=>`<div data-i="${i}" style="padding:7px 10px;cursor:pointer;border-bottom:1px solid #eee;${i===hi?"background:#e3f0ea":""}"><b>${esc(it.name)}</b>${it.km!=null?`<span style="float:right;color:#2f6f5e;font-size:13px">葛中から約${it.km<10?it.km.toFixed(1):Math.round(it.km)}km</span>`:""}<div style="font-size:13px;color:#666">${esc(it.addr||"（住所は入りません。自分で入れてください）")}</div></div>`).join("")+(note?`<div style="padding:6px 10px;font-size:12px;color:#888">${esc(note)}</div>`:"");
+  box.style.display=(items.length||note)?"block":"none";
+  box.querySelectorAll("[data-i]").forEach(d=>d.onmousedown=e=>{e.preventDefault();pick(items[+d.dataset.i])});
+ };
+ async function run(){
+  const my=++seq,q=inp.value.trim(),sch=await schoolLL();
+  const loc=PB.list.concat(FACS.filter(f=>!PB.map[f[0]]).map(f=>[f[0],f[1]])).filter(([n,a])=>!q||n.includes(q)||(a||"").includes(q));
+  const seen=new Set(),ll=await Promise.all(loc.map(x=>addrLL(x[1])));
+  if(my!==seq)return;
+  const mk=(n,a,l)=>({name:n,addr:a,km:l?hav(sch,l):null});
+  const merge=arr=>{const m=new Map();arr.forEach(it=>{const k=it.name;if(!m.has(k)||(!m.get(k).addr&&it.addr))m.set(k,it)});return[...m.values()].sort((x,y)=>(x.km==null)-(y.km==null)||x.km-y.km).slice(0,10)};
+  let base=loc.map((x,i)=>mk(x[0],x[1],ll[i]));
+  items=merge(base);hi=-1;draw(q.length>=2?"ネットで探しています…":"");
+  if(q.length<2)return;
+  let online=[],note="";
+  try{
+   const r=await Promise.all([osmQ(q).catch(()=>null),/[0-9０-９]|[市町村]|丁目/.test(q)?gsiQ(q).catch(()=>null):Promise.resolve([])]);
+   if(r[0]===null&&r[1]===null)throw 0;
+   (r[0]||[]).forEach(x=>online.push(mk(x.name,x.addr,x.ll)));
+   (r[1]||[]).slice(0,3).forEach(x=>online.push(mk(x.title,x.title.replace(/^奈良県/,""),x.ll)));
+  }catch(e){note="ネットにつながらないので、覚えている場所だけ出しています"}
+  if(my!==seq)return;
+  items=merge(base.concat(online));hi=-1;draw(note||(items.length?"":"見つかりませんでした。住所は自分で入れてください"));
+ }
+ const go=()=>{clearTimeout(timer);timer=setTimeout(run,380)};
+ inp.addEventListener("input",go);inp.addEventListener("focus",()=>{if(!inp.value.trim())run()});
+ inp.addEventListener("blur",()=>setTimeout(hide,150));
+ inp.addEventListener("keydown",e=>{
+  if(box.style.display==="none"||!items.length)return;
+  if(e.key==="ArrowDown"){e.preventDefault();hi=Math.min(items.length-1,hi+1);draw()}
+  else if(e.key==="ArrowUp"){e.preventDefault();hi=Math.max(0,hi-1);draw()}
+  else if(e.key==="Enter"&&hi>=0){e.preventDefault();pick(items[hi])}
+  else if(e.key==="Escape")hide();
+ });
+}
 function openDoc(t,id,preset){
  if(!ME()){$("#namebox").hidden=false;return}
  if(!MYPROF.full||!MYPROF.job){toast("先に、あなたの情報（氏名・職）を入れてください");profEdit=true;renderProf();return}
@@ -2268,6 +2310,7 @@ function openDoc(t,id,preset){
  box.innerHTML=`<div class="dmh"><h4>${DOCI[t]} ${DOCT[t]}${id?"（変更）":""}</h4><button type="button" class="dmx" id="dm-x" title="閉じる" aria-label="閉じる">✕</button></div><div id="dm-form">${dForm(t)}</div>
  <div class="rbtn"><button id="dm-close" type="button">閉じる</button><button id="dm-save" type="button">保存</button><button id="dm-print" class="pri" type="button">保存して印刷</button></div>`;
  const PB=placeBook(),book=PB.map;
+ [0,1,2].forEach(i=>{const p=box.querySelector(`[data-k="r${i}_place"]`),a=box.querySelector(`[data-k="r${i}_addr"]`);if(p&&a)placeSuggest(p,a,PB)});
  $("#dl-place").innerHTML=PB.list.map(([p,a])=>`<option value="${esc(p)}" label="${esc(a)}">`).join("");
  box.querySelectorAll("[data-k]").forEach(e=>{
   const k=e.dataset.k,v=D[k];
