@@ -75,7 +75,13 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
 #ed #ed-g{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#ed #ed-g label{font-size:13px;width:104px}#ed #ed-g input{width:100%}
 #ed #ed-ok{margin-top:16px;width:100%;padding:12px;font-size:17px;border:0;border-radius:8px;background:var(--ac);color:#fff}
 #ed .cm{font-size:12px;color:var(--mut);margin:4px 0}
-#tabs{display:flex;gap:6px;padding:10px 14px;background:var(--card);position:sticky;top:0;z-index:30;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+#tabs{display:block;padding:10px 14px 0;background:var(--card);position:sticky;top:0;z-index:30;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+#tabs .trow{display:flex;gap:6px;align-items:stretch;margin-bottom:10px}
+#tabs .trow2{margin:0 -14px;padding:8px 14px;background:#e6efea;border-top:1px solid #cfdcd5}
+#tabs .trow2[hidden]{display:none}
+#tabs .grp{font-size:19px;padding:14px 4px;border-width:3px}
+#tabs .sub{font-size:15px;padding:9px 4px;border-radius:8px}
+#tabs .gset{flex:0 0 auto;padding:12px 18px;font-size:15px}
 #tabs button{flex:1;font:inherit;font-size:16px;font-weight:bold;padding:12px 4px;border:2px solid var(--ac);background:#fff;color:var(--ac);border-radius:10px;cursor:pointer}
 #tabs button.on{background:var(--ac);color:#fff}
 #st{margin-left:auto;font-size:12px;color:var(--mut)}
@@ -427,7 +433,16 @@ html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;pri
  <span id="who"></span><button id="reqbtn" class="hbtn" type="button" hidden>📝 行事を追加（管理者へ）</button><button id="admbtn" class="hbtn" type="button" hidden>🔑 管理者</button><button id="inbtn" class="hbtn" type="button" hidden>📥 依頼（0）</button>
  <span id="st"></span>
 </header>
-<nav id="tabs"><button data-tab="in" class="on">行事を入れる</button><button data-tab="view">予定表を見る</button><button data-tab="doc">出張・年休届<br>時間割変更もここ</button><button data-tab="ab" id="abtab" hidden>出張・年休</button><button data-tab="print">印刷・保存</button><button data-tab="set">設定</button><button class="ur" id="undo" title="元に戻す（Ctrl+Z）">↶ 戻る</button><button class="ur" id="redo" title="やり直す（Ctrl+Y）">↷ 進む</button></nav>
+<nav id="tabs">
+ <div class="trow">
+  <button class="grp on" data-grp="ev">行事・予定表</button>
+  <button class="grp" data-grp="tr">出張・年休</button>
+  <button class="gset" data-tab="set">設定</button>
+  <button class="ur" id="undo" title="元に戻す（Ctrl+Z）">↶ 戻る</button><button class="ur" id="redo" title="やり直す（Ctrl+Y）">↷ 進む</button>
+ </div>
+ <div class="trow trow2" id="sub-ev"><button class="sub on" data-tab="in">行事を入れる</button><button class="sub" data-tab="view">予定表を見る</button><button class="sub" data-tab="print">印刷・保存</button></div>
+ <div class="trow trow2" id="sub-tr" hidden><button class="sub" data-tab="doc">出張・年休届<br>時間割変更もここ</button><button class="sub" data-tab="ab" id="abtab" hidden>届出の一覧・確認（管理者）</button></div>
+</nav>
 <main>
  <div id="seedbar" hidden><b>2026年度の年間行事計画（PDF）を取り込めます</b><div>小学校・中学校・共通の行事と、休みの日がまとめて入ります。</div><button id="seedb2">取り込む</button><button id="seedx">あとで</button></div>
  <div id="subin" hidden></div>
@@ -1227,10 +1242,14 @@ const GUIDE={
   "ab":"先生から届いた出張・年休・特休などを、月ごとに確認する画面です。時間割を変更したら、右の「未確認」を押して「済み」にします。",
   "print":"出したいものを選んで、印刷またはPDF保存します。",
  "set":"下校時刻の基準・最終下校時刻・年間行事の取り込みなどの設定です。"};
+const TGRP={in:"ev",view:"ev",print:"ev",doc:"tr",ab:"tr"},lastTab={ev:"in",tr:"doc"};
 function setTab(t,m){
  if(t)tab=t;if(m)sub=m;
  if(tab==="ab"&&!isAdmin())tab="in";
- document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+ const tg=TGRP[tab];if(tg)lastTab[tg]=tab;
+ document.querySelectorAll("#tabs button[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+ document.querySelectorAll("#tabs .grp").forEach(b=>b.classList.toggle("on",b.dataset.grp===tg));
+ $("#sub-ev").hidden=tg!=="ev";$("#sub-tr").hidden=tg!=="tr";
  document.querySelectorAll("#subin button").forEach(b=>b.classList.toggle("on",b.dataset.m===sub));
  const lock=useFb&&!isAdmin();lastLock=lock;   /* 管理者以外は「入力」タブで直接入れられない（依頼のみ） */
  const inM=tab==="in"&&sub==="m"&&!lock,aV=tab==="in"&&sub==="l"&&!lock;
@@ -1244,9 +1263,11 @@ function setTab(t,m){
  if(tab==="view")renderView();
  if(tab==="ab")renderAb();
  if(tab==="doc")renderDoc();
+ try{setTabH()}catch(e){}
  sizeM();
 }
-document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+document.querySelectorAll("#tabs button[data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+document.querySelectorAll("#tabs .grp").forEach(b=>b.onclick=()=>setTab(lastTab[b.dataset.grp]));
 document.querySelectorAll("#subin button").forEach(b=>b.onclick=()=>setTab("in",b.dataset.m));
 $("#ayp").onclick=()=>{fy--;annSub()};$("#ayn").onclick=()=>{fy++;annSub()};
 document.querySelectorAll("#asc button").forEach(b=>b.onclick=()=>{sc=+b.dataset.sc;annSub()});
