@@ -1259,15 +1259,16 @@ function setTab(t,m){
  $("#guide").textContent=(tab==="in"&&lock)?"":GUIDE[tab==="in"?"in:"+sub:tab];
  if(aV)annSub();else{asubs.forEach(f=>f());asubs=[]}
  styDoc=null;
- if(tab==="print"){$("#pm").value=ym;showPo()}
- if(tab==="view")renderView();
- if(tab==="ab")renderAb();
- if(tab==="doc")renderDoc();
+ const sf=f=>{try{f()}catch(e){console.error("setTab:",e)}};
+ if(tab==="print")sf(()=>{$("#pm").value=ym;showPo()});
+ if(tab==="view")sf(renderView);
+ if(tab==="ab")sf(renderAb);
+ if(tab==="doc")sf(renderDoc);
  try{setTabH()}catch(e){}
  sizeM();
 }
 document.querySelectorAll("#tabs button[data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
-document.querySelectorAll("#tabs .grp").forEach(b=>b.onclick=()=>setTab(lastTab[b.dataset.grp]));
+$("#tabs").addEventListener("click",e=>{const g=e.target.closest(".grp");if(g)setTab(lastTab[g.dataset.grp]||(g.dataset.grp==="tr"?"doc":"in"))});
 document.querySelectorAll("#subin button").forEach(b=>b.onclick=()=>setTab("in",b.dataset.m));
 $("#ayp").onclick=()=>{fy--;annSub()};$("#ayn").onclick=()=>{fy++;annSub()};
 document.querySelectorAll("#asc button").forEach(b=>b.onclick=()=>{sc=+b.dataset.sc;annSub()});
