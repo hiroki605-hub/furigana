@@ -2082,7 +2082,7 @@ function renderProf(){
  const el=$("#dc-prof");if(!el||!ME()||tab!=="doc")return;
  const ok=!!MYPROF.full&&!!MYPROF.job;
  if(ok&&!profEdit){
-  el.innerHTML=`<div class="dcard"><b>👤 ${esc(MYPROF.full)}</b>　${esc(MYPROF.job||"")}　／　${esc(MYPROF.school||DEFSCH)}　／　職務の級：<b>${esc(MYPROF.grade||"未選択")}</b>　<button id="dp-edit" class="hbtn" type="button">変更</button></div>`;
+  el.innerHTML=`<div class="dcard"><b>👤 ${esc(MYPROF.full)}</b>　${esc(MYPROF.job||"")}　／　${esc(MYPROF.school||DEFSCH)}　／　職務の級：<b>${esc(MYPROF.grade||"未選択")}</b>　<span class="hint">AI検索：${MYPROF.gmkey?"使えます":"未設定"}</span>　<button id="dp-edit" class="hbtn" type="button">変更</button></div>`;
   $("#dp-edit").onclick=()=>{profEdit=true;profG=MYPROF.grade||"";renderProf()};return;
  }
  if(!profEdit&&!profG)profG=MYPROF.grade||"";
@@ -2098,6 +2098,16 @@ function renderProf(){
   <div style="display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center"><input id="dp-nkd" type="number" min="0" step="1" inputmode="numeric" placeholder="例：12" value="${MYPROF.nkBase&&MYPROF.nkBase.days!=null?esc(MYPROF.nkBase.days):""}" style="width:80px"> 日 <input id="dp-nkh" type="number" min="0" step="0.25" inputmode="decimal" placeholder="例：3.5" value="${MYPROF.nkBase&&+MYPROF.nkBase.hours?esc(MYPROF.nkBase.hours):""}" style="width:80px"> 時間　<input id="dp-nkdt" type="date" value="${esc(MYPROF.nkBase&&MYPROF.nkBase.d||dToday())}" style="width:auto"> 時点</div>
   <div class="hint" style="margin-top:2px">1日＝7時間45分。この日より<b>あと</b>に出した年休届を、自動で引いていきます。年が変わって年休が増えたら入れ直してください。</div>
   <div style="margin-top:6px;font-size:14px">今年の数え方：<select id="dp-nkm" style="width:auto;font-size:14px;padding:3px"><option value="cal"${MYPROF.nkMode==="fy"?"":" selected"}>暦年（1〜12月）</option><option value="fy"${MYPROF.nkMode==="fy"?" selected":""}>年度（4〜3月）</option></select></div>
+<label class="dl">AI検索のキー（Gemini）<span class="hint">　入れると、出張伺いの用務先をAIが探してくれます。なくても使えます</span></label>
+ <input id="dp-gm" value="${esc(MYPROF.gmkey||"")}" placeholder="AIza… から始まる長い文字を貼り付け" autocomplete="off" style="font-size:14px">
+ <details style="margin-top:6px"><summary style="cursor:pointer;color:#2f6f5e;font-weight:bold">▶ キーの作り方（1回だけ・無料）</summary>
+ <ol style="margin:6px 0 0;padding-left:22px;line-height:1.9;font-size:14px">
+  <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="font-weight:bold">ここをクリック</a>して、Googleの画面を開きます（個人のGoogleアカウントでログイン。学校のアカウントで開けないときは個人のアカウントで）。</li>
+  <li>「<b>APIキーを作成</b>」（英語なら「Create API key」）を押します。「同意しますか？」と出たら同意します。</li>
+  <li>「プロジェクト」を聞かれたら、<b>新しいプロジェクトで作成</b>（Create API key in new project）を選びます。</li>
+  <li>できた <b>AIza</b> から始まる長い文字の横の、<b>コピーのマーク</b>を押します。</li>
+  <li>この画面にもどり、上の枠をクリックして <b>Ctrl＋V</b> で貼り付け、下の「保存」を押します。</li>
+ </ol><div class="hint" style="margin-top:4px">※キーは、パスワードのようなものです。他の人に教えないでください。自分の分だけで、ほかの先生には見えません。</div></details>
  <div style="margin-top:12px;display:flex;gap:8px"><button id="dp-save" class="bigbtn" type="button">保存</button>${ok?'<button id="dp-cancel" class="hbtn" type="button" style="font-size:15px;padding:8px 14px">やめる</button>':""}</div></div>`;
  $("#dp-job").onchange=e=>{$("#dp-job2").hidden=e.target.value!=="その他"};
  el.querySelectorAll("#dp-g button").forEach(b=>b.onclick=()=>{profG=b.dataset.g;el.querySelectorAll("#dp-g button").forEach(x=>x.classList.toggle("on",x===b))});
@@ -2109,6 +2119,7 @@ function renderProf(){
   const nd=$("#dp-nkd").value.trim(),nh=$("#dp-nkh").value.trim();
    if((nd!==""&&!(+nd>=0))||(nh!==""&&!(+nh>=0))){toast("年休の残りは、0以上の数字で入れてください");return}
    const np={...MYPROF,full,job,school:$("#dp-school").value.trim()||DEFSCH,grade:profG||"",nkMode:$("#dp-nkm").value};
+   {const gk=$("#dp-gm").value.trim().replace(/\s+/g,"");if(gk&&!/^AIza[0-9A-Za-z_\-]{20,}$/.test(gk)){toast("AI検索のキーの形がちがいます。「AIza」から始まる文字を貼り付けてください（空にしてもOK）");return}if(gk)np.gmkey=gk;else delete np.gmkey}
    if(nd!==""||nh!=="")np.nkBase={d:$("#dp-nkdt").value||dToday(),days:nd===""?0:+nd,hours:nh===""?0:+nh};else delete np.nkBase;
    try{await rawSet(`${ROOT}/profiles/${pkey()}`,np);profEdit=false;toast("保存しました")}
   catch(e){toast("保存できませんでした："+(e&&e.message||e))}
@@ -2257,6 +2268,7 @@ async function osmQ(q){
   const addr=[a.state&&a.state!=="奈良県"?a.state:"",a.county,a.city||a.town||a.village,a.city_district,a.suburb,a.neighbourhood||a.quarter,a.house_number].filter(Boolean).join("");
   return{name:x.name||String(x.display_name||"").split(",")[0],addr,ll:[+x.lat,+x.lon]}});
 }
+const gmKey=()=>String((MYPROF&&MYPROF.gmkey)||"").trim();
 function placeSuggest(inp,adr,PB){
  const wrap=document.createElement("div");wrap.style.position="relative";inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
  const box=document.createElement("div");
@@ -2266,30 +2278,26 @@ function placeSuggest(inp,adr,PB){
  const hide=()=>{box.style.display="none"};
  const pick=it=>{inp.value=it.name;if(it.addr)adr.value=it.addr;hide();adr.dispatchEvent(new Event("change"))};
  const draw=(note)=>{
-  box.innerHTML=items.map((it,i)=>`<div data-i="${i}" style="padding:7px 10px;cursor:pointer;border-bottom:1px solid #eee;${i===hi?"background:#e3f0ea":""}"><b>${esc(it.name)}</b>${it.ai?`<span style="font-size:11px;background:#fde9c8;border-radius:4px;padding:1px 5px;margin-left:6px">AI・要確認</span>`:""}${it.km!=null?`<span style="float:right;color:#2f6f5e;font-size:13px">葛中から約${it.km<10?it.km.toFixed(1):Math.round(it.km)}km</span>`:""}<div style="font-size:13px;color:#666">${esc(it.addr||"（住所は入りません。自分で入れてください）")}</div></div>`).join("")+(note?`<div style="padding:6px 10px;font-size:12px;color:#888">${esc(note)}</div>`:"")+(inp.value.trim().length>=2?`<div data-ai="1" style="padding:9px 10px;cursor:pointer;background:#eef4f1;color:#2f6f5e;font-weight:bold">🔍 見つからない？　AIで探す（Gemini）</div>`:"");
+  box.innerHTML=items.map((it,i)=>`<div data-i="${i}" style="padding:7px 10px;cursor:pointer;border-bottom:1px solid #eee;${i===hi?"background:#e3f0ea":""}"><b>${esc(it.name)}</b>${it.ai?`<span style="font-size:11px;background:#fde9c8;border-radius:4px;padding:1px 5px;margin-left:6px">AI・要確認</span>`:""}${it.km!=null?`<span style="float:right;color:#2f6f5e;font-size:13px">葛中から約${it.km<10?it.km.toFixed(1):Math.round(it.km)}km</span>`:""}<div style="font-size:13px;color:#666">${esc(it.addr||"（住所は入りません。自分で入れてください）")}</div></div>`).join("")+(note?`<div style="padding:6px 10px;font-size:12px;color:#888">${esc(note)}</div>`:"")+(inp.value.trim().length>=2&&!gmKey()?`<div data-ai="1" style="padding:9px 10px;cursor:pointer;background:#eef4f1;color:#2f6f5e;font-weight:bold">🔍 AI（Gemini）でも探したい　→　「あなたの情報」でキーを入れる</div>`:"");
   box.style.display=(items.length||note||inp.value.trim().length>=2)?"block":"none";
-  const ab=box.querySelector("[data-ai]");if(ab)ab.onmousedown=e=>{e.preventDefault();aiRun()};
+  const ab=box.querySelector("[data-ai]");if(ab)ab.onmousedown=e=>{e.preventDefault();hide();$("#docm").hidden=true;profEdit=true;profG=MYPROF.grade||"";renderProf();setTimeout(()=>{const t=$("#dc-prof");if(t)t.scrollIntoView({behavior:"smooth"})},50);toast("下の「AI検索のキー」の欄に入れてください")};
   box.querySelectorAll("[data-i]").forEach(d=>d.onmousedown=e=>{e.preventDefault();pick(items[+d.dataset.i])});
  };
  async function aiRun(){
-  let key="";try{key=localStorage.getItem("gmkey")||""}catch(e){}
-  if(!key){
-   key=(prompt("GeminiのAPIキーを入れてください（この パソコンのブラウザにだけ保存します）\n取り方：https://aistudio.google.com/apikey を開いて「APIキーを作成」")||"").trim();
-   if(!key)return;try{localStorage.setItem("gmkey",key)}catch(e){}
-  }
-  const q=inp.value.trim(),my=++seq;items=items.slice();draw("AIで探しています…（5〜10秒）");
+  const key=gmKey();if(!key)return;
+  const q=inp.value.trim(),my=++seq;items=items.slice();draw("AI（Gemini）が探しています…（5〜10秒）");
   try{
    const body={contents:[{parts:[{text:`日本の「${q}」という施設（学校・会館・役所など）の正式名称と所在地を、Google検索で確かめてください。同名が複数ある場合は最大3件。次のJSON配列だけを返してください。説明文やコードブロックは付けないこと。形式：[{"name":"正式名称","addr":"都道府県から番地まで"}]。番地が確認できないときは、わかるところまでで止めてください。見つからなければ[]。`}]}],tools:[{google_search:{}}]};
    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
    const j=await r.json();
-   if(!r.ok){if(r.status===400||r.status===403){try{localStorage.removeItem("gmkey")}catch(e){}}throw new Error((j.error&&j.error.message)||r.status)}
+   if(!r.ok){if(r.status===400||r.status===403){}throw new Error((j.error&&j.error.message)||r.status)}
    const txt=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||"").join("");
    const m=txt.match(/\[[\s\S]*\]/);const arr=m?JSON.parse(m[0]):[];
    const sch=await schoolLL();
    aiItems=await Promise.all(arr.slice(0,3).map(async x=>{const l=await addrLL(x.addr);return{name:String(x.name||""),addr:String(x.addr||"").replace(/^奈良県/,""),km:l?hav(sch,l):null,ai:1}}));
    if(my!==seq)return;
-   items=aiItems.concat(items.filter(x=>!x.ai));hi=-1;draw(aiItems.length?"AIが調べた結果です。住所は、念のため確かめてください":"AIでも見つかりませんでした。住所は自分で入れてください");
-  }catch(e){draw("AI検索できませんでした："+(e&&e.message||e)+"（キーが違う場合は、もう一度ボタンを押すと入れ直せます）")}
+   {const by=(x,y)=>(x.km==null)-(y.km==null)||x.km-y.km;items=items.filter(x=>!x.ai).sort(by).slice(0,7).concat(aiItems).sort(by)};hi=-1;draw(aiItems.length?"AIが調べた結果です。住所は、念のため確かめてください":"AIでも見つかりませんでした。住所は自分で入れてください");
+  }catch(e){draw("AI検索できませんでした："+(e&&e.message||e)+"（キーが違うかもしれません。「あなたの情報」の「変更」で、キーを確かめてください）")}
  }
  async function run(){
   const my=++seq,q=inp.value.trim(),sch=await schoolLL();
@@ -2310,9 +2318,10 @@ function placeSuggest(inp,adr,PB){
    (r[1]||[]).slice(0,3).forEach(x=>online.push(mk(x.title,x.title.replace(/^奈良県/,""),x.ll)));
   }catch(e){note="ネットにつながらないので、覚えている場所だけ出しています"}
   if(my!==seq)return;
-  items=merge(base.concat(online,aiItems));hi=-1;draw(note||(items.length?"":"見つかりませんでした。住所は自分で入れてください"));
+  items=merge(base.concat(online,aiItems));hi=-1;draw(note||(items.length||gmKey()?"":"見つかりませんでした。住所は自分で入れてください"));
+  if(gmKey()&&!aiItems.length)aiRun();
  }
- const go=()=>{aiItems=[];clearTimeout(timer);timer=setTimeout(run,380)};
+ const go=()=>{aiItems=[];clearTimeout(timer);timer=setTimeout(run,500)};
  inp.addEventListener("input",go);inp.addEventListener("focus",()=>{if(!inp.value.trim())run()});
  inp.addEventListener("blur",()=>setTimeout(hide,150));
  inp.addEventListener("keydown",e=>{
