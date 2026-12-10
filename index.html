@@ -2099,13 +2099,13 @@ function renderProf(){
   <div class="hint" style="margin-top:2px">1日＝7時間45分。この日より<b>あと</b>に出した年休届を、自動で引いていきます。年が変わって年休が増えたら入れ直してください。</div>
   <div style="margin-top:6px;font-size:14px">今年の数え方：<select id="dp-nkm" style="width:auto;font-size:14px;padding:3px"><option value="cal"${MYPROF.nkMode==="fy"?"":" selected"}>暦年（1〜12月）</option><option value="fy"${MYPROF.nkMode==="fy"?" selected":""}>年度（4〜3月）</option></select></div>
 <label class="dl">AI検索のキー（Gemini）<span class="hint">　入れると、出張伺いの用務先をAIが探してくれます。なくても使えます</span></label>
- <input id="dp-gm" value="${esc(MYPROF.gmkey||"")}" placeholder="AIza… から始まる長い文字を貼り付け" autocomplete="off" style="font-size:14px">
+ <input id="dp-gm" value="${esc(MYPROF.gmkey||"")}" placeholder="コピーした長い文字を貼り付け（AIza… や AQ.… で始まります）" autocomplete="off" style="font-size:14px">
  <details style="margin-top:6px"><summary style="cursor:pointer;color:#2f6f5e;font-weight:bold">▶ キーの作り方（1回だけ・無料）</summary>
  <ol style="margin:6px 0 0;padding-left:22px;line-height:1.9;font-size:14px">
   <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="font-weight:bold">ここをクリック</a>して、Googleの画面を開きます（個人のGoogleアカウントでログイン。学校のアカウントで開けないときは個人のアカウントで）。</li>
   <li>「<b>APIキーを作成</b>」（英語なら「Create API key」）を押します。「同意しますか？」と出たら同意します。</li>
   <li>「プロジェクト」を聞かれたら、<b>新しいプロジェクトで作成</b>（Create API key in new project）を選びます。</li>
-  <li>できた <b>AIza</b> から始まる長い文字の横の、<b>コピーのマーク</b>を押します。</li>
+  <li>「APIキー」の欄の長い文字（<b>AIza…</b> や <b>AQ.…</b> で始まります）の横の、<b>コピーのマーク</b>を押します。</li>
   <li>この画面にもどり、上の枠をクリックして <b>Ctrl＋V</b> で貼り付け、下の「保存」を押します。</li>
  </ol><div class="hint" style="margin-top:4px">※キーは、パスワードのようなものです。他の人に教えないでください。自分の分だけで、ほかの先生には見えません。</div></details>
  <div style="margin-top:12px;display:flex;gap:8px"><button id="dp-save" class="bigbtn" type="button">保存</button>${ok?'<button id="dp-cancel" class="hbtn" type="button" style="font-size:15px;padding:8px 14px">やめる</button>':""}</div></div>`;
@@ -2119,7 +2119,7 @@ function renderProf(){
   const nd=$("#dp-nkd").value.trim(),nh=$("#dp-nkh").value.trim();
    if((nd!==""&&!(+nd>=0))||(nh!==""&&!(+nh>=0))){toast("年休の残りは、0以上の数字で入れてください");return}
    const np={...MYPROF,full,job,school:$("#dp-school").value.trim()||DEFSCH,grade:profG||"",nkMode:$("#dp-nkm").value};
-   {const gk=$("#dp-gm").value.trim().replace(/\s+/g,"");if(gk&&!/^AIza[0-9A-Za-z_\-]{20,}$/.test(gk)){toast("AI検索のキーの形がちがいます。「AIza」から始まる文字を貼り付けてください（空にしてもOK）");return}if(gk)np.gmkey=gk;else delete np.gmkey}
+   {const gk=$("#dp-gm").value.trim().replace(/\s+/g,"");if(gk&&!/^[0-9A-Za-z_.\-]{20,}$/.test(gk)){toast("AI検索のキーの形がちがいます。コピーした長い文字を、そのまま貼り付けてください（空にしてもOK）");return}if(gk)np.gmkey=gk;else delete np.gmkey}
    if(nd!==""||nh!=="")np.nkBase={d:$("#dp-nkdt").value||dToday(),days:nd===""?0:+nd,hours:nh===""?0:+nh};else delete np.nkBase;
    try{await rawSet(`${ROOT}/profiles/${pkey()}`,np);profEdit=false;toast("保存しました")}
   catch(e){toast("保存できませんでした："+(e&&e.message||e))}
@@ -2288,7 +2288,7 @@ function placeSuggest(inp,adr,PB){
   const q=inp.value.trim(),my=++seq;items=items.slice();draw("AI（Gemini）が探しています…（5〜10秒）");
   try{
    const body={contents:[{parts:[{text:`日本の「${q}」という施設（学校・会館・役所など）の正式名称と所在地を、Google検索で確かめてください。同名が複数ある場合は最大3件。次のJSON配列だけを返してください。説明文やコードブロックは付けないこと。形式：[{"name":"正式名称","addr":"都道府県から番地まで"}]。番地が確認できないときは、わかるところまでで止めてください。見つからなければ[]。`}]}],tools:[{google_search:{}}]};
-   const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+   const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
    const j=await r.json();
    if(!r.ok){if(r.status===400||r.status===403){}throw new Error((j.error&&j.error.message)||r.status)}
    const txt=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||"").join("");
