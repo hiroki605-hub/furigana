@@ -408,7 +408,7 @@ html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;pri
 <style id="pgcss"></style>
 </head>
 <body>
-<div id="namebox" hidden><div class="nbc"><h3 style="margin-top:0">はじめに、名前を入れてください</h3><p style="font-size:14px">行事の追加は、画面の「📝 行事を追加（管理者へ）」から管理者に送ってください（予定の確認は「閲覧」から）。</p><input id="nb-in" placeholder="例：山田"><button id="nb-ok" type="button">OK</button></div></div>
+<div id="namebox" hidden><div class="nbc"><h3 style="margin-top:0">はじめに、名前と所属を登録してください</h3><p style="font-size:14px">出張などを小学校・中学校に自動で分けるために使います。名前はフルネームで入れてください。</p><input id="nb-in" placeholder="姓（例：山田）" autocomplete="off"><input id="nb-mei" placeholder="名（例：花子）" autocomplete="off"><p style="font-size:17px;margin:8px 0 14px">所属：<label style="margin-right:18px"><input type="radio" name="nb-sch" value="elem" style="width:auto"> 小学校</label><label><input type="radio" name="nb-sch" value="mid" style="width:auto"> 中学校</label></p><button id="nb-ok" type="button">OK</button></div></div>
 <div id="toast" hidden></div>
 <header>
  <h1>行事予定 共有ツール</h1>
@@ -416,11 +416,11 @@ html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;pri
  <span id="who"></span><button id="reqbtn" class="hbtn" type="button" hidden>📝 行事を追加（管理者へ）</button><button id="admbtn" class="hbtn" type="button" hidden>🔑 管理者</button><button id="inbtn" class="hbtn" type="button" hidden>📥 依頼（0）</button>
  <span id="st"></span>
 </header>
-<nav id="tabs"><button data-tab="in" class="on">行事を入れる</button><button data-tab="view">閲覧</button><button data-tab="doc">出張伺い・年休届</button><button data-tab="ab" id="abtab" hidden>出張・年休</button><button data-tab="print">印刷・保存</button><button data-tab="set">設定</button><button class="ur" id="undo" title="元に戻す（Ctrl+Z）">↶ 戻る</button><button class="ur" id="redo" title="やり直す（Ctrl+Y）">↷ 進む</button></nav>
+<nav id="tabs"><button data-tab="in" class="on">行事を入れる</button><button data-tab="view">予定表を見る</button><button data-tab="doc">出張・年休届<br>時間割変更もここ</button><button data-tab="ab" id="abtab" hidden>出張・年休</button><button data-tab="print">印刷・保存</button><button data-tab="set">設定</button><button class="ur" id="undo" title="元に戻す（Ctrl+Z）">↶ 戻る</button><button class="ur" id="redo" title="やり直す（Ctrl+Y）">↷ 進む</button></nav>
 <main>
  <div id="seedbar" hidden><b>2026年度の年間行事計画（PDF）を取り込めます</b><div>小学校・中学校・共通の行事と、休みの日がまとめて入ります。</div><button id="seedb2">取り込む</button><button id="seedx">あとで</button></div>
  <div id="subin" hidden></div>
-  <div id="nonadm" hidden><div class="nacard"><h3>行事を追加したいときは、管理者に送ってください</h3><p>日にち・行事名などを入れて送ると、管理者に届きます。管理者が確認して、予定に反映します。自分が送ったものは、あとからいつでも見られます。<br>出張・年休・特休は、上の「出張伺い・年休届」タブで書類を作ってください。</p><button id="na-req" class="hbtn" type="button" style="font-size:17px;padding:12px 22px">📝 行事を追加する（管理者へ送る）</button><p class="hint">いまの予定は、上の「閲覧」からいつでも確認できます。</p></div></div>
+  <div id="nonadm" hidden><div class="nacard"><h3>行事を追加したいときは、管理者に送ってください</h3><p>日にち・行事名などを入れて送ると、管理者に届きます。管理者が確認して、予定に反映します。自分が送ったものは、あとからいつでも見られます。<br>出張・年休・特休は、上の「出張・年休届・時間割変更」タブで書類を作ってください。</p><button id="na-req" class="hbtn" type="button" style="font-size:17px;padding:12px 22px">📝 行事を追加する（管理者へ送る）</button><p class="hint">いまの予定は、上の「予定表を見る」からいつでも確認できます。</p></div></div>
  <div id="guide"></div>
  <div id="aview" hidden>
   <div class="stk">
@@ -491,7 +491,7 @@ html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;pri
   <div id="dc-noname" class="dcard" hidden><p>先に名前を入れてください。</p><button id="dc-setname" class="bigbtn" type="button">名前を入れる</button></div>
   <div id="dc-main" hidden>
    <div id="dc-prof"></div>
-   <div class="dnew"><button id="dc-new-tr" type="button">🚌 出張伺いを作る</button><button id="dc-new-nk" type="button">🌴 年休届を作る</button><button id="dc-new-ka" type="button">☀️ 夏季特別休暇願を作る</button></div>
+   <div class="dnew"><button id="dc-new-tr" type="button">🚌 出張伺いを作る</button><button id="dc-new-nk" type="button">🌴 年休届を作る</button><button id="dc-new-ka" type="button">☀️ 夏季特別休暇願を作る</button><button id="dc-new-tk" type="button">🔁 時間割変更の希望だけ出す</button></div>
    <div id="dc-list"></div>
   </div>
  </div>
@@ -505,7 +505,7 @@ html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;pri
   <div class="bar" style="padding-left:0;margin-bottom:6px"><b>設定の対象：</b><span class="seg schsw"><button type="button" data-v="elem" class="on">小学校</button><button type="button" data-v="mid">中学校</button></span><span class="hint" style="margin:0">下校時刻・職員名・出張の更新は、ここで選んだ学校の分です</span></div>
   <div id="usr">
    <h3>あなたの名前・管理者</h3>
-   <div class="popt"><label>名前（行事を入れた人として記録されます）</label><input id="u-name" style="width:160px"> <button class="bigbtn" id="u-save" type="button">変更</button></div>
+   <div class="popt"><label>名前（行事を入れた人として記録されます）</label><input id="u-name" style="width:160px"> <button class="bigbtn" id="u-save" type="button">変更</button> <button class="bigbtn" id="u-reg" type="button">フルネーム・所属を登録し直す</button></div>
    <p class="hint">一般の先生は、<b>自分が入力した行事だけ</b>直したり消したりできます。管理者は、すべての変更・削除・設定ができます。</p>
    <div><b id="adm-state"></b></div>
    <div id="adm-new" hidden><p class="hint">管理者の合言葉は、まだ決まっていません。<b>最初に管理者になる人が、ここで決めてください</b>（決めたあとは、このツールからは変えられません）。</p><input id="adm-p1" type="password" placeholder="合言葉（4文字以上）"> <button class="bigbtn" id="adm-set" type="button">合言葉を決めて管理者になる</button></div>
@@ -521,10 +521,10 @@ html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;pri
   <button class="bigbtn" id="seedb">2026年度の行事を一括登録</button> <button class="bigbtn" id="seedb27">2027年度の行事を一括登録</button>
   <p class="hint">2027年度＝2027年4月〜2028年3月の分です（学校の休みの日、〈 〉で囲んだ職員用の行事も入ります）。</p>
   <h3>出張の取り込み（職員動向管理のスプレッドシート）</h3>
-  <p class="hint">スプレッドシートの「出張」を、職員用の「研修・出張・校外行事等」欄に入れます（いま選んでいる学校の分・年度ぜんぶ）。手で書いた研修等は消えません。</p>
+  <p class="hint">スプレッドシートの「出張」を、職員用の「研修・出張・校外行事等」欄に入れます（登録した所属で小学校・中学校に分けます・年度ぜんぶ）。手で書いた研修等は消えません。</p>
   <div class="popt"><label>取り込み用URL（Apps Script）</label><input id="tr-url" style="width:100%;font-size:14px"></div>
   <div class="popt"><label>合言葉</label><input id="tr-key" type="password" style="width:200px;font-size:16px"></div>
-  <div class="popt"><label>この学校の職員名（「、」か改行で区切る。空なら全員）</label><textarea id="tr-names" rows="3"></textarea></div>
+  <div class="popt"><label>この学校に登録している先生（各自の登録から自動で出ます）</label><div id="staff-list" style="margin-bottom:10px"></div><label>まだ登録していない先生の名字（「、」か改行で区切る）</label><textarea id="tr-names" rows="3"></textarea></div>
   <div class="popt" style="background:#f1f7f4;border-radius:10px;padding:12px">
    <b>更新のしかた（2ステップ）</b>
    <ol style="margin:6px 0 10px 1.2em;padding:0;line-height:1.8">
@@ -607,9 +607,9 @@ html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;pri
   <label>連絡事項など（あれば）</label><textarea id="rq-n" rows="2" placeholder="例：外部講師が来ます、1年生は事前指導あり"></textarea>
  </div>
  <div id="rq-ab-box" hidden>
-  <p class="hint" style="margin-top:8px"><b>出張・年休・夏季特休は、<a href="#" id="rq-to-doc">「出張伺い・年休届」</a>で書類を作ると、管理者に自動で届きます。</b>ここは、代休・会議・打ち合わせなど、書類がないもの用です。<br>校内の会議や打ち合わせ、行事などで時間割に変更が必要なときもここから送ってください。</p>
+  <p class="hint" style="margin-top:8px"><b>出張・年休・夏季特休は、<a href="#" id="rq-to-doc">「出張・年休届・時間割変更」</a>で書類を作ると、管理者に自動で届きます。</b>ここは、代休・会議・打ち合わせなど、書類がないもの用です。<br>校内の会議や打ち合わせ、行事などで時間割に変更が必要なときもここから送ってください。</p>
   <label>日にち（必須）</label><input type="date" id="ab-d">
-  <label>区分（必須）</label><select id="ab-k"><option>出張</option><option>年休</option><option>特休</option><option>代休</option><option>会議・打ち合わせ</option><option>行事</option><option>その他</option></select>
+  <label>区分（必須）</label><select id="ab-k"><option>時間割変更</option><option>出張</option><option>年休</option><option>特休</option><option>代休</option><option>会議・打ち合わせ</option><option>行事</option><option>その他</option></select>
   <label class="ck"><input type="checkbox" id="ab-all"> 終日</label>
   <div class="r2" id="ab-times"><div><label>開始時間</label><input type="time" id="ab-s"></div><div><label>終了時間</label><input type="time" id="ab-e"></div></div>
   <label>授業を入れない時限</label><input id="ab-p" placeholder="例：5〜6　／　1〜4" autocomplete="off">
@@ -883,7 +883,7 @@ function fill(){
  });
 }
 function fillTimes(){
- {const tn=$("#tr-names");if(tn&&document.activeElement!==tn)tn.value=(times&&times.staffNames)||""}
+ {renderStaff();const tn=$("#tr-names");if(tn&&document.activeElement!==tn)tn.value=(times&&times.staffNames)||""}
  const G=grades(),ks=perAllowed(school).filter(k=>PAT[k]);
  $("#tset").innerHTML='<div class="sc"><table><tr><th>時間割</th>'+G.map(g=>`<th>${g}年</th>`).join("")+'</tr>'+
   ks.map(k=>`<tr><th style="text-align:left;white-space:nowrap">${PLAB[k]}</th>${G.map(g=>`<td><input type="time" data-g="${g}" data-k="${k}" value="${auto(g,k)}"></td>`).join("")}</tr>`).join("")+'</table></div>';
@@ -1212,7 +1212,7 @@ const GUIDE={
  "in:m":"日付の行をタップすると入力画面が開きます。行事は1か所に入力して、文を選んで「振り分ける」と、小学校・中学校・共通に分けて反映できます。前後の日へ ◀ ▶ で続けて入れられます。",
  "in:l":"文字を直接書き換えたり、日付を選んで行事を追加できます。上のボタンで、年間・1〜3学期の範囲を切り替えます。「行事名で絞り込み」に文字（例：職員会議）を入れると、その文字が入った行事だけが出て、まとめて置き換えもできます。",
  "view":"入力した予定を、印刷プレビューと同じ形で確認する画面です。月ごと・学期ごと・年間を切り替えられます。行をクリックするとその日を直せます（職員用の月の表は、下の【備考】も直接書けます）。",
- "doc":"出張伺い・年休届・夏季特別休暇願を、ここで入力して印刷できます。保存すると管理者の「出張・年休」の一覧にも自動で届くので、別の画面で入れ直す必要はありません。自分が出した書類は、月ごとに見られます。",
+ "doc":"出張伺い・年休届・夏季特別休暇願の作成と、時間割変更の依頼ができます。保存すると管理者の「出張・年休」の一覧にも自動で届くので、別の画面で入れ直す必要はありません。自分が出した書類は、月ごとに見られます。",
   "ab":"先生から届いた出張・年休・特休などを、月ごとに確認する画面です。時間割を変更したら、右の「未確認」を押して「済み」にします。",
   "print":"出したいものを選んで、印刷またはPDF保存します。",
  "set":"下校時刻の基準・最終下校時刻・年間行事の取り込みなどの設定です。"};
@@ -1904,8 +1904,16 @@ function rqSub(){
 function openReq(){
  if(!ME()){$("#namebox").hidden=false;return}
  ["#rq-d","#rq-t","#rq-p","#rq-w","#rq-n","#ab-d","#ab-s","#ab-e","#ab-p","#ab-n"].forEach(id=>$(id).value="");$("#rq-s").value="";$("#ab-k").selectedIndex=0;$("#ab-all").checked=false;abAllChg();
- rqSetMode("ev");
+ rqTitle(false);rqSetMode("ev");
  $("#rqm").hidden=false;drawMine();$("#rq-d").focus();
+}
+function rqTitle(tk){
+ $("#rqm .dmh h4").textContent=tk?"🔁 時間割変更の希望（管理者へ）":"📝 行事を追加（管理者へ）";
+ $("#rqm .rbox>p.hint").textContent=tk?"日にちと、授業を入れない時限（または終日・時間）を入れて送ってください。":"日にちと行事名を入れて送ってください。管理者に届きます。";
+}
+function openTk(){
+ if(!ME()){openReg();return}
+ openReq();rqTitle(true);rqSetMode("ab");$("#ab-d").focus();
 }
 function abAllChg(){const on=$("#ab-all").checked;$("#ab-times").style.opacity=on?".4":"1";$("#ab-s").disabled=on;$("#ab-e").disabled=on;if(on){$("#ab-s").value="";$("#ab-e").value=""}}
 async function sendReq(){
@@ -2016,7 +2024,7 @@ function renderDoc(){
 }
 function renderProf(){
  const el=$("#dc-prof");if(!el||!ME()||tab!=="doc")return;
- const ok=!!MYPROF.full;
+ const ok=!!MYPROF.full&&!!MYPROF.job;
  if(ok&&!profEdit){
   el.innerHTML=`<div class="dcard"><b>👤 ${esc(MYPROF.full)}</b>　${esc(MYPROF.job||"")}　／　${esc(MYPROF.school||DEFSCH)}　／　職務の級：<b>${esc(MYPROF.grade||"未選択")}</b>　<button id="dp-edit" class="hbtn" type="button">変更</button></div>`;
   $("#dp-edit").onclick=()=>{profEdit=true;profG=MYPROF.grade||"";renderProf()};return;
@@ -2038,7 +2046,7 @@ function renderProf(){
   const full=$("#dp-full").value.trim();if(!full){toast("氏名をフルネームで入れてください");$("#dp-full").focus();return}
   const js=$("#dp-job").value,job=js==="その他"?$("#dp-job2").value.trim():js;
   if(!job){toast("職を入れてください");return}
-  try{await rawSet(`${ROOT}/profiles/${pkey()}`,{full,job,school:$("#dp-school").value.trim()||DEFSCH,grade:profG||""});profEdit=false;toast("保存しました")}
+  try{await rawSet(`${ROOT}/profiles/${pkey()}`,{...MYPROF,full,job,school:$("#dp-school").value.trim()||DEFSCH,grade:profG||""});profEdit=false;toast("保存しました")}
   catch(e){toast("保存できませんでした："+(e&&e.message||e))}
  };
 }
@@ -2131,7 +2139,7 @@ function docDefaults(t){
 }
 function openDoc(t,id,preset){
  if(!ME()){$("#namebox").hidden=false;return}
- if(!MYPROF.full){toast("先に、あなたの情報（氏名・職）を入れてください");profEdit=true;renderProf();return}
+ if(!MYPROF.full||!MYPROF.job){toast("先に、あなたの情報（氏名・職）を入れてください");profEdit=true;renderProf();return}
  const D=id?{...MYDOCS[id]}:(preset?{...docDefaults(t),...preset}:docDefaults(t));
  dEd={id:id||null,t,at:D.at||0};
  const box=$("#docm .rbox");
@@ -2167,6 +2175,9 @@ async function dSave(thenPrint){
  }else if(!dKaDates(D).length){toast("期日を1日以上入れてください");return}
  const id=dEd.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  const rec={...D,at:dEd.at||Date.now(),upd:Date.now(),by:ME()};
+ const old=dEd.id&&MYDOCS[dEd.id];
+ if(old&&old.ab_none&&!rec.ab_period)rec.ab_none=true;
+ const ask=!old||JSON.stringify(abRecs(id,old))!==JSON.stringify(abRecs(id,rec));
  try{
   await rawSet(`${ROOT}/docs/${pkey()}/${id}`,rec);
   await syncAb(id,rec);
@@ -2175,7 +2186,27 @@ async function dSave(thenPrint){
  const d=docDate(rec);if(d){docFy=dFyOf(d);docM=+d.slice(5,7)}
  renderDocList();
  toast("保存しました。管理者の「出張・年休」の一覧にも届いています");
+ if(ask){
+  const a=await askTk(rec.ab_period);
+  if(a==="back"){
+   MYDOCS[id]=rec;openDoc(rec.t,id);
+   const f=$('#docm [data-k="ab_period"]');if(f){f.scrollIntoView({block:"center"});f.focus()}
+   return;
+  }
+  if(a==="none"){
+   rec.ab_none=true;
+   try{await rawSet(`${ROOT}/docs/${pkey()}/${id}`,rec);await syncAb(id,rec)}catch(e){toast("保存できませんでした："+(e&&e.message||e))}
+  }
+ }
  if(thenPrint)dPreview(rec);
+}
+function askTk(period){
+ const m=document.createElement("div");m.className="rqm";m.id="tkm";m.style.zIndex=80;
+ m.innerHTML=`<div class="rbox" role="dialog" aria-modal="true" style="max-width:480px"><h4 style="font-size:20px;margin:0 0 10px">🔁 時間割変更の依頼をしましたか？</h4>
+ <p style="font-size:16px">${period?`授業を入れない時限「<b>${esc(period)}</b>」で、管理者に送りました。`:"「授業を入れない時限」が、まだ入っていません。"}</p>
+ <div class="rbtn"><button type="button" data-a="back">${period?"戻って直す":"戻って入力する"}</button><button type="button" class="pri" data-a="${period?"ok":"none"}">${period?"はい、これで完了":"時間割変更はいらない"}</button></div></div>`;
+ document.body.appendChild(m);
+ return new Promise(res=>m.querySelectorAll("button").forEach(b=>b.onclick=()=>{m.remove();res(b.dataset.a)}));
 }
 
 /* ---- 管理者の「出張・年休」の一覧へ自動で届ける ---- */
@@ -2193,6 +2224,7 @@ function abRecs(id,D){
   st=f[0]||"";en=e[e.length-1]||"";
   note=[0,1,2].map(i=>D["r"+i+"_place"]||D["r"+i+"_task"]).filter(Boolean).join("、");
  }else{note=[D.t==="nk"&&D.hours?D.hours+"時間":"",D.note||""].filter(Boolean).join("　")}
+ if(D.ab_none&&!D.ab_period)note=["【時間割変更なし】",note].filter(Boolean).join(" ");
  const period=D.ab_period||"",allday=!st&&!en&&!period,out={};
  abDates(D).forEach(d=>{out[`doc_${id}_${d.replace(/-/g,"")}`]={by:ME(),kind:"ab",date:d,cat,allday,st,en,period,note,doc:id,docT:D.t}});
  return out;
@@ -2305,8 +2337,8 @@ function dPrint(){
  window.addEventListener("afterprint",done);
  setTimeout(()=>{window.print();setTimeout(done,500)},50);
 }
-$("#dc-new-tr").onclick=()=>openDoc("tr");$("#dc-new-nk").onclick=()=>openDoc("nk");$("#dc-new-ka").onclick=()=>openDoc("ka");
-$("#dc-setname").onclick=()=>{$("#namebox").hidden=false};
+$("#dc-new-tr").onclick=()=>openDoc("tr");$("#dc-new-nk").onclick=()=>openDoc("nk");$("#dc-new-ka").onclick=()=>openDoc("ka");$("#dc-new-tk").onclick=openTk;
+$("#dc-setname").onclick=()=>openReg();
 $("#dpv-print").onclick=dPrint;$("#dpv-close").onclick=()=>{$("#dpv").hidden=true};
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#dpv").hidden)$("#dpv").hidden=true;else if(!$("#docm").hidden)$("#docm").hidden=true;else if(!$("#rqm").hidden)$("#rqm").hidden=true;else if(!$("#inbm").hidden)$("#inbm").hidden=true});
 $("#rq-to-doc").onclick=()=>{$("#rqm").hidden=true;setTab("doc")};
@@ -2336,6 +2368,7 @@ $("#admbtn").onclick=()=>{setTab("set");setTimeout(()=>{const e=$("#adm-state");
 /* ---- 名前・管理者の画面 ---- */
 function refreshWho(){
  const adm=isAdmin(),nm=ME();
+ document.querySelector('[data-tab="view"]').textContent=adm?"予定表を見る・直す":"予定表を見る";
  if(useFb&&lastLock!==null&&lastLock!==!adm&&tab==="in")setTab();
  if(tab==="doc")renderDoc();
  $("#abtab").hidden=!adm;if(!adm&&tab==="ab")setTab("in");
@@ -2350,8 +2383,32 @@ function refreshWho(){
  $("#mig-box").hidden=!(useFb&&adm&&has);
  $("#tr-url").value=lsGet("trurl");$("#tr-key").value=lsGet("trkey");
 }
-$("#nb-ok").onclick=()=>{const v=$("#nb-in").value.trim();if(!v)return;lsSet("who",v);$("#namebox").hidden=true;refreshWho()};
-$("#nb-in").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)$("#nb-ok").click()});
+const SCHNAME={elem:"御所市立葛小学校",mid:"御所市立葛中学校"};
+let STAFF={};
+function openReg(){
+ const p=STAFF[pkey()]||{};
+ $("#nb-in").value=p.sei||ME();$("#nb-mei").value=p.mei||"";
+ document.querySelectorAll('[name="nb-sch"]').forEach(r=>r.checked=r.value===p.sch);
+ $("#namebox").hidden=false;
+}
+$("#nb-ok").onclick=async()=>{
+ const sei=$("#nb-in").value.trim(),mei=$("#nb-mei").value.trim(),r=document.querySelector('[name="nb-sch"]:checked');
+ if(!sei||!mei){toast("姓と名の両方を入れてください");return}
+ if(!r){toast("所属（小学校・中学校）を選んでください");return}
+ /* すでに名前がある端末は、その名前のまま（過去の書類や行事が消えないように） */
+ if(!ME())lsSet("who",sei+" "+mei);
+ const k=pkey(),sch=r.value;
+ try{const cur=await dbGet(`${ROOT}/profiles/${k}`);await rawSet(`${ROOT}/profiles/${k}`,{...cur,full:sei+" "+mei,sei,mei,sch,school:SCHNAME[sch]});
+  lsSet("reg",k);$("#namebox").hidden=true;refreshWho();toast("登録しました")}
+ catch(e){toast("登録できませんでした："+(e&&e.message||e))}
+};
+$("#u-reg").onclick=openReg;
+function renderStaff(){
+ const el=$("#staff-list"),L=Object.entries(STAFF).filter(([k,p])=>p&&p.sch===school);
+ el.innerHTML=L.length?L.map(([k,p])=>`<span style="display:inline-block;margin:0 8px 6px 0">${esc(p.full||k)} <button type="button" data-k="${esc(k)}">外す</button></span>`).join(""):'<span class="hint">まだいません</span>';
+ el.querySelectorAll("button[data-k]").forEach(b=>b.onclick=async()=>{const k=b.dataset.k;if(!isAdmin()||!confirm(`${STAFF[k].full||k}さんを、この学校の一覧から外しますか？（書類は消えません）`))return;const{sch,...p}=STAFF[k];try{await rawSet(`${ROOT}/profiles/${k}`,p)}catch(e){toast("外せませんでした："+(e&&e.message||e))}});
+}
+["#nb-in","#nb-mei"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)$("#nb-ok").click()}));
 $("#u-save").onclick=()=>{const v=$("#u-name").value.trim();if(!v)return;lsSet("who",v);refreshWho();toast("名前を「"+v+"」にしました")};
 $("#adm-set").onclick=async()=>{const v=$("#adm-p1").value;if(v.length<4){toast("合言葉は4文字以上にしてください");return}
  const h=await sha(v);try{await ready;await db.ref("schoolAdmin/hash").set(h);lsSet("adm",h);$("#adm-p1").value="";refreshWho();toast("管理者の合言葉を決めました")}catch(e){toast("決められませんでした："+(e&&e.message||e))}};
@@ -2378,27 +2435,43 @@ async function importTrips(){
  try{
   const j=pasted?JSON.parse(pasted):await(await fetch(url+(url.includes("?")?"&":"?")+"key="+encodeURIComponent(lsGet("trkey"))+"&from="+from+"&to="+to)).json();
   if(j.error)throw new Error(j.error);
-  const names=String((times&&times.staffNames)||"").split(/[,、，\s]+/).filter(Boolean),by={};
+  const sp=x=>String(x||"").replace(/[\s　]/g,""),SC=["elem","mid"],manual={},reg=Object.values(await dbGet(`${ROOT}/profiles`)).filter(p=>p&&SC.includes(p.sch));
+  for(const sc of SC){const v=await dbGet(`${ROOT}/settings/${sc}/staffNames`);manual[sc]=(typeof v==="string"?v:"").split(/[,、，\s]+/).filter(Boolean)}
+  const has=sc=>manual[sc].length||reg.some(p=>p.sch===sc),none=!SC.some(has),targets=none?[school]:SC.filter(has),unknown=new Set();
+  const schoolsOf=nm=>{
+   if(none)return[school];
+   let h=reg.filter(p=>sp(p.sei)+sp(p.mei)===nm);
+   if(!h.length)h=reg.filter(p=>sp(p.sei)===nm);
+   const r=[...new Set(h.map(p=>p.sch))];
+   if(r.length===1)return r;
+   const m=SC.filter(sc=>manual[sc].includes(nm));
+   if(!m.length)unknown.add(nm);
+   return m;
+  };
+  const by={elem:{},mid:{}};
   (j.rows||[]).forEach(([d,nm,cat,tm,det])=>{
    if(!String(cat||"").includes("出張"))return;
-   nm=String(nm||"").replace(/[\s　]/g,"");if(!nm||(names.length&&!names.includes(nm)))return;
+   nm=sp(nm);if(!nm)return;
    const t=/^\d{1,2}:\d{2}$/.test(String(tm||"").trim())?String(tm).trim()+" ":"",key=t+String(det||"").trim(),dk=String(d).replace(/\D/g,"");
-   ((by[dk]=by[dk]||{})[key]=by[dk][key]||[]).push(nm)});
-  const text=dk=>Object.entries(by[dk]||{}).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,ns])=>`${k}（${ns.join("・")}）`).join(SEP);
-  let n=0;const ps=[];
-  for(const k of monthsOf(fy0)){
-   const[yy,mm]=k.split("-").map(Number),cur=await dbGet(`${ROOT}/${school}/${k}`);
-   for(let d=1;d<=dim(yy,mm);d++){
-    const dd=pad(d),x=cur[dd]||{},nt=text(`${yy}${pad(mm)}${dd}`);
-    if((x.kx||"")===nt)continue;
-    const v={...x},dp=defPS(school,new Date(yy,mm-1,d).getDay());
-    if(nt)v.kx=nt;else delete v.kx;
-    if(v.p===undefined)v.p=dp;
-    const empty=v.p===dp&&!v.e&&!v.o&&!v.k&&!v.n&&!v.l&&!v.b&&!v.m&&!v.kx;
-    ps.push(rawSet(`${ROOT}/${school}/${k}/${dd}`,empty?null:v));n++}
+   schoolsOf(nm).forEach(sc=>{const o=by[sc][dk]=by[sc][dk]||{};(o[key]=o[key]||[]).push(nm)})});
+  const done=[];
+  for(const sc of targets){
+   const text=dk=>Object.entries(by[sc][dk]||{}).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,ns])=>`${k}（${ns.join("・")}）`).join(SEP);
+   let n=0;const ps=[];
+   for(const k of monthsOf(fy0)){
+    const[yy,mm]=k.split("-").map(Number),cur=await dbGet(`${ROOT}/${sc}/${k}`);
+    for(let d=1;d<=dim(yy,mm);d++){
+     const dd=pad(d),x=cur[dd]||{},nt=text(`${yy}${pad(mm)}${dd}`);
+     if((x.kx||"")===nt)continue;
+     const v={...x},dp=defPS(sc,new Date(yy,mm-1,d).getDay());
+     if(nt)v.kx=nt;else delete v.kx;
+     if(v.p===undefined)v.p=dp;
+     const empty=v.p===dp&&!v.e&&!v.o&&!v.k&&!v.n&&!v.l&&!v.b&&!v.m&&!v.kx;
+     ps.push(rawSet(`${ROOT}/${sc}/${k}/${dd}`,empty?null:v));n++}
+   }
+   await Promise.all(ps);done.push(`${SCHOOLS[sc]}${n}日分`);
   }
-  await Promise.all(ps);
-  msg(`${SCHOOLS[school]}の出張を更新しました（${n}日分が変わりました${names.length?"・職員名で絞り込み":"・全員分"}）`);
+  msg(`出張を更新しました（${done.join("、")}が変わりました${none?"・全員分":""}）`+(unknown.size?`。所属が分からず入れなかった人：${[...unknown].join("・")}`:""));
   if(tab==="view")renderView();
  }catch(e){msg("取り込めませんでした："+(e&&e.message||e))}
  finally{[$("#tr-go")].forEach(b=>b.disabled=false)}
@@ -2408,6 +2481,7 @@ $("#tr-go").onclick=importTrips;
 $("#tr-open").onclick=()=>{const u=($("#tr-url").value||"").trim(),k=$("#tr-key").value;if(!u){toast("取り込み用URLを入れてください");return}lsSet("trurl",u);lsSet("trkey",k);window.open(u+(u.includes("?")?"&":"?")+"key="+encodeURIComponent(k),"_blank")};
 
 subscribe();rqSub();
+dbOn(`${ROOT}/profiles`,v=>{STAFF=v||{};renderStaff()});
 if(VIEWONLY){   /* 見るだけ：閲覧（年間）だけを出して、5分ごとと開き直したときに最新を読み込む */
  document.body.classList.add("vo");
  if(QS.get("sch")==="mid")$("#t-mid").click();
@@ -2419,7 +2493,7 @@ if(VIEWONLY){   /* 見るだけ：閲覧（年間）だけを出して、5分ご
 }else setTab("in","l");
 setTabH();
 refreshWho();
-if(useFb){ready.then(()=>db.ref("schoolAdmin/hash").on("value",sn=>{ADMH=sn.val()||"";refreshWho()},()=>{}));if(!ME()&&!VIEWONLY)$("#namebox").hidden=false}
+if(useFb){ready.then(()=>db.ref("schoolAdmin/hash").on("value",sn=>{ADMH=sn.val()||"";refreshWho()},()=>{}));if(!VIEWONLY&&(!ME()||lsGet("reg")!==pkey()))dbGet(`${ROOT}/profiles`).then(v=>{STAFF=v;openReg()})}
 </script>
 </body>
 </html>
