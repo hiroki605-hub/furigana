@@ -2314,16 +2314,18 @@ function placeSuggest(inp,adr,PB){
    const body={contents:[{parts:[{text:`日本の「${q}」という施設（学校・会館・役所など）の正式名称と所在地を、Google検索で確かめてください。同名が複数ある場合は最大3件。次のJSON配列だけを返してください。説明文やコードブロックは付けないこと。形式：[{"name":"正式名称","addr":"都道府県から番地まで"}]。番地が確認できないときは、わかるところまでで止めてください。見つからなければ[]。`}]}],tools:[{google_search:{}}]};
    if(Date.now()<GMWAIT){draw("AIは、使用量の上限のため少し休み中です（しばらくしてから、もう一度文字を入れてください）");return}
    let r,j,lastErr="";
-   const tries=[["gemini-2.5-flash",1],["gemini-2.5-flash-lite",1],["gemini-flash-latest",1],["gemini-2.5-flash-lite",0]];
+   const tries=[["gemini-3.5-flash-lite",1],["gemini-3.5-flash",1],["gemini-flash-lite-latest",1],["gemini-flash-latest",1],["gemini-2.5-flash",1],["gemini-3.5-flash-lite",0],["gemini-flash-lite-latest",0],["gemini-flash-latest",0]];
+   let all429=true;
    for(let t=GMOK;t<tries.length;t++){
     const [md,useSearch]=tries[t],b=Object.assign({},body);if(!useSearch)delete b.tools;
     r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+md+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(b)});
     j=await r.json();
     if(r.ok){GMOK=t;break}
     lastErr=(j.error&&j.error.message)||String(r.status);
-    if(r.status!==429&&r.status!==404&&!(r.status===400&&/tool|search|ground/i.test(lastErr)))break;
+    if(r.status!==429)all429=false;
+    if(r.status===401||/API key not valid|API_KEY_INVALID|API key expired/i.test(lastErr))break;
    }
-   if(!r.ok){if(r.status===429)GMWAIT=Date.now()+60000;const er=new Error(r.status===429?"無料の使用量の上限に達しました。しばらく待つか、時間をおいて試してください":lastErr);er.quota=r.status===429;throw er}
+   if(!r.ok){if(all429)GMWAIT=Date.now()+60000;const er=new Error(all429?"無料の使用量の上限に達しました。しばらく待つか、時間をおいて試してください":lastErr);er.quota=all429;throw er}
    const txt=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||"").join("");
    const m=txt.match(/\[[\s\S]*\]/);const arr=m?JSON.parse(m[0]):[];
    const sch=await schoolLL();
@@ -2365,11 +2367,23 @@ function placeSuggest(inp,adr,PB){
   else if(e.key==="Escape")hide();
  });
 }
+/* ---- 入力の途中を、保存を押すまで残す（閉じても、ページを開き直しても、もどる） ---- */
+let NODRAFT=false;
+const ddkey=(t,id)=>"dd:"+(typeof pkey==="function"?pkey():"")+":"+t+":"+(id||"new");
+function dSnap(box){const o={};box.querySelectorAll("[data-k]").forEach(e=>{const k=e.dataset.k;if(e.type==="checkbox")o[k]=e.checked?1:0;else if(e.type==="radio"){if(e.checked)o[k]=e.value}else o[k]=String(e.value||"")});return o}
+function saveDraft(){
+ if(!dEd||dEd.done||!dEd.dk||!dEd.base)return;
+ try{const cur=dSnap($("#docm .rbox"));
+  if(JSON.stringify(cur)===JSON.stringify(dEd.base))localStorage.removeItem(dEd.dk);
+  else localStorage.setItem(dEd.dk,JSON.stringify({at:Date.now(),v:cur}));
+ }catch(e){}
+}
+function clearDraft(){try{if(dEd&&dEd.dk)localStorage.removeItem(dEd.dk);if(dEd)localStorage.removeItem(ddkey(dEd.t,dEd.id));localStorage.removeItem(ddkey(dEd.t,null))}catch(e){}}
 function openDoc(t,id,preset){
  if(!ME()){$("#namebox").hidden=false;return}
  if(!MYPROF.full||!MYPROF.job){toast("先に、あなたの情報（氏名・職）を入れてください");profEdit=true;renderProf();return}
  const D=id?{...MYDOCS[id]}:(preset?{...docDefaults(t),...preset}:docDefaults(t));
- dEd={id:id||null,t,at:D.at||0};
+ dEd={id:id||null,t,at:D.at||0,dk:ddkey(t,id)};
  const box=$("#docm .rbox");
  box.innerHTML=`<div class="dmh"><h4>${DOCI[t]} ${DOCT[t]}${id?"（変更）":""}</h4><button type="button" class="dmx" id="dm-x" title="閉じる" aria-label="閉じる">✕</button></div><div id="dm-form">${dForm(t)}</div>
  <div class="rbtn"><button id="dm-close" type="button">閉じる</button><button id="dm-save" type="button">保存</button><button id="dm-print" class="pri" type="button">保存して印刷</button></div>`;
@@ -2380,11 +2394,23 @@ function openDoc(t,id,preset){
   const k=e.dataset.k,v=D[k];
   if(e.type==="checkbox")e.checked=!!v;else if(e.type==="radio")e.checked=String(v==null?"":v)===e.value;else e.value=v==null?"":v;
  });
+ dEd.base=dSnap(box);
+ {let dr=null;try{dr=JSON.parse(localStorage.getItem(dEd.dk)||"null")}catch(e){}
+  if(NODRAFT||preset){NODRAFT=false;if(preset){try{localStorage.removeItem(dEd.dk)}catch(e){}}}
+  else if(dr&&dr.v){
+   box.querySelectorAll("[data-k]").forEach(e=>{const k=e.dataset.k;if(!(k in dr.v)&&e.type!=="radio"&&e.type!=="checkbox")return;
+    if(e.type==="checkbox")e.checked=!!dr.v[k];else if(e.type==="radio")e.checked=String(dr.v[k]==null?"":dr.v[k])===e.value;else e.value=dr.v[k]});
+   const bn=document.createElement("div");bn.style.cssText="margin:0 0 10px;padding:8px 10px;background:#fff6dd;border:1px solid #e5c76b;border-radius:8px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap";
+   bn.innerHTML=`<span>✏️ 前に入力していた途中のものを、もどしました（保存はまだです）</span><button type="button" style="padding:4px 10px;border:1px solid #999;background:#fff;border-radius:6px;cursor:pointer">はじめからにする</button>`;
+   bn.querySelector("button").onclick=()=>{try{localStorage.removeItem(dEd.dk)}catch(e){}NODRAFT=true;openDoc(t,id,preset)};
+   box.querySelector("#dm-form").prepend(bn);
+  }}
  [0,1,2].forEach(i=>{const p=box.querySelector(`[data-k="r${i}_place"]`);if(!p)return;const fill=()=>{const a=box.querySelector(`[data-k="r${i}_addr"]`),n=p.value.trim();if(a&&book[n]&&(!a.value.trim()||PB.addrs.has(a.value.trim())))a.value=book[n]};p.addEventListener("input",fill);p.addEventListener("change",fill)});
  if(t==="nk"){const upd=()=>nkInfo(box);["d1","d2","days","hours"].forEach(k=>{const e=box.querySelector(`[data-k="${k}"]`);if(e){e.addEventListener("input",upd);e.addEventListener("change",upd)}});upd()}
- $("#dm-close").onclick=$("#dm-x").onclick=()=>{$("#docm").hidden=true};
+ $("#dm-close").onclick=$("#dm-x").onclick=()=>{saveDraft();$("#docm").hidden=true};
  $("#dm-save").onclick=()=>dSave(false);$("#dm-print").onclick=()=>dSave(true);
  $("#docm").hidden=false;box.scrollTop=0;
+ clearInterval(window._dti);window._dti=setInterval(()=>{saveDraft();if($("#docm").hidden)clearInterval(window._dti)},1500);
 }
 function dRead(){
  const D={t:dEd.t};
@@ -2412,7 +2438,7 @@ async function dSave(thenPrint){
   await rawSet(`${ROOT}/docs/${pkey()}/${id}`,rec);
   await syncAb(id,rec);
  }catch(e){toast("保存できませんでした："+(e&&e.message||e));return}
- dEd.id=id;$("#docm").hidden=true;
+ clearDraft();dEd.done=true;dEd.id=id;$("#docm").hidden=true;
  try{const hp=Array.isArray(MYPROF.hidePl)?MYPROF.hidePl:[],ps=[0,1,2].map(i=>String(rec["r"+i+"_place"]||"").trim()).filter(Boolean);if(hp.some(x=>ps.includes(x)))await rawSet(`${ROOT}/profiles/${pkey()}`,{...MYPROF,hidePl:hp.filter(x=>!ps.includes(x))})}catch(e){}
  const d=docDate(rec);if(d){docFy=dFyOf(d);docM=+d.slice(5,7)}
  renderDocList();
