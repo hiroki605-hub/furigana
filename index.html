@@ -614,7 +614,7 @@ html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;pri
   <label>行事名（必須）</label><input id="rq-t" placeholder="例：交通安全教室" autocomplete="off">
   <label>何時間目（時間）</label><input id="rq-p" placeholder="例：3・4限　／　13:30〜14:20" autocomplete="off">
   <label>使う場所</label><input id="rq-w" placeholder="例：体育館、音楽室、運動場" autocomplete="off">
-  <label>対象</label><select id="rq-s"><option value="">わからない（おまかせ）</option><option value="elem">小学校</option><option value="mid">中学校</option><option value="both">小中どちらも</option></select>
+  <label>対象</label><select id="rq-s"><option value="">選んでください</option><option value="elem">小学校</option><option value="mid">中学校</option><option value="both">小中どちらも</option></select>
   <label>連絡事項など（あれば）</label><textarea id="rq-n" rows="2" placeholder="例：外部講師が来ます、1年生は事前指導あり"></textarea>
  </div>
  <div id="rq-ab-box" hidden>
@@ -1684,10 +1684,11 @@ dbGet(ROOT+"/meta/seed2026").then(f=>{
 
 /* ---- 振り分けダイアログ（反映先と保護者用への出し方を必ず選ぶ） ---- */
 let dispRes=null;
-function askDispatch(text,note){
+function askDispatch(text,note,to){
  return new Promise(res=>{
   dispRes=res;$("#disp-t").textContent=text;$("#disp-note").textContent=note||"";
   ["#disp-to","#disp-par"].forEach(id=>$(id).querySelectorAll("button").forEach(b=>b.classList.remove("on")));
+  if(to){const b=$(`#disp-to button[data-v="${to}"]`);if(b)b.classList.add("on")}
   $("#disp-ok").disabled=true;$("#disp").hidden=false;
  });
 }
@@ -1919,9 +1920,11 @@ function openReq(){
  $("#rqm").hidden=false;drawMine();$("#rq-d").focus();
 }
 function rqTitle(tk){
+ rqTk=tk;drawMine();
  $("#rqm .dmh h4").textContent=tk?"🔁 時間割変更の希望（管理者へ）":"📝 行事を追加（管理者へ）";
  $("#rqm .rbox>p.hint").textContent=tk?"日にちと、授業を入れない時限（または終日・時間）を入れて送ってください。":"日にちと行事名を入れて送ってください。管理者に届きます。";
 }
+let rqTk=false;
 function openTk(){
  if(!ME()){openReg();return}
  openReq();rqTitle(true);rqSetMode("ab");$("#ab-d").focus();
@@ -1939,6 +1942,7 @@ async function sendReq(){
   const d=$("#rq-d").value,t=$("#rq-t").value.trim();
   if(!d){toast("日にちを入れてください");$("#rq-d").focus();return}
   if(!t){toast("行事名を入れてください");$("#rq-t").focus();return}
+  if(!$("#rq-s").value){toast("対象（小学校・中学校・両方）を選んでください");$("#rq-s").focus();return}
   rec={at:Date.now(),by:ME(),date:d,title:t,period:$("#rq-p").value.trim(),place:$("#rq-w").value.trim(),sch:$("#rq-s").value,note:$("#rq-n").value.trim()};
  }
  try{await rawSet(`${RQP}/${id}`,rec);toast("管理者に送りました");
@@ -1946,7 +1950,9 @@ async function sendReq(){
  catch(e){toast("送れませんでした："+(e&&e.message||e))}
 }
 function drawMine(el=$("#rq-mine"),evOnly=false){
- const mine=rqList().filter(r=>r.by===ME()&&(!evOnly||r.kind!=="ab")).sort((a,b)=>(b.at||0)-(a.at||0));
+ /* 送る画面では、時間割変更の希望のときだけ一覧を出す（行事は「行事を入れる」タブで見る） */
+ if(el.id==="rq-mine"&&!rqTk){el.innerHTML="";return}
+ const mine=rqList().filter(r=>r.by===ME()&&(evOnly?r.kind!=="ab":r.kind==="ab"&&!r.doc)).sort((a,b)=>(b.at||0)-(a.at||0));
  el.innerHTML=mine.length?`<label style="display:block;margin-top:18px;font-weight:bold">${evOnly?"自分が申請した行事":"自分が送ったもの"}（新しい順）</label>`+mine.map(r=>{
   const st=r.done?'<span class="st ok">管理者が確認済み</span>':'<span class="st">確認待ち</span>';
   const head=r.kind==="ab"?esc(r.cat||"")+"　"+esc(rqDate(r.date)):esc(r.title||"")+'<div class="rm">'+esc(rqDate(r.date))+'</div>';
@@ -2374,7 +2380,7 @@ async function approveReq(r,text){
  const t=String(text||"").trim(),dv=r.date;
  if(!t){toast("予定に入れる文が空です");return}
  if(!dv){toast("日にちが入っていません");return}
- const res=await askDispatch(t,`${+dv.slice(5,7)}月${+dv.slice(8,10)}日の行事として追加します（${r.by||""}さんからの依頼）`);
+ const res=await askDispatch(t,`${+dv.slice(5,7)}月${+dv.slice(8,10)}日の行事として追加します（${r.by||""}さんからの依頼）`,r.sch);
  if(!res)return;
  markUsed(t);
  const x=markPar(t,res.par),k=dv.slice(0,7),d=dv.slice(8,10);let ok;
