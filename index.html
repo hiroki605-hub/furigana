@@ -1920,7 +1920,7 @@ const rqList=()=>Object.entries(RQS).map(([id,v])=>({id,...v})).sort((a,b)=>(a.a
 const rqDate=d=>d?`${+d.slice(5,7)}月${+d.slice(8,10)}日（${WD[new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)).getDay()]}）`:"日にち未入力";
 const rqText=r=>String(r.title||"")+((r.period||r.place)?"("+[r.period,r.place].filter(Boolean).join("・")+")":"");
 const RQSCH={elem:"小学校",mid:"中学校",both:"小中どちらも"};
-const rqPending=()=>rqList().filter(r=>!r.done);
+const rqPending=()=>rqList().filter(r=>!r.done&&r.src!=="imp");
 let rqMode="ev";
 function rqSetMode(m){
  rqMode=m;$("#rq-m-ev").classList.toggle("on",m==="ev");$("#rq-m-ab").classList.toggle("on",m==="ab");
@@ -2755,7 +2755,22 @@ async function importTrips(){
    }
    await Promise.all(ps);done.push(`${SCHOOLS[sc]}${n}日分`);
   }
-  msg(`出張を更新しました（${done.join("、")}が変わりました${none?"・全員分":""}）`+(unknown.size?`。所属が分からず入れなかった人：${[...unknown].join("・")}`:""));
+
+  let abN=0,abMsg="";
+  try{
+   const want={},hs=t=>{let x=5381;for(const c of t)x=((x<<5)+x+c.charCodeAt(0))>>>0;return x.toString(36)},fD=`${fy0}-04-01`,tD=`${fy0+1}-03-31`;
+   (j.rows||[]).forEach(([d,nm,cat,tm,det])=>{
+    if(!String(cat||"").includes("出張"))return;
+    nm=sp(nm);const dk=String(d).replace(/\D/g,"");if(!nm||dk.length!==8)return;
+    const date=`${dk.slice(0,4)}-${dk.slice(4,6)}-${dk.slice(6,8)}`,tt=String(tm||"").trim(),st=/^\d{1,2}:\d{2}$/.test(tt)?pad(+tt.split(":")[0])+":"+tt.split(":")[1]:"",note=String(det||"").trim();
+    want["imp_"+dk+"_"+hs(nm+"|"+st+"|"+note)]={by:nm,kind:"ab",date,cat:"出張",allday:!st,st,en:"",period:"",note,src:"imp"};
+   });
+   const ps2=[];
+   Object.entries(RQS||{}).forEach(([k,v])=>{if(v&&v.src==="imp"&&v.date>=fD&&v.date<=tD&&!want[k]){ps2.push(rawSet(`${RQP}/${k}`,null));abN++}});
+   Object.entries(want).forEach(([k,r])=>{const o=(RQS||{})[k];if(o&&["date","cat","st","note","by"].every(f=>(o[f]||"")===(r[f]||"")))return;ps2.push(rawSet(`${RQP}/${k}`,{...(o||{}),...r,at:(o&&o.at)||Date.now()}));abN++});
+   await Promise.all(ps2);abMsg=`。届出の一覧：${abN}件を更新`;
+  }catch(e){abMsg="。（届出の一覧には入れられませんでした）"}
+  msg(`出張を更新しました（${done.join("、")}が変わりました${none?"・全員分":""}）${abMsg}`+(unknown.size?`。所属が分からず入れなかった人：${[...unknown].join("・")}`:""));
   if(tab==="view")renderView();
  }catch(e){msg("取り込めませんでした："+(e&&e.message||e))}
  finally{[$("#tr-go")].forEach(b=>b.disabled=false)}
