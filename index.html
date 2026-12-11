@@ -564,6 +564,22 @@ html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;pri
    <details style="margin-top:8px"><summary class="hint">②がうまくいかないとき（手で貼り付ける）</summary>
     <textarea id="tr-paste" rows="3" placeholder="ここにコピーした文字を貼り付けてから②を押す"></textarea></details>
   </div>
+  <h3>時間割変更の取り込み（授業変更 管理表）</h3>
+  <p class="hint">「授業変更 管理表」のスプレッドシートから、<b>今日以降</b>の分を「出張・年休」の一覧（届出の一覧・確認）に入れます。シートの反映状況が「済み」のものは、確認済みで入ります。</p>
+  <div class="popt"><label>取り込み用URL（授業変更用の Apps Script）</label><input id="jg-url" style="width:100%;font-size:14px"></div>
+  <div class="popt" style="background:#f1f7f4;border-radius:10px;padding:12px">
+   <b>更新のしかた（出張と同じ2ステップ）</b>
+   <ol style="margin:6px 0 10px 1.2em;padding:0;line-height:1.8">
+    <li>下の「① 授業変更データを開く」を押す → 新しいタブに文字が出ます → <b>Ctrl+A</b> のあと <b>Ctrl+C</b>（全部コピー）</li>
+    <li>このタブに戻って「② コピーしたデータで取り込み」を押す</li>
+   </ol>
+   <button class="bigbtn" id="jg-open" type="button">① 授業変更データを開く</button>
+   <button class="bigbtn" id="jg-go" type="button">② コピーしたデータで取り込み</button>
+   <span id="jg-msg" class="hint"></span>
+   <details style="margin-top:8px"><summary class="hint">②がうまくいかないとき（手で貼り付ける）</summary>
+    <textarea id="jg-paste" rows="3" placeholder="ここにコピーした文字を貼り付けてから②を押す"></textarea></details>
+  </div>
+  <p class="hint">合言葉は、上の出張で入れたものと同じものを使います（Apps Script の KEY にも同じ文字を入れてください）。</p>
   <div id="mig-box" hidden><h3>この端末のデータをクラウドへ移す</h3><p class="hint">この端末にだけ入っている行事データを、みんなで共有するクラウドへ1回だけ移します。</p><button class="bigbtn" id="mig" type="button">クラウドへ移す</button></div>
   </div>
  </div>
@@ -2015,10 +2031,10 @@ function renderAb(){
  const cnt={},pen={};all.forEach(r=>{const m=+r.date.slice(5,7);cnt[m]=(cnt[m]||0)+1;if(!r.done)pen[m]=(pen[m]||0)+1});
  const kindOf=r=>AB_KINDS.includes(r.cat)?r.cat:"その他";
  const month=all.filter(r=>+r.date.slice(5,7)===abM&&(!abDay||r.date===abDay)&&(!abOnly||!r.done));
- $("#ab-top").innerHTML=`<button id="ab-prev" type="button">◀</button><b style="font-size:18px">${abFy}年度</b><button id="ab-next" type="button">▶</button><label style="margin-left:14px;cursor:pointer"><input type="checkbox" id="ab-only" ${abOnly?"checked":""} style="width:18px;height:18px;vertical-align:-3px"> 未確認だけ表示</label><span style="margin-left:14px;white-space:nowrap"><b>日付で探す：</b><input type="date" id="ab-day" value="${abDay}" style="padding:6px;font-size:15px"> <button id="ab-today" type="button">本日</button>${abDay?` <button id="ab-dclr" type="button">✕ 解除</button>`:""}</span>`;
+ $("#ab-top").innerHTML=`<button id="ab-prev" type="button">◀</button><b style="font-size:18px">${abFy}年度</b><button id="ab-next" type="button">▶</button><label style="margin-left:14px;cursor:pointer"><input type="checkbox" id="ab-only" ${abOnly?"checked":""} style="width:18px;height:18px;vertical-align:-3px"> 未確認だけ表示</label><span style="margin-left:14px;white-space:nowrap"><b>日付で探す：</b><input type="date" id="ab-day" value="${abDay}" style="padding:6px;font-size:15px"> <button id="ab-today" type="button">本日</button>${abDay?` <button id="ab-dclr" type="button">✕ 解除</button>`:""}</span><span style="margin-left:auto;white-space:nowrap"><b>授業変更表：</b><button id="ab-jg1" type="button">① 開く</button> <button id="ab-jg2" type="button">② 取り込む</button></span>`;
  $("#ab-mon").innerHTML=AB_MONTHS.map(m=>`<button type="button" data-m="${m}" class="${m===abM?"on":""}">${m}月${pen[m]?`<span class="nb">${pen[m]}</span>`:""}</button>`).join("");
  $("#ab-prev").onclick=()=>{abDay="";abFy--;renderAb()};$("#ab-next").onclick=()=>{abDay="";abFy++;renderAb()};
- $("#ab-day").onchange=e=>{abDay=e.target.value||"";renderAb()};$("#ab-today").onclick=()=>{abDay=dToday();renderAb()};const dc=$("#ab-dclr");if(dc)dc.onclick=()=>{abDay="";renderAb()};
+ $("#ab-day").onchange=e=>{abDay=e.target.value||"";renderAb()};$("#ab-today").onclick=()=>{abDay=dToday();renderAb()};$("#ab-jg1").onclick=openJugyo;$("#ab-jg2").onclick=importJugyo;const dc=$("#ab-dclr");if(dc)dc.onclick=()=>{abDay="";renderAb()};
  $("#ab-only").onchange=e=>{abOnly=e.target.checked;renderAb()};
  $("#ab-mon").querySelectorAll("button").forEach(b=>b.onclick=()=>{abDay="";abM=+b.dataset.m;renderAb()});
  const key=r=>(abSort==="kind"?AB_KINDS.indexOf(kindOf(r)):0)+"|"+r.date+"|"+(r.st||"")+"|"+(r.by||"");
@@ -2665,7 +2681,7 @@ function refreshWho(){
  $("#adm-new").hidden=!useFb||!!ADMH;$("#adm-in").hidden=!useFb||!ADMH||adm;$("#adm-out").hidden=!useFb||!adm;
  let has=false;try{has=!!JSON.parse(lsGet("sc")||"{}")[ROOT]}catch(e){}
  $("#mig-box").hidden=!(useFb&&adm&&has);
- $("#tr-url").value=lsGet("trurl");$("#tr-key").value=lsGet("trkey");
+ $("#tr-url").value=lsGet("trurl");$("#tr-key").value=lsGet("trkey");$("#jg-url").value=lsGet("jgurl");
 }
 const SCHNAME={elem:"御所市立葛小学校",mid:"御所市立葛中学校"};
 let STAFF={};
@@ -2742,8 +2758,9 @@ async function importTrips(){
   for(const sc of targets){
    const text=dk=>Object.entries(by[sc][dk]||{}).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,ns])=>`${k}（${ns.join("・")}）`).join(SEP);
    let n=0;const ps=[];
-   for(const k of monthsOf(fy0)){
-    const[yy,mm]=k.split("-").map(Number),cur=await dbGet(`${ROOT}/${sc}/${k}`);
+   const MS=monthsOf(fy0),CURS=await Promise.all(MS.map(k=>dbGet(`${ROOT}/${sc}/${k}`)));
+   for(const[mi,k]of MS.entries()){
+    const[yy,mm]=k.split("-").map(Number),cur=CURS[mi];
     for(let d=1;d<=dim(yy,mm);d++){
      const dd=pad(d),x=cur[dd]||{},nt=text(`${yy}${pad(mm)}${dd}`);
      if((x.kx||"")===nt)continue;
@@ -2775,8 +2792,54 @@ async function importTrips(){
  }catch(e){msg("取り込めませんでした："+(e&&e.message||e))}
  finally{[$("#tr-go")].forEach(b=>b.disabled=false)}
 }
+
+/* ---- 授業変更 管理表（スプレッドシート）から、今日以降の分を「出張・年休」の一覧へ取り込む ---- */
+function openJugyo(){
+ const el=$("#jg-url"),u=((el&&el.value)||lsGet("jgurl")||"").trim();
+ if(!u){toast("先に「設定」で、授業変更の取り込み用URLを入れてください");setTab("set");return}
+ lsSet("jgurl",u);
+ window.open(u+(u.includes("?")?"&":"?")+"key="+encodeURIComponent(lsGet("trkey")),"_blank");
+}
+async function importJugyo(){
+ if(!isAdmin()){toast("授業変更の取り込みは、管理者だけができます");return}
+ const msg=t=>{const e=$("#jg-msg");if(e)e.textContent=t;toast(t)};
+ const ex=t=>{t=String(t||"");const a=t.indexOf('{"tk"'),b=t.lastIndexOf("}");return a>=0&&b>a?t.slice(a,b+1):""};
+ const url=lsGet("jgurl");
+ let pasted="";try{pasted=ex(await navigator.clipboard.readText())}catch(e){}
+ if(!pasted)pasted=ex(($("#jg-paste")||{}).value);
+ if(!pasted&&(!url||url.includes("/a/macros/"))){msg("先に「① 授業変更データを開く」で出た文字を Ctrl+A → Ctrl+C でコピーしてから、②を押してください（出張のデータではなく、授業変更のデータです）");return}
+ const fromD=dToday(),from=fromD.replace(/-/g,""),btns=[$("#jg-go"),$("#ab-jg2")].filter(Boolean);
+ btns.forEach(b=>b.disabled=true);msg("授業変更データを読み込み中…");
+ try{
+  const j=pasted?JSON.parse(pasted):await(await fetch(url+(url.includes("?")?"&":"?")+"key="+encodeURIComponent(lsGet("trkey"))+"&from="+from)).json();
+  if(j.error)throw new Error(j.error);
+  const hs=t=>{let x=5381;for(const c of t)x=((x<<5)+x+c.charCodeAt(0))>>>0;return x.toString(36)};
+  const CATS=["出張","年休","特休","代休","時間割変更"],tm=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||"").trim());return m?pad(+m[1])+":"+m[2]:""};
+  const want={};
+  (j.tk||[]).forEach(([d,nm,cat,st,en,all,per,stt])=>{
+   const dk=String(d).replace(/\D/g,"");if(dk.length!==8)return;
+   const date=`${dk.slice(0,4)}-${dk.slice(4,6)}-${dk.slice(6,8)}`;if(date<fromD)return;   /* 今日より前は入れない */
+   nm=String(nm||"").replace(/[\s　]/g,"");if(!nm)return;
+   cat=String(cat||"").trim();const c0=CATS.find(x=>cat.includes(x))||cat||"時間割変更";
+   st=tm(st);en=tm(en);per=String(per||"").replace(/[\s　]/g,"").replace(/[～~]/g,"〜");
+   const base=`tk_${dk}_${hs(nm+"|"+c0)}`;let k=base,n=1;while(want[k]){n++;k=base+"_"+n}   /* 同じ人・同じ日・同じ区分が2行あっても別々に入れる */
+   want[k]={rec:{by:nm,kind:"ab",date,cat:c0,allday:!!all||(!st&&!en&&!per),st,en,period:per,note:"授業変更管理表より",src:"tk"},fin:/済/.test(String(stt||""))};
+  });
+  const ps=[];let nA=0,nU=0,nD=0;
+  Object.entries(want).forEach(([k,{rec,fin}])=>{
+   const o=(RQS||{})[k],need=fin&&!(o&&o.done);
+   if(o&&!need&&["date","cat","st","en","period","note","by"].every(f=>(o[f]||"")===(rec[f]||""))&&!!o.allday===!!rec.allday)return;
+   const nv={...(o||{}),...rec,at:(o&&o.at)||Date.now()};if(need)nv.done=Date.now();
+   ps.push(rawSet(`${RQP}/${k}`,nv));if(o)nU++;else nA++;
+  });
+  Object.entries(RQS||{}).forEach(([k,v])=>{if(v&&v.src==="tk"&&v.date>=fromD&&!want[k]){ps.push(rawSet(`${RQP}/${k}`,null));nD++}});   /* シートから消えたものは、今日以降の分だけ外す */
+  await Promise.all(ps);
+  msg(`授業変更を取り込みました（今日以降 ${Object.keys(want).length}件：追加${nA}・更新${nU}・削除${nD}）`);
+ }catch(e){msg("取り込めませんでした："+(e&&e.message||e))}
+ finally{btns.forEach(b=>b.disabled=false)}
+}
 {const c=$("#kxshow");c.checked=KXSHOW();c.onchange=()=>{lsSet("kxhide",c.checked?"":"1");fill()}}
-$("#tr-go").onclick=importTrips;
+$("#tr-go").onclick=importTrips;$("#jg-go").onclick=importJugyo;$("#jg-open").onclick=openJugyo;$("#jg-url").addEventListener("change",e=>lsSet("jgurl",e.target.value.trim()));
 $("#tr-open").onclick=()=>{const u=($("#tr-url").value||"").trim(),k=$("#tr-key").value;if(!u){toast("取り込み用URLを入れてください");return}lsSet("trurl",u);lsSet("trkey",k);window.open(u+(u.includes("?")?"&":"?")+"key="+encodeURIComponent(k),"_blank")};
 
 subscribe();rqSub();
