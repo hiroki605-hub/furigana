@@ -347,8 +347,7 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
 .page .bk.vedit textarea:focus{background:#fff}
 #pstick{padding:2px 0 4px;border-bottom:1px solid var(--line);box-shadow:0 3px 5px -4px rgba(0,0,0,.3)}
 #pstick .prow{margin:5px 0}
-#po-month,#po-fy{display:inline-flex;align-items:center;gap:6px}#po-month[hidden],#po-fy[hidden]{display:none}
-#po-month button,#po-fy button{font:inherit;font-size:16px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+
 .pq-l{font-size:13px;font-weight:bold;color:var(--mut);min-width:34px}
 #pk-q{align-items:center}#pk-q .gl,.audb{font-size:12px;font-weight:bold;color:#fff;background:var(--ac);padding:3px 9px;border-radius:4px}#pk-q .gl{margin-left:4px}#pk-q .gl.par,.audb.par{background:#c4661f}
 .seg button[data-v=parentM],.seg button[data-v=annParent]{border-color:#e3b48f;background:#fff7ef}.seg button[data-v=parentM].on,.seg button[data-v=annParent].on{background:#c4661f;border-color:#c4661f;color:#fff}
@@ -470,14 +469,7 @@ summary{padding:2px 0}
 #ab-sum .abf label input{width:15px;height:15px;accent-color:var(--ac)}
 #ab-sum .abf label span{font-size:11px}
 #ab-sum .abf button{padding:4px 12px;font-size:13px;border-radius:999px;border-color:var(--line);color:var(--mut)}
-/* 印刷タブの選択ボタンを「予定表を見る・直す」と同じ形に（印刷・PDFなどは別） */
-#pview #prow2{background:none;padding:0}
-#pview #pstick .pq-l{font-size:15px;color:var(--ink);min-width:auto;margin-right:4px}
-#pview #pstick #pk-q button,#pview #pstick #po-sch button,#pview #pstick #po-asc button,#pview #pstick #po-term button,#pview #pstick #po-aud button{font:inherit;font-size:14px;font-weight:normal;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:inherit}
-#pview #pstick #pk-q button.on,#pview #pstick #po-sch button.on,#pview #pstick #po-asc button.on,#pview #pstick #po-term button.on,#pview #pstick #po-aud button.on{background:var(--ac);border-color:var(--ac);color:#fff}
-#pview #pstick #pk-q button[data-v=parentM].on,#pview #pstick #pk-q button[data-v=annParent].on{background:#c4661f;border-color:#c4661f}
-#pview #pstick #po-month button,#pview #pstick #po-fy button,#pview #pstick #ver,#pview #pstick #pm{font:inherit;font-size:15px;font-weight:normal;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:#000}
-#pview #pstick #pm,#pview #pstick #ver{border-radius:8px}
+#pview .bar{gap:10px}#pview #pstick .bar .seg button{font-size:14px;padding:7px 12px}#psch[hidden],#po-fy[hidden],#po-month[hidden],#pschsw[hidden],#po-asc[hidden],#ver[hidden]{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -537,25 +529,23 @@ summary{padding:2px 0}
   <div id="mcols"></div>
  </div>
  <div id="pview" hidden>
-  <div class="pstep"><div class="pn">① 資料を選ぶ</div>
+  <div class="pstep" hidden><div class="pn">① 資料を選ぶ</div>
     <div id="pk">
      <div class="pgrp"><span class="pgl">会議用（職員）</span><span class="seg"><button data-v="staffM" class="on">月の予定表</button><button data-v="annStaff">年間行事計画表</button></span></div>
      <div class="pgrp"><span class="pgl">保護者用</span><span class="seg"><button data-v="parentM">下校時刻表（月）</button><button data-v="annParent">年間行事予定表</button></span></div>
      
     </div></div>
    <div id="pstick" class="stk">
-    <div class="prow">
-     <span class="pq-l">① 何を出す？</span><span id="pk-q" class="seg"><span class="gl">職員用</span><button data-v="staffM">月の予定表</button><button data-v="annStaff">年間行事計画表</button><span class="gl par">保護者用</span><button data-v="parentM">下校時刻表(月)</button><button data-v="annParent">年間行事予定表</button></span></div>
-    <div class="prow" id="prow2"><span class="pq-l">② 対象</span>
-     <span id="po-sch" class="seg"><button data-v="elem" class="on">小学校の資料</button><button data-v="mid">中学校の資料</button></span>
-     <span id="po-asc" class="seg"><button data-v="both" class="on">小中まとめ</button><button data-v="elem">小学校</button><button data-v="mid">中学校</button></span>
-     <span id="po-month"><button type="button" id="pmp" title="前の月">◀</button> <input type="month" id="pm"> <button type="button" id="pmn" title="次の月">▶</button></span>
-     <span id="po-fy"><button id="pfp">◀</button> <b id="pfl"></b> <button id="pfn">▶</button></span>
-     
-     <span id="po-term" class="seg"><button data-v="1" class="on">1学期</button><button data-v="2">2学期</button><button data-v="3">3学期</button></span>
-     <span id="po-aud" class="seg"><button data-v="s" class="on">職員用</button><button data-v="p">保護者用</button></span>
+    <div class="bar" style="padding-left:0">
+     <span class="seg" id="pmode"><button data-v="m" class="on">月ごと</button><button data-v="1">1学期</button><button data-v="2">2学期</button><button data-v="3">3学期</button><button data-v="0">年間</button></span>
+     <span id="po-month"><button id="pmp">◀</button> <input type="month" id="pm"> <button id="pmn">▶</button></span>
+     <span id="po-fy" hidden><button id="pfp">◀</button> <b id="pfl"></b> <button id="pfn">▶</button></span>
+     <span class="seg" id="paud"><button data-v="s" class="on">職員用</button><button data-v="p">保護者用</button></span>
      <select id="ver"><option value="確定版">確定版</option><option value="案">案</option><option value="">版の表示なし</option></select>
+     <button id="pref" title="最新の入力を読み込み直す">↻ 更新</button>
     </div>
+    <div class="bar" id="psch" style="padding:0 0 8px"><b style="font-size:15px" id="pschl">月の予定表の学校：</b><span class="seg schsw" id="pschsw"><button type="button" data-v="elem" class="on">小学校</button><button type="button" data-v="mid">中学校</button></span><span id="po-asc" class="seg"><button data-v="both" class="on">小中まとめ</button><button data-v="elem">小学校</button><button data-v="mid">中学校</button></span></div>
+    <div hidden><span id="pk-q"></span><span id="po-sch"></span><span id="po-term"></span><span id="po-aud"></span><span id="pk"></span></div>
     <div class="prow" id="pact"><button class="bigbtn pr" id="bp">🖨 印刷</button><button class="bigbtn" id="bpdf">PDF保存</button><button class="bigbtn" id="addbox" title="表の上に好きな文字を置けます">＋ 文字を足す</button><span id="pk-aud" class="audb"></span><span class="hint" id="pk-desc" style="margin:0"></span></div>
    </div>
    <div id="pvw"><div id="pvh"><div id="pvs"></div></div></div>
@@ -1325,7 +1315,7 @@ function setTab(t,m){
  const sf=f=>{try{f()}catch(e){console.error("setTab:",e)}};
  if(tab==="print")sf(()=>{
   if(prevTab==="view"){   /* 「予定表を見る」で開いていたものを、そのまま印刷の最初に出す */
-   const isM=vMode==="m";
+   const isM=vMode==="m";pMode=vMode;
    pDoc=isM?(vAud==="s"?"staffM":"parentM"):(vAud==="s"?"annStaff":"annParent");
    $("#pm").value=isM?vym:ym;
    if(!isM){pfy=vfy;pAsc="both";$("#po-asc").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v==="both"))}
@@ -1400,7 +1390,7 @@ const DOCS={
 const PAGE={A4P:{w:210,css:"210mm 297mm",n:"A4 縦"},B4L:{w:364,css:"364mm 257mm",n:"B4 横（1枚におさまるよう自動で縮めます）"}};
 const DEFFS={staffM:{title:14,head:9,body:9,foot:9},parentM:{title:13,head:8,body:8,foot:9},annStaff:{title:16,head:9,body:7,foot:8},annParent:{title:16,head:9,body:7,foot:8},list:{title:14,head:10,body:10,foot:9},times:{title:16,head:12,body:12,foot:10}};
 const PARTS=[["title","タイトル"],["head","見出し行"],["body","表の中の文字"],["foot","下の枠・備考"]];
-let pDoc="staffM",pAsc="both",pAud2="s",pTerm=1,pfy=fy,spart="title",boxes={},selBox=null,styles={},pvScale=1,boxOff=null,boxP="",rpTok=0;
+let pMode="m",pDoc="staffM",pAsc="both",pAud2="s",pTerm=1,pfy=fy,spart="title",boxes={},selBox=null,styles={},pvScale=1,boxOff=null,boxP="",rpTok=0;
 let styDoc=null;const SD=()=>styDoc||pDoc;const dkey=()=>SD()+(DOCS[SD()].sch?"_"+school:"");
 const stOf=part=>{const o=(styles[dkey()]||{})[part]||{};return{fs:o.fs||DEFFS[SD()][part],c:o.c||"#000000",b:o.b!==undefined?!!o.b:(part==="title"||part==="head"),u:!!o.u}};
 const S=part=>{const v=stOf(part);return `font-size:calc(${v.fs}pt*var(--k,1));color:${v.c};font-weight:${v.b?700:400};text-decoration:${v.u?"underline":"none"}`};
@@ -1608,7 +1598,7 @@ async function bTimes(){
  return HD(`${SCHOOLS[school]} 下校時刻表`,NAMES[school])+`<table class="fxt"><colgroup><col style="width:34mm">${G.map(()=>"<col>").join("")}<col style="width:62mm"></colgroup><thead><tr>${H("時間割")}${G.map(g=>H(g+"年")).join("")}${H("備考")}</tr></thead><tbody>${ks.map(k=>`<tr>${D(esc(PLAB[k]),"l")}${G.map(g=>D(auto(g,k))).join("")}${D(esc(PD[k]||""),"l")}</tr>`).join("")}</tbody></table>
  <div class="ft" style="${S("foot")}">最終下校時刻：${times.last||"17:00"}</div>`;
 }
-const BUILD={staffM:bStaffM,parentM:bParentM,annStaff:()=>bAnn(true),annParent:()=>bAnn(false),list:bList,times:bTimes};
+const BUILD={staffM:bStaffM,parentM:bParentM,annStaff:()=>bAnn(true,pAnnO()),annParent:()=>bAnn(false,pAnnO()),list:bList,times:bTimes};
 
 /* 月の表：その月でいちばん文字が多い行に合わせて、行の高さ（全行同じ）と、職員用は「研修・出張」欄の幅を自動で決める。
    文字は、読める大きさ（SMIN）で収まる高さを目指し、ページに収まらない分だけ縮める。 */
@@ -1639,7 +1629,7 @@ function scalePv(){
  const pg=$("#pg");if(!pg)return;const W=pg.offsetWidth,H=pg.offsetHeight,s=Math.min(1,($("#pvw").clientWidth-18)/W);
  pvScale=s;$("#pvs").style.transform=`scale(${s})`;$("#pvs").style.width=W+"px";$("#pvh").style.height=(H*s)+"px";$("#pvh").style.width=(W*s)+"px";
 }
-const bscope=()=>{const d=DOCS[pDoc];return d.month?$("#pm").value:pDoc==="list"?`${pfy}_${pTerm}_${pAud2}`:d.asc?`${pfy}_${pAsc}`:"base"};
+const bscope=()=>{const d=DOCS[pDoc];return d.month?$("#pm").value:pDoc==="list"?`${pfy}_${pTerm}_${pAud2}`:d.asc?`${pfy}_${pAsc}`+(pMode!=="m"&&+pMode?"_t"+pMode:""):"base"};
 function bindBoxPath(){
  const p=`${ROOT}/boxes/${dkey()}__${bscope()}`;if(p===boxP)return;
  boxP=p;selBox=null;if(boxOff)boxOff();
@@ -1675,8 +1665,13 @@ function fillStyleUI(){
  $("#sp").innerHTML=parts.map(([p,l])=>`<button type="button" data-v="${p}" class="${p===spart?"on":""}">${l}</button>`).join("");
  const v=stOf(spart);$("#st-fs").value=v.fs;$("#st-c").value=v.c;$("#st-b").checked=v.b;$("#st-u").checked=v.u;
 }
+function pAnnO(){const t=+pMode;if(pMode==="m"||!t)return{};return{ms:monthsOf(pfy).filter(k=>TERMS[t-1][2].includes(+k.slice(5))),label:TERMS[t-1][1]}}
 function showPo(){
+ if(DOCS[pDoc].month){pMode="m"}else if(pMode==="m")pMode="0";
+ {const pa=pDoc==="parentM"||pDoc==="annParent";document.querySelectorAll("#pmode button").forEach(b=>b.classList.toggle("on",b.dataset.v===pMode));document.querySelectorAll("#paud button").forEach(b=>b.classList.toggle("on",b.dataset.v===(pa?"p":"s")))}
  const d=DOCS[pDoc];
+ $("#pschsw").hidden=!d.month;$("#pschl").textContent=d.month?"月の予定表の学校：":"年間の表の学校：";
+ document.querySelectorAll("#po-asc button").forEach(b=>b.classList.toggle("on",b.dataset.v===pAsc));
  $("#po-sch").hidden=!d.sch;$("#po-sch").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===school));
  $("#po-month").hidden=!d.month;$("#po-fy").hidden=!d.fy;$("#po-asc").hidden=!d.asc;$("#po-term").hidden=!d.term;$("#po-aud").hidden=!d.aud;$("#ver").hidden=!d.ver;
  $("#pfl").textContent=`${pfy}年度`;
@@ -1687,6 +1682,8 @@ function showPo(){
 }
 function bindSeg(id,on){$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;$(id).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));on(b.dataset.v)}}
 $("#po-sch").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.v!==school)$("#t-"+b.dataset.v).click()};
+const pSet=()=>{const pa=$("#paud button.on").dataset.v==="p";pDoc=pMode==="m"?(pa?"parentM":"staffM"):(pa?"annParent":"annStaff");showPo()};
+bindSeg("#pmode",v=>{pMode=v;pSet()});bindSeg("#paud",()=>pSet());$("#pref").onclick=()=>showPo();
 bindSeg("#pk",v=>{pDoc=v;showPo()});bindSeg("#pk-q",v=>{pDoc=v;showPo()});bindSeg("#po-asc",v=>{pAsc=v;showPo()});bindSeg("#po-term",v=>{pTerm=+v;showPo()});bindSeg("#po-aud",v=>{pAud2=v;showPo()});
 $("#pm").onchange=showPo;$("#ver").onchange=renderPreview;
 $("#pmp").onclick=()=>{let[y,m]=($("#pm").value||ym).split("-").map(Number);m--;if(m<1){m=12;y--}$("#pm").value=y+"-"+pad(m);showPo()};$("#pmn").onclick=()=>{$("#pm").value=nextYm($("#pm").value||ym);showPo()};
@@ -1725,7 +1722,7 @@ function doPrintDoc(pdf){
  c.querySelectorAll(".hnd").forEach(x=>x.remove());c.querySelectorAll(".tt").forEach(t=>t.removeAttribute("contenteditable"));
  $("#pa").innerHTML="";$("#pa").appendChild(c);
  const d=DOCS[pDoc],old=document.title;
- document.title=d.t+(d.sch?"_"+SCHOOLS[school]:"")+"_"+(d.month?$("#pm").value:pfy+"年度");
+ document.title=d.t+(d.sch?"_"+SCHOOLS[school]:"")+"_"+(d.month?$("#pm").value:pfy+"年度"+(pMode!=="m"&&+pMode?"_"+TERMS[+pMode-1][1]:""));
  window.print();document.title=old;
 }
 $("#bp").onclick=()=>doPrintDoc(false);$("#bpdf").onclick=()=>doPrintDoc(true);
