@@ -447,6 +447,39 @@ summary{padding:2px 0}
 .seg button{border-radius:999px}
 #toast{border-radius:999px;padding:10px 22px}
 }
+@media screen{
+/* 届出一覧の上部をすっきり */
+#ab-top{gap:8px 12px;margin:6px 0}
+#ab-top>button{font-size:14px;padding:4px 11px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+#ab-top>b{font-size:17px!important;min-width:5.5em;text-align:center}
+#ab-top label{margin-left:4px!important;padding-left:14px;border-left:1px solid var(--line);font-size:14px;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+#ab-top label input{width:16px!important;height:16px!important;vertical-align:0!important;accent-color:var(--ac);margin:0}
+#ab-top>span{margin-left:4px!important;padding-left:14px;border-left:1px solid var(--line);display:inline-flex;align-items:center;gap:6px;font-size:14px}
+#ab-top>span b{font-weight:normal;color:var(--mut)}
+#ab-top>span input{font-size:14px!important;padding:4px 8px!important;border:1px solid var(--line)}
+#ab-top>span button{font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+#ab-mon{display:flex;flex-wrap:wrap;gap:2px;width:max-content;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;margin:8px 0}
+#ab-mon button{border:0;border-radius:8px;padding:6px 12px;font-size:14px;color:var(--ink);background:transparent}
+#ab-mon button:not(.on):hover{background:#eef5f2}
+#ab-mon button.on{background:var(--ac);color:#fff;font-weight:bold}
+#ab-mon .nb{font-size:11px;min-width:16px;line-height:17px;padding:0 4px;font-weight:normal}
+#ab-sum .abf{gap:6px;margin:6px 0;font-size:14px}
+#ab-sum .abf>b{font-weight:normal;color:var(--mut);font-size:13px;min-width:7em}
+#ab-sum .abf label{padding:4px 11px;gap:5px;border:1px solid var(--line)!important;border-radius:999px;color:var(--ink)}
+#ab-sum .abf label:has(input:checked){background:#eef5f2;border-color:var(--ac)!important;color:var(--ac)}
+#ab-sum .abf label input{width:15px;height:15px;accent-color:var(--ac)}
+#ab-sum .abf label span{font-size:11px}
+#ab-sum .abf button{padding:4px 12px;font-size:13px;border-radius:999px;border-color:var(--line);color:var(--mut)}
+/* 印刷タブの選択ボタンを「予定表を見る」と同じ形に（印刷・PDFは別） */
+#pview #pstick .prow:not(#pact) button,#pview #pstick select{font:inherit;font-size:15px;font-weight:normal;padding:6px 10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+#pview #pstick .seg button{border-radius:999px;padding:6px 14px}
+#pview #pstick .seg button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+#pview #pstick .seg button[data-v=parentM].on,#pview #pstick .seg button[data-v=annParent].on{background:#c4661f;border-color:#c4661f}
+#pview #pstick #po-month button,#pview #pstick #po-fy button{border-radius:6px}
+#pview #pstick input[type=month]{font-size:15px;padding:6px 10px}
+#pview #prow2{background:none;padding:0}
+#pview #pstick .pq-l{font-size:15px;color:var(--ink);min-width:auto;margin-right:4px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <style id="pgcss"></style>
