@@ -347,6 +347,8 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
 .page .bk.vedit textarea:focus{background:#fff}
 #pstick{padding:2px 0 4px;border-bottom:1px solid var(--line);box-shadow:0 3px 5px -4px rgba(0,0,0,.3)}
 #pstick .prow{margin:5px 0}
+#po-month,#po-fy{display:inline-flex;align-items:center;gap:6px}#po-month[hidden],#po-fy[hidden]{display:none}
+#po-month button,#po-fy button{font:inherit;font-size:16px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
 .pq-l{font-size:13px;font-weight:bold;color:var(--mut);min-width:34px}
 #pk-q{align-items:center}#pk-q .gl,.audb{font-size:12px;font-weight:bold;color:#fff;background:var(--ac);padding:3px 9px;border-radius:4px}#pk-q .gl{margin-left:4px}#pk-q .gl.par,.audb.par{background:#c4661f}
 .seg button[data-v=parentM],.seg button[data-v=annParent]{border-color:#e3b48f;background:#fff7ef}.seg button[data-v=parentM].on,.seg button[data-v=annParent].on{background:#c4661f;border-color:#c4661f;color:#fff}
@@ -515,7 +517,7 @@ summary{padding:2px 0}
     <div class="prow" id="prow2"><span class="pq-l">② 対象</span>
      <span id="po-sch" class="seg"><button data-v="elem" class="on">小学校の資料</button><button data-v="mid">中学校の資料</button></span>
      <span id="po-asc" class="seg"><button data-v="both" class="on">小中まとめ</button><button data-v="elem">小学校</button><button data-v="mid">中学校</button></span>
-     <span id="po-month"><input type="month" id="pm"></span>
+     <span id="po-month"><button type="button" id="pmp" title="前の月">◀</button> <input type="month" id="pm"> <button type="button" id="pmn" title="次の月">▶</button></span>
      <span id="po-fy"><button id="pfp">◀</button> <b id="pfl"></b> <button id="pfn">▶</button></span>
      
      <span id="po-term" class="seg"><button data-v="1" class="on">1学期</button><button data-v="2">2学期</button><button data-v="3">3学期</button></span>
@@ -1273,7 +1275,7 @@ const GUIDE={
  "set":"下校時刻の基準・最終下校時刻・年間行事の取り込みなどの設定です。"};
 const TGRP={in:"ev",view:"ev",print:"ev",doc:"tr",ab:"tr"},lastTab={ev:"in",tr:"doc"};
 function setTab(t,m){
- if(t)tab=t;if(m)sub=m;
+ const prevTab=tab;if(t)tab=t;if(m)sub=m;
  if(tab==="ab"&&!isAdmin())tab="in";
  const tg=TGRP[tab];if(tg)lastTab[tg]=tab;
  document.querySelectorAll("#tabs button[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
@@ -1289,7 +1291,14 @@ function setTab(t,m){
  if(aV)annSub();else{asubs.forEach(f=>f());asubs=[]}
  styDoc=null;
  const sf=f=>{try{f()}catch(e){console.error("setTab:",e)}};
- if(tab==="print")sf(()=>{$("#pm").value=ym;showPo()});
+ if(tab==="print")sf(()=>{
+  if(prevTab==="view"){   /* 「予定表を見る」で開いていたものを、そのまま印刷の最初に出す */
+   const isM=vMode==="m";
+   pDoc=isM?(vAud==="s"?"staffM":"parentM"):(vAud==="s"?"annStaff":"annParent");
+   $("#pm").value=isM?vym:ym;
+   if(!isM){pfy=vfy;pAsc="both";$("#po-asc").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v==="both"))}
+  }else $("#pm").value=ym;
+  showPo()});
  if(tab==="view")sf(renderView);
  if(tab==="ab")sf(renderAb);
  if(tab==="doc")sf(renderDoc);
@@ -1648,6 +1657,7 @@ function bindSeg(id,on){$(id).onclick=e=>{const b=e.target.closest("button");if(
 $("#po-sch").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.v!==school)$("#t-"+b.dataset.v).click()};
 bindSeg("#pk",v=>{pDoc=v;showPo()});bindSeg("#pk-q",v=>{pDoc=v;showPo()});bindSeg("#po-asc",v=>{pAsc=v;showPo()});bindSeg("#po-term",v=>{pTerm=+v;showPo()});bindSeg("#po-aud",v=>{pAud2=v;showPo()});
 $("#pm").onchange=showPo;$("#ver").onchange=renderPreview;
+$("#pmp").onclick=()=>{let[y,m]=($("#pm").value||ym).split("-").map(Number);m--;if(m<1){m=12;y--}$("#pm").value=y+"-"+pad(m);showPo()};$("#pmn").onclick=()=>{$("#pm").value=nextYm($("#pm").value||ym);showPo()};
 $("#pfp").onclick=()=>{pfy--;showPo()};$("#pfn").onclick=()=>{pfy++;showPo()};
 /* 文字の設定（書類ごと） */
 $("#sp").onclick=e=>{const b=e.target.closest("button");if(b){spart=b.dataset.v;fillStyleUI()}};
