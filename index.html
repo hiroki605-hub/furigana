@@ -470,15 +470,14 @@ summary{padding:2px 0}
 #ab-sum .abf label input{width:15px;height:15px;accent-color:var(--ac)}
 #ab-sum .abf label span{font-size:11px}
 #ab-sum .abf button{padding:4px 12px;font-size:13px;border-radius:999px;border-color:var(--line);color:var(--mut)}
-/* 印刷タブの選択ボタンを「予定表を見る」と同じ形に（印刷・PDFは別） */
-#pview #pstick .prow:not(#pact) button,#pview #pstick select{font:inherit;font-size:15px;font-weight:normal;padding:6px 10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
-#pview #pstick .seg button{border-radius:999px;padding:6px 14px}
-#pview #pstick .seg button.on{background:var(--ac);border-color:var(--ac);color:#fff}
-#pview #pstick .seg button[data-v=parentM].on,#pview #pstick .seg button[data-v=annParent].on{background:#c4661f;border-color:#c4661f}
-#pview #pstick #po-month button,#pview #pstick #po-fy button{border-radius:6px}
-#pview #pstick input[type=month]{font-size:15px;padding:6px 10px}
+/* 印刷タブの選択ボタンを「予定表を見る・直す」と同じ形に（印刷・PDFなどは別） */
 #pview #prow2{background:none;padding:0}
 #pview #pstick .pq-l{font-size:15px;color:var(--ink);min-width:auto;margin-right:4px}
+#pview #pstick #pk-q button,#pview #pstick #po-sch button,#pview #pstick #po-asc button,#pview #pstick #po-term button,#pview #pstick #po-aud button{font:inherit;font-size:14px;font-weight:normal;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:inherit}
+#pview #pstick #pk-q button.on,#pview #pstick #po-sch button.on,#pview #pstick #po-asc button.on,#pview #pstick #po-term button.on,#pview #pstick #po-aud button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+#pview #pstick #pk-q button[data-v=parentM].on,#pview #pstick #pk-q button[data-v=annParent].on{background:#c4661f;border-color:#c4661f}
+#pview #pstick #po-month button,#pview #pstick #po-fy button,#pview #pstick #ver,#pview #pstick #pm{font:inherit;font-size:15px;font-weight:normal;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:#000}
+#pview #pstick #pm,#pview #pstick #ver{border-radius:8px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
