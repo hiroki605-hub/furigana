@@ -2002,7 +2002,7 @@ function drawInbox(){
  });
 }
 /* ---- 出張・年休の確認（月ごと）：管理者用 ---- */
-let abFy=null,abM=null,abOnly=false;
+let abFy=null,abM=null,abOnly=false,abDay="";
 const AB_KINDS=["出張","年休","特休","代休","時間割変更","その他"],abHide=new Set();let abSort="date";
 const AB_MONTHS=[4,5,6,7,8,9,10,11,12,1,2,3];
 const abFyOf=d=>{const y=+d.slice(0,4),m=+d.slice(5,7);return m>=4?y:y-1};
@@ -2010,20 +2010,22 @@ const abDate=d=>{const y=+d.slice(0,4),m=+d.slice(5,7),dd=+d.slice(8,10);return 
 function renderAb(){
  if(tab!=="ab")return;
  if(abFy===null){const n=new Date(),m=n.getMonth()+1;abFy=m>=4?n.getFullYear():n.getFullYear()-1;abM=m}
+ if(abDay){abFy=abFyOf(abDay);abM=+abDay.slice(5,7)}
  const all=rqList().filter(r=>r.kind==="ab"&&r.date&&abFyOf(r.date)===abFy);
  const cnt={},pen={};all.forEach(r=>{const m=+r.date.slice(5,7);cnt[m]=(cnt[m]||0)+1;if(!r.done)pen[m]=(pen[m]||0)+1});
  const kindOf=r=>AB_KINDS.includes(r.cat)?r.cat:"その他";
- const month=all.filter(r=>+r.date.slice(5,7)===abM&&(!abOnly||!r.done));
- $("#ab-top").innerHTML=`<button id="ab-prev" type="button">◀</button><b style="font-size:18px">${abFy}年度</b><button id="ab-next" type="button">▶</button><label style="margin-left:14px;cursor:pointer"><input type="checkbox" id="ab-only" ${abOnly?"checked":""} style="width:18px;height:18px;vertical-align:-3px"> 未確認だけ表示</label>`;
+ const month=all.filter(r=>+r.date.slice(5,7)===abM&&(!abDay||r.date===abDay)&&(!abOnly||!r.done));
+ $("#ab-top").innerHTML=`<button id="ab-prev" type="button">◀</button><b style="font-size:18px">${abFy}年度</b><button id="ab-next" type="button">▶</button><label style="margin-left:14px;cursor:pointer"><input type="checkbox" id="ab-only" ${abOnly?"checked":""} style="width:18px;height:18px;vertical-align:-3px"> 未確認だけ表示</label><span style="margin-left:14px;white-space:nowrap"><b>日付で探す：</b><input type="date" id="ab-day" value="${abDay}" style="padding:6px;font-size:15px"> <button id="ab-today" type="button">本日</button>${abDay?` <button id="ab-dclr" type="button">✕ 解除</button>`:""}</span>`;
  $("#ab-mon").innerHTML=AB_MONTHS.map(m=>`<button type="button" data-m="${m}" class="${m===abM?"on":""}">${m}月${pen[m]?`<span class="nb">${pen[m]}</span>`:""}</button>`).join("");
- $("#ab-prev").onclick=()=>{abFy--;renderAb()};$("#ab-next").onclick=()=>{abFy++;renderAb()};
+ $("#ab-prev").onclick=()=>{abDay="";abFy--;renderAb()};$("#ab-next").onclick=()=>{abDay="";abFy++;renderAb()};
+ $("#ab-day").onchange=e=>{abDay=e.target.value||"";renderAb()};$("#ab-today").onclick=()=>{abDay=dToday();renderAb()};const dc=$("#ab-dclr");if(dc)dc.onclick=()=>{abDay="";renderAb()};
  $("#ab-only").onchange=e=>{abOnly=e.target.checked;renderAb()};
- $("#ab-mon").querySelectorAll("button").forEach(b=>b.onclick=()=>{abM=+b.dataset.m;renderAb()});
+ $("#ab-mon").querySelectorAll("button").forEach(b=>b.onclick=()=>{abDay="";abM=+b.dataset.m;renderAb()});
  const key=r=>(abSort==="kind"?AB_KINDS.indexOf(kindOf(r)):0)+"|"+r.date+"|"+(r.st||"")+"|"+(r.by||"");
  const rows=month.filter(r=>!abHide.has(kindOf(r))).sort((a,b)=>key(a)<key(b)?-1:key(a)>key(b)?1:(a.at||0)-(b.at||0));
  $("#ab-sum").innerHTML=`<div class="abf"><b>表示する区分：</b>${AB_KINDS.map(k=>`<label><input type="checkbox" data-k="${k}"${abHide.has(k)?"":" checked"}> ${k}<span>${month.filter(r=>kindOf(r)===k).length}</span></label>`).join("")}<button type="button" id="ab-allk">すべて表示</button></div>
  <div class="abf"><b>並び順：</b><label><input type="radio" name="ab-sort" value="date"${abSort==="date"?" checked":""}> 日付順</label><label><input type="radio" name="ab-sort" value="kind"${abSort==="kind"?" checked":""}> 区分ごと（出張→年休→…）</label></div>
- <div style="margin:6px 0">${abM}月：${cnt[abM]||0}件${pen[abM]?`（未確認 ${pen[abM]}件）`:""}／表示中 ${rows.length}件</div>`;
+ <div style="margin:6px 0">${abDay?abDate(abDay)+" の連絡":abM+"月"}：${abDay?month.length:(cnt[abM]||0)}件${!abDay&&pen[abM]?`（未確認 ${pen[abM]}件）`:""}／表示中 ${rows.length}件</div>`;
  $("#ab-sum").querySelectorAll("input[data-k]").forEach(c=>c.onchange=()=>{c.checked?abHide.delete(c.dataset.k):abHide.add(c.dataset.k);renderAb()});
  $("#ab-allk").onclick=()=>{abHide.clear();renderAb()};
  $("#ab-sum").querySelectorAll('[name="ab-sort"]').forEach(c=>c.onchange=()=>{abSort=c.value;renderAb()});
@@ -2036,7 +2038,7 @@ function renderAb(){
   const time=r.allday?"終日":(r.st||r.en)?`${r.st||""}〜${r.en||""}`:"—";
   body+=`<tr data-id="${esc(r.id)}" class="${first?"abd":""}${r.done?" done":""}"><td>${esc(abDate(r.date))}</td><td>${esc(r.by||"")}</td><td><span class="abc c${AB_KINDS.indexOf(k)}">${esc(r.cat||"その他")}</span></td><td>${esc(time)}</td><td class="pr">${none?'<span class="no">変更なし</span>':esc(r.period||"—")}</td><td class="l">${esc(note)}</td><td><button type="button" data-a="tg" class="${r.done?"ok":"ng"}">${r.done?"済み":"未確認"}</button></td><td><button type="button" data-a="del">削除</button></td></tr>`;
  });
- tb.innerHTML='<thead><tr><th>日付</th><th>名前</th><th>区分</th><th>時間</th><th>授業を入れない時限</th><th>メモ</th><th>反映状況</th><th></th></tr></thead><tbody>'+(body||`<tr><td colspan="8" style="padding:22px;color:var(--mut)">${month.length?"選んだ区分の連絡はありません。":"この月の連絡は、まだありません。"}</td></tr>`)+'</tbody>';
+ tb.innerHTML='<thead><tr><th>日付</th><th>名前</th><th>区分</th><th>時間</th><th>授業を入れない時限</th><th>メモ</th><th>反映状況</th><th></th></tr></thead><tbody>'+(body||`<tr><td colspan="8" style="padding:22px;color:var(--mut)">${month.length?"選んだ区分の連絡はありません。":abDay?"この日の連絡は、ありません。":"この月の連絡は、まだありません。"}</td></tr>`)+'</tbody>';
  tb.querySelectorAll("tr[data-id]").forEach(tr=>{
   const r=RQS[tr.dataset.id];if(!r)return;const rr={id:tr.dataset.id,...r};
   tr.querySelector('[data-a="tg"]').onclick=async()=>{
