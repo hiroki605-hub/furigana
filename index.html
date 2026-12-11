@@ -422,6 +422,31 @@ html,body,.page,.page *,#pa,#pa *{-webkit-print-color-adjust:exact!important;pri
 .abc.c0{background:#d6e8ff}.abc.c1{background:#d9f2dc}.abc.c2{background:#ffe8c2}.abc.c3{background:#eadcff}.abc.c4{background:#ffd9e2}
 #na-mine{max-width:640px}#na-mine .rc{background:var(--card)}
 </style>
+<style id="polish">
+@media screen{
+body{-webkit-font-smoothing:antialiased;line-height:1.6}
+button,input,select,summary{transition:background .15s,border-color .15s,box-shadow .15s,color .15s}
+button:not(:disabled):hover{filter:brightness(.97)}
+.bigbtn:not(.pr):not(:disabled):hover,.hbtn:not(.hot):not(:disabled):hover{background:#eef5f2}
+.bigbtn.pr:not(:disabled):hover{filter:brightness(1.1)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 45%,transparent);outline-offset:2px}
+input,select,textarea{border-radius:8px!important}
+input:focus,select:focus,textarea:focus{border-color:var(--ac)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent);outline:none}
+input::placeholder,textarea::placeholder{color:#a7aeb5}
+.bigbtn{border-radius:10px;font-weight:bold;padding:10px 22px}
+.hbtn{border-radius:8px;min-height:32px}
+.dcard{border-radius:14px;padding:18px 20px;box-shadow:0 1px 3px rgba(29,43,58,.06)}
+.dcard label.dl{margin:16px 0 6px;color:var(--ink)}
+.dcard label.dl .hint{font-weight:normal}
+.hint{line-height:1.6}
+details{border-radius:10px}
+summary{padding:2px 0}
+.seg button{border-radius:999px}
+#toast{border-radius:999px;padding:10px 22px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 <style id="pgcss"></style>
 </head>
 <body>
@@ -2100,12 +2125,12 @@ function renderProf(){
  <label class="dl">職務の級（旅費級）<span class="hint">　出張伺いの「○」が自動で付きます</span></label>
  <div class="seg" id="dp-g">${["A","B","C"].map(g=>`<button type="button" data-g="${g}" class="${g===profG?"on":""}">${g}</button>`).join("")}</div>
   <label class="dl">いまの年休の残り<span class="hint">　年休届を作るときに、残りと今年使った分が出ます</span></label>
-  <div style="display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center"><input id="dp-nkd" type="number" min="0" step="1" inputmode="numeric" placeholder="例：12" value="${MYPROF.nkBase&&MYPROF.nkBase.days!=null?esc(MYPROF.nkBase.days):""}" style="width:80px"> 日 <input id="dp-nkh" type="number" min="0" step="0.25" inputmode="decimal" placeholder="例：3.5" value="${MYPROF.nkBase&&+MYPROF.nkBase.hours?esc(MYPROF.nkBase.hours):""}" style="width:80px"> 時間　<input id="dp-nkdt" type="date" value="${esc(MYPROF.nkBase&&MYPROF.nkBase.d||dToday())}" style="width:auto"> 時点</div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center"><input id="dp-nkd" type="number" min="0" step="1" inputmode="numeric" placeholder="例：12" value="${MYPROF.nkBase&&MYPROF.nkBase.days!=null?esc(MYPROF.nkBase.days):""}" style="width:96px"> 日 <input id="dp-nkh" type="number" min="0" step="0.25" inputmode="decimal" placeholder="例：3.5" value="${MYPROF.nkBase&&+MYPROF.nkBase.hours?esc(MYPROF.nkBase.hours):""}" style="width:96px"> 時間　<input id="dp-nkdt" type="date" value="${esc(MYPROF.nkBase&&MYPROF.nkBase.d||dToday())}" style="width:auto"> 時点</div>
   <div class="hint" style="margin-top:2px">1日＝7時間45分。この日より<b>あと</b>に出した年休届を、自動で引いていきます。年が変わって年休が増えたら入れ直してください。</div>
   <div style="margin-top:6px;font-size:14px">今年の数え方：<select id="dp-nkm" style="width:auto;font-size:14px;padding:3px"><option value="cal"${MYPROF.nkMode==="fy"?"":" selected"}>暦年（1〜12月）</option><option value="fy"${MYPROF.nkMode==="fy"?" selected":""}>年度（4〜3月）</option></select></div>
 <label class="dl">AI検索のキー（Gemini）<span class="hint">　入れると、出張伺いの用務先をAIが探してくれます。なくても使えます</span></label>
- <input id="dp-gm" value="${esc(MYPROF.gmkey||"")}" placeholder="コピーした長い文字を貼り付け（AIza… や AQ.… で始まります）" autocomplete="off" style="font-size:14px">
- <details style="margin-top:6px"><summary style="cursor:pointer;color:#2f6f5e;font-weight:bold">▶ キーの作り方（1回だけ・無料）</summary>
+ <div style="display:flex;gap:6px"><input id="dp-gm" type="password" value="${esc(MYPROF.gmkey||"")}" placeholder="コピーした長い文字を貼り付け（AIza… や AQ.… で始まります）" autocomplete="off" style="font-size:14px"><button type="button" class="hbtn" id="dp-gmv" style="white-space:nowrap">表示</button></div>
+ <details style="margin-top:6px"><summary style="cursor:pointer;color:#2f6f5e;font-weight:bold">キーの作り方（1回だけ・無料）</summary>
  <ol style="margin:6px 0 0;padding-left:22px;line-height:1.9;font-size:14px">
   <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="font-weight:bold">ここをクリック</a>して、Googleの画面を開きます（個人のGoogleアカウントでログイン。学校のアカウントで開けないときは個人のアカウントで）。</li>
   <li>「<b>APIキーを作成</b>」（英語なら「Create API key」）を押します。「同意しますか？」と出たら同意します。</li>
@@ -2113,9 +2138,10 @@ function renderProf(){
   <li>「APIキー」の欄の長い文字（<b>AIza…</b> や <b>AQ.…</b> で始まります）の横の、<b>コピーのマーク</b>を押します。</li>
   <li>この画面にもどり、上の枠をクリックして <b>Ctrl＋V</b> で貼り付け、下の「保存」を押します。</li>
  </ol><div class="hint" style="margin-top:4px">※キーは、パスワードのようなものです。他の人に教えないでください。自分の分だけで、ほかの先生には見えません。</div></details>
- <div style="margin-top:12px;display:flex;gap:8px"><button id="dp-save" class="bigbtn" type="button">保存</button>${ok?'<button id="dp-cancel" class="hbtn" type="button" style="font-size:15px;padding:8px 14px">やめる</button>':""}</div></div>`;
+ <div style="margin-top:12px;display:flex;gap:8px"><button id="dp-save" class="bigbtn pr" type="button">保存して閉じる</button>${ok?'<button id="dp-cancel" class="bigbtn" type="button">閉じる</button>':""}</div></div>`;
  $("#dp-job").onchange=e=>{$("#dp-job2").hidden=e.target.value!=="その他"};
  el.querySelectorAll("#dp-g button").forEach(b=>b.onclick=()=>{profG=b.dataset.g;el.querySelectorAll("#dp-g button").forEach(x=>x.classList.toggle("on",x===b))});
+ $("#dp-gmv").onclick=e=>{const i=$("#dp-gm"),h=i.type==="password";i.type=h?"text":"password";e.target.textContent=h?"隠す":"表示"};
  if(ok)$("#dp-cancel").onclick=()=>{profEdit=false;renderProf()};
  $("#dp-save").onclick=async()=>{
   const full=$("#dp-full").value.trim();if(!full){toast("氏名をフルネームで入れてください");$("#dp-full").focus();return}
@@ -2126,7 +2152,7 @@ function renderProf(){
    const np={...MYPROF,full,job,school:$("#dp-school").value.trim()||DEFSCH,grade:profG||"",nkMode:$("#dp-nkm").value};
    {const gk=$("#dp-gm").value.trim().replace(/\s+/g,"");if(gk&&!/^[0-9A-Za-z_.\-]{20,}$/.test(gk)){toast("AI検索のキーの形がちがいます。コピーした長い文字を、そのまま貼り付けてください（空にしてもOK）");return}if(gk)np.gmkey=gk;else delete np.gmkey}
    if(nd!==""||nh!=="")np.nkBase={d:$("#dp-nkdt").value||dToday(),days:nd===""?0:+nd,hours:nh===""?0:+nh};else delete np.nkBase;
-   try{await rawSet(`${ROOT}/profiles/${pkey()}`,np);profEdit=false;toast("保存しました")}
+   try{await rawSet(`${ROOT}/profiles/${pkey()}`,np);profEdit=false;renderProf();toast("保存しました")}
   catch(e){toast("保存できませんでした："+(e&&e.message||e))}
  };
 }
