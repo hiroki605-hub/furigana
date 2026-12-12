@@ -907,15 +907,16 @@ function shinroParse(fy,raw){
   if(t)SHINRO[y+"-"+pad(m)+"-"+pad(+e.day)]={t,l,n}})})}
 async function shinroLoad(fy,force){
  if(SHINRO_DONE.has(fy)&&!force)return;SHINRO_DONE.add(fy);const ck="shinro_"+fy;
- try{const r=await fetch(SHINRO_URL+encodeURIComponent("route-schedule-v3:"+fy)+".json");if(!r.ok)throw 0;const v=await r.json();
-  if(v){try{localStorage.setItem(ck,typeof v==="string"?v:JSON.stringify(v))}catch(e){}shinroParse(fy,v);return}}catch(e){}
+ try{const r=await fetch(SHINRO_URL+encodeURIComponent("route-schedule-v3:"+fy)+".json");if(!r.ok){SHINRO_ERR=r.status+(r.status===401||r.status===403?"（読む権限がありません）":"");throw 0}const v=await r.json();SHINRO_NODE[fy]=v?1:0;
+  if(v){try{localStorage.setItem(ck,typeof v==="string"?v:JSON.stringify(v))}catch(e){}shinroParse(fy,v);return}}catch(e){if(!SHINRO_ERR)SHINRO_ERR="ネットにつながっていません"}
  try{const c=localStorage.getItem(ck);if(c)shinroParse(fy,c)}catch(e){}}
-let shinroAt=0;
-async function shinroAll(force){
- if(force&&Date.now()-shinroAt<15000)return;shinroAt=Date.now();
+let shinroAt=0,SHINRO_ERR="";const SHINRO_NODE={};
+async function shinroAll(force,manual){
+ if(force&&!manual&&Date.now()-shinroAt<15000)return;shinroAt=Date.now();SHINRO_ERR="";
  const b=typeof fy==="number"?fy:(new Date().getMonth()>=3?new Date().getFullYear():new Date().getFullYear()-1);
  const before=JSON.stringify(SHINRO);await Promise.all([b-1,b,b+1].map(y=>shinroLoad(y,force)));
- if(JSON.stringify(SHINRO)!==before){try{if(tab==="view")renderView();else if(tab==="print")showPo();else if(tab==="in")build()}catch(e){}}}
+ if(manual||JSON.stringify(SHINRO)!==before){try{if(tab==="view")renderView();else if(tab==="print")showPo();else if(tab==="in")build()}catch(e){}}
+ if(manual){const n=Object.keys(SHINRO).length;toast(SHINRO_ERR?"進路日程を読み込めませんでした："+SHINRO_ERR:(Object.values(SHINRO_NODE).some(v=>v)?"進路日程を読み込みました（9年の変更あり："+n+"日分）":"進路日程のデータが見つかりません（進路日程ツールの右下が「☁ 同期済み」か確認してください）"))}}
 setTimeout(()=>shinroAll(),400);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)shinroAll(true)});
 /* getEv(年,月,日) → その日の行事（／で区切った1件ずつ）の配列。データが未読込なら null */
@@ -1735,7 +1736,7 @@ function showPo(){
 function bindSeg(id,on){$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;$(id).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));on(b.dataset.v)}}
 $("#po-sch").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.v!==school)$("#t-"+b.dataset.v).click()};
 const pSet=()=>{const pa=$("#paud button.on").dataset.v==="p";pDoc=pMode==="m"?(pa?"parentM":"staffM"):(pa?"annParent":"annStaff");showPo()};
-bindSeg("#pmode",v=>{pMode=v;pSet()});bindSeg("#paud",()=>pSet());$("#pref").onclick=()=>{shinroAll(true);showPo()};
+bindSeg("#pmode",v=>{pMode=v;pSet()});bindSeg("#paud",()=>pSet());$("#pref").onclick=()=>{shinroAll(true,true)};
 bindSeg("#pk",v=>{pDoc=v;showPo()});bindSeg("#pk-q",v=>{pDoc=v;showPo()});bindSeg("#po-asc",v=>{pAsc=v;showPo()});bindSeg("#po-term",v=>{pTerm=+v;showPo()});bindSeg("#po-aud",v=>{pAud2=v;showPo()});
 $("#pm").onchange=showPo;$("#ver").onchange=renderPreview;
 $("#pmp").onclick=()=>{let[y,m]=($("#pm").value||ym).split("-").map(Number);m--;if(m<1){m=12;y--}$("#pm").value=y+"-"+pad(m);showPo()};$("#pmn").onclick=()=>{$("#pm").value=nextYm($("#pm").value||ym);showPo()};
@@ -2022,7 +2023,7 @@ $("#vm").onchange=e=>e.target.value&&vgo(e.target.value);
 $("#vp").onclick=()=>{let[y,m]=vym.split("-").map(Number);m--;if(m<1){m=12;y--}vgo(y+"-"+pad(m))};
 $("#vn").onclick=()=>vgo(nextYm(vym));
 $("#vyp").onclick=()=>{vfy--;renderView()};$("#vyn").onclick=()=>{vfy++;renderView()};
-$("#vref").onclick=()=>{shinroAll(true);renderView()};
+$("#vref").onclick=()=>{shinroAll(true,true)};
 bindSeg("#vmode",v=>{vMode=v;renderView()});bindSeg("#vaud",v=>{vAud=v;renderView()});
 
 /* ---- 入力者の表示 ---- */
