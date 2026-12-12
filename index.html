@@ -592,6 +592,9 @@ summary{padding:2px 0}
   <h3>下校時刻の基準（いま選んでいる学校の分）</h3>
   <div id="tset"></div>
   <div class="popt"><label>最終下校時刻（保護者用のお知らせの下に出ます）</label><input type="time" id="last" style="width:130px;font-size:16px"></div>
+  <h3>9年の下校時刻の手入力を消す（2027年1月以降）</h3>
+  <p class="hint">中学校の1月以降で、9年だけ手で保存されている下校時刻を消して、進路日程ツールの内容（なければ通常の時間割）に戻します。7・8年や、行事・給食などは変わりません。押すと、消す日の一覧が出ます。</p>
+  <button class="bigbtn" id="g9clr" type="button">9年の手入力を探して消す</button> <span id="g9msg" class="hint"></span>
   <h3>年間行事の取り込み</h3>
   <p class="hint">PDFの年間計画の行事を、まとめて登録します（2026年度は小学校・中学校・共通に分けて、2027年度は共通として入ります）。同じ日に入っているものは上書きされます。</p>
   <button class="bigbtn" id="seedb">2026年度の行事を一括登録</button> <button class="bigbtn" id="seedb27">2027年度の行事を一括登録</button>
@@ -1072,7 +1075,7 @@ const shFor=(sch,p)=>{const a=AUTOCTX[sch]||{p:null,sh:[]};return p===(a.p||defP
 const indFor=(sch,p)=>{const a=AUTOCTX[sch]||{p:null,ind:[]};return p===(a.p||defPS(sch,AUTOCTX.w))?(a.ind||[]):[]};
 function edTimes(sch,p,o,sh,ind){
  sh=sh||[];ind=ind||[];
- $("#ed-g-"+sch).innerHTML=gradesOf(sch).map(g=>{const sg=sh.includes(g),ig=ind.includes(g),df=sg?SHIORI:ig?INDIV:autoS(TT[sch],g,p),tx=p==="x"||sg||ig;
+ $("#ed-g-"+sch).innerHTML=gradesOf(sch).map(g=>{const sg=sh.includes(g),ig=ind.includes(g),e9=(g===9&&sch==="mid"&&p!=="off"&&typeof edYm==="string"&&edDay!=null)?SHINRO[edYm+"-"+pad(+edDay)]:null,df=e9?e9.t:sg?SHIORI:ig?INDIV:autoS(TT[sch],g,p),tx=p==="x"||sg||ig||(!!e9&&!/^\d{1,2}:\d\d$/.test(e9.t));
   return `<label>${g}年<input type="${tx?"text":"time"}" ${p==="x"?'placeholder="例 13:30" ':''}data-g="${g}" data-def="${esc(df)}" value="${esc(o["g"+g]!==undefined?o["g"+g]:df)}"></label>`}).join("");
  updSum(sch);
  /* 「その他」は決まった時刻がないので、下校時刻の入力欄を開いて自由に入れられるようにする */
@@ -1815,6 +1818,23 @@ async function importSeed(auto,yr){
  await dbMulti(u);if(yr===2026)$("#seedbar").hidden=true;
  if(auto!==true)alert("登録しました（"+(Object.keys(u).length-1)+"日分）");
 }
+/* 9年の下校時刻の手入力（o.g9）を、2027年1月以降ぶんまとめて消す（「元に戻す」で全部もどせる） */
+$("#g9clr").onclick=async()=>{
+ const msg=$("#g9msg");msg.textContent="調べています…";
+ try{
+  const all=await dbGet(ROOT+"/mid"),hit=[];
+  Object.keys(all||{}).filter(k=>/^\d{4}-\d{2}$/.test(k)&&k>="2027-01").sort().forEach(k=>{
+   Object.keys(all[k]||{}).sort().forEach(dd=>{const r=all[k][dd];if(r&&r.o&&r.o.g9!==undefined)hit.push({k,dd,v:r.o.g9})})});
+  if(!hit.length){msg.textContent="手入力は見つかりませんでした（消すものはありません）";return}
+  const list=hit.map(h=>+h.k.slice(5)+"/"+(+h.dd)+"（9年："+h.v+"）").join("\n");
+  if(!confirm("次の"+hit.length+"日の、9年の下校時刻の手入力を消します。\n\n"+list+"\n\nよろしいですか？（上の「元に戻す」で取り消せます）")){msg.textContent="やめました";return}
+  UG=Date.now();let n=0;
+  try{for(const h of hit){const r=recOf(h.k,"mid",h.dd),o={...(r.o||{})};delete o.g9;
+   if(await patchDay(h.k,h.dd,{o:Object.keys(o).length?o:null},"mid"))n++}}finally{UG=null}
+  msg.textContent=n+"日ぶん消しました。進路日程の内容が自動で反映されます（反映されないときは「↻ 更新」）";
+  try{shinroAll(true,true)}catch(e){}
+ }catch(e){msg.textContent="できませんでした："+(e&&e.message||e)}
+};
 $("#seedb").onclick=()=>importSeed(false,2026);$("#seedb2").onclick=()=>importSeed(false,2026);$("#seedb27").onclick=()=>importSeed(false,2027);
 $("#seedx").onclick=()=>{$("#seedbar").hidden=true;try{localStorage.setItem("seedx","1")}catch(e){}};
 dbGet(ROOT+"/meta/seed2026").then(f=>{
