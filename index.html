@@ -889,10 +889,39 @@ function gradesIn(t){
  return[...set];
 }
 function dayNo(t){const s=NFKC(t);if(/最終日/.test(s))return 99;let m=s.match(/([1-3一二三])\s*日目/);if(!m)m=s.match(/(?:テスト|考査)\s*([1-3])(?![0-9日年学])/);if(!m)return null;return{"一":1,"二":2,"三":3}[m[1]]||+m[1]}
+/* ==== 進路日程作成ツールの「何時間（校時）」を、9年生の下校時刻・給食に自動で使う ====
+   ・進路日程作成ツールがクラウドに保存した日程を「読むだけ」で、そちらは書き換えません
+   ・校時が 0 → 自宅学習／3 → 12:25（給食×なら11:25）／4 → 13:25／5 → 14:55（水曜は14:25）／6 → 15:55
+   ・その曜日の標準（水曜5・ほか6）と同じ日は何もせず、いつもの自動判定に任せます */
+const SHINRO_URL="https://schedule-7db64-default-rtdb.asia-southeast1.firebasedatabase.app/shinro/",SHINRO={},SHINRO_DONE=new Set();
+const shinroFy=k=>{const y=+k.slice(0,4),m=+k.slice(5,7);return m>=4?y:y-1};
+function shinroT(n,l,wk){return n===0?HOME:n===3?(l==="×"?"11:25":"12:25"):n===4?"13:25":n===5?(wk===3?"14:25":"14:55"):n===6?"15:55":null}
+function shinroParse(fy,raw){
+ let sc;try{sc=typeof raw==="string"?JSON.parse(raw):raw}catch(e){return}
+ Object.keys(SHINRO).forEach(k=>{if(shinroFy(k)===fy)delete SHINRO[k]});
+ Object.keys(sc||{}).forEach(mk=>{const m=+mk;if(!(m>=1&&m<=12))return;(sc[mk]||[]).forEach(e=>{
+  if(!e||!e.day)return;const v=NFKC(e.time).replace(/[時間校限\s]/g,"");if(!/^[0-9]$/.test(v))return;
+  const n=+v,y=m>=4?fy:fy+1,wk=new Date(y,m-1,+e.day).getDay();
+  if(wk===0||wk===6||n===(wk===3?5:6))return;
+  const lr=NFKC(e.lunch),l=/[○〇◯]/.test(lr)?"○":/[×✕✖xX]/.test(lr)?"×":"",t=shinroT(n,l,wk);
+  if(t)SHINRO[y+"-"+pad(m)+"-"+pad(+e.day)]={t,l,n}})})}
+async function shinroLoad(fy,force){
+ if(SHINRO_DONE.has(fy)&&!force)return;SHINRO_DONE.add(fy);const ck="shinro_"+fy;
+ try{const r=await fetch(SHINRO_URL+encodeURIComponent("route-schedule-v3:"+fy)+".json");if(!r.ok)throw 0;const v=await r.json();
+  if(v){try{localStorage.setItem(ck,typeof v==="string"?v:JSON.stringify(v))}catch(e){}shinroParse(fy,v);return}}catch(e){}
+ try{const c=localStorage.getItem(ck);if(c)shinroParse(fy,c)}catch(e){}}
+let shinroAt=0;
+async function shinroAll(force){
+ if(force&&Date.now()-shinroAt<15000)return;shinroAt=Date.now();
+ const b=typeof fy==="number"?fy:(new Date().getMonth()>=3?new Date().getFullYear():new Date().getFullYear()-1);
+ const before=JSON.stringify(SHINRO);await Promise.all([b-1,b,b+1].map(y=>shinroLoad(y,force)));
+ if(JSON.stringify(SHINRO)!==before){try{if(tab==="view")renderView();else if(tab==="print")showPo();else if(tab==="in")build()}catch(e){}}}
+setTimeout(()=>shinroAll(),400);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)shinroAll(true)});
 /* getEv(年,月,日) → その日の行事（／で区切った1件ずつ）の配列。データが未読込なら null */
 function autoInfo(sch,y,m,d,getEv){
  const sg=getEv(y,m,d);if(!sg)return null;
- const G=gradesOf(sch),out={p:null,sh:[],ind:[],hm:[],hg:[]},hasT=(kind,t)=>!RX_SKIP.test(t)&&!RX_TESTNG.test(t)&&(kind==="mid"?RX_MID:RX_FIN).test(t);
+ const G=gradesOf(sch),out={p:null,sh:[],ind:[],hm:[],hg:[],g9:null},hasT=(kind,t)=>!RX_SKIP.test(t)&&!RX_TESTNG.test(t)&&(kind==="mid"?RX_MID:RX_FIN).test(t);
  for(const raw of sg){
   const t=plainT(raw);if(!t||RX_SKIP.test(t))continue;
   const so=schOf(t);if(so&&so!==sch)continue;
@@ -923,15 +952,16 @@ function autoInfo(sch,y,m,d,getEv){
   if(wk!==0&&wk!==6&&ex(sg)){let dt=new Date(y,m-1,d-1);while(dt.getDay()===0||dt.getDay()===6)dt=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()-1);
    if(!ex(getEv(dt.getFullYear(),dt.getMonth()+1,dt.getDate())))out.hm=[9]}}
  if(!out.p&&new Date(y,m-1,d).getDay()===3&&sg.map(plainT).some(t=>t&&!RX_SKIP.test(t)&&(!schOf(t)||schOf(t)===sch)&&RX_CLB.test(t)))out.p="w4";
+ if(sch==="mid"&&out.p!=="off"){const e=SHINRO[y+"-"+pad(m)+"-"+pad(d)];if(e)out.g9=e}
  return out;
 }
 const isManual=(sch,x,w)=>!!(x&&x.m)||!!(x&&x.p!==undefined&&x.p!==defPS(sch,w));
 function eff(sch,x,w,au){x=x||{};
- if(au&&/^t/.test(au.p||"")&&!x.m)return{p:au.p,sh:au.sh||[],ind:au.ind||[],hm:au.hm||[],hg:au.hg||[],auto:true};   /* テスト日は、画面で手で変えた日(m=1)以外は自動を優先 */
- if(isManual(sch,x,w))return{p:x.p!==undefined?x.p:defPS(sch,w),sh:[],ind:[],hm:[],hg:[],auto:false};
- const sh=(au&&au.sh)||[],ind=(au&&au.ind)||[],p=(au&&au.p)||defPS(sch,w),hm=(au&&au.hm)||[],hg=(au&&au.hg)||[];return{p,sh,ind,hm,hg,auto:!!(au&&(au.p||sh.length||ind.length||hm.length||hg.length))};
+ if(au&&/^t/.test(au.p||"")&&!x.m)return{p:au.p,sh:au.sh||[],ind:au.ind||[],hm:au.hm||[],hg:au.hg||[],g9:au.g9||null,auto:true};   /* テスト日は、画面で手で変えた日(m=1)以外は自動を優先 */
+ if(isManual(sch,x,w))return{p:x.p!==undefined?x.p:defPS(sch,w),sh:[],ind:[],hm:[],hg:[],g9:(au&&au.g9)||null,auto:!!(au&&au.g9)};
+ const sh=(au&&au.sh)||[],ind=(au&&au.ind)||[],p=(au&&au.p)||defPS(sch,w),hm=(au&&au.hm)||[],hg=(au&&au.hg)||[],g9=(au&&au.g9)||null;return{p,sh,ind,hm,hg,g9,auto:!!(au&&(au.p||sh.length||ind.length||hm.length||hg.length||g9))};
 }
-const effT=(T,x,g,ef)=>{const v=((x&&x.o)||{})["g"+g];return v!==undefined?v:((ef.hm||[]).includes(+g)?HOME:(ef.hg||[]).includes(+g)?defT(g,"h4"):ef.sh.includes(+g)?SHIORI:(ef.ind||[]).includes(+g)?INDIV:autoS(T,g,ef.p))};
+const effT=(T,x,g,ef)=>{const v=((x&&x.o)||{})["g"+g];return v!==undefined?v:((ef.g9&&+g===9&&!offP(ef.p))?ef.g9.t:(ef.hm||[]).includes(+g)?HOME:(ef.hg||[]).includes(+g)?defT(g,"h4"):ef.sh.includes(+g)?SHIORI:(ef.ind||[]).includes(+g)?INDIV:autoS(T,g,ef.p))};
 const mkGet=src=>(y,m,d)=>{const q=src[y+"-"+pad(m)];if(!q)return null;const dd=pad(d),c=q.c&&q.c[dd],r=q.r&&q.r[dd];return[...segs(c&&c.e),...segs(r&&r.e)]};
 const getEvD=sch=>(y,m,d)=>{const k=y+"-"+pad(m);if(!D[k])return null;const dd=pad(d),c=(D[k].c||{})[dd];return[...segs(c&&c.e),...segs(recOf(k,sch,dd).e)]};
 const autoD=(sch,k,dd)=>{const[y,m]=k.split("-").map(Number);return autoInfo(sch,y,m,+dd,getEvD(sch))};
@@ -1463,6 +1493,7 @@ function mealSet(sch,x,ef,T,gap){
  const base=mealOf(x,ef.p);
  return gradesOf(sch).map(g=>{
   if(x.l==="o"||x.l==="x"||offP(ef.p))return base;
+  if(ef.g9&&+g===9){const l=ef.g9.l;if(l==="○"||l==="×")return l;if(ef.g9.t===HOME)return "×"}
   if((ef.hg||[]).includes(+g))return "○";
   if(gap&&!MEAL_YES[ef.p])return "×";
   const v=effT(T,x,g,ef);
@@ -1704,7 +1735,7 @@ function showPo(){
 function bindSeg(id,on){$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;$(id).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));on(b.dataset.v)}}
 $("#po-sch").onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.v!==school)$("#t-"+b.dataset.v).click()};
 const pSet=()=>{const pa=$("#paud button.on").dataset.v==="p";pDoc=pMode==="m"?(pa?"parentM":"staffM"):(pa?"annParent":"annStaff");showPo()};
-bindSeg("#pmode",v=>{pMode=v;pSet()});bindSeg("#paud",()=>pSet());$("#pref").onclick=()=>showPo();
+bindSeg("#pmode",v=>{pMode=v;pSet()});bindSeg("#paud",()=>pSet());$("#pref").onclick=()=>{shinroAll(true);showPo()};
 bindSeg("#pk",v=>{pDoc=v;showPo()});bindSeg("#pk-q",v=>{pDoc=v;showPo()});bindSeg("#po-asc",v=>{pAsc=v;showPo()});bindSeg("#po-term",v=>{pTerm=+v;showPo()});bindSeg("#po-aud",v=>{pAud2=v;showPo()});
 $("#pm").onchange=showPo;$("#ver").onchange=renderPreview;
 $("#pmp").onclick=()=>{let[y,m]=($("#pm").value||ym).split("-").map(Number);m--;if(m<1){m=12;y--}$("#pm").value=y+"-"+pad(m);showPo()};$("#pmn").onclick=()=>{$("#pm").value=nextYm($("#pm").value||ym);showPo()};
@@ -1991,7 +2022,7 @@ $("#vm").onchange=e=>e.target.value&&vgo(e.target.value);
 $("#vp").onclick=()=>{let[y,m]=vym.split("-").map(Number);m--;if(m<1){m=12;y--}vgo(y+"-"+pad(m))};
 $("#vn").onclick=()=>vgo(nextYm(vym));
 $("#vyp").onclick=()=>{vfy--;renderView()};$("#vyn").onclick=()=>{vfy++;renderView()};
-$("#vref").onclick=renderView;
+$("#vref").onclick=()=>{shinroAll(true);renderView()};
 bindSeg("#vmode",v=>{vMode=v;renderView()});bindSeg("#vaud",v=>{vAud=v;renderView()});
 
 /* ---- 入力者の表示 ---- */
