@@ -286,7 +286,7 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
 #disp .dbtn{display:flex;gap:10px;margin-top:16px}
 #disp .dbtn button{flex:1;font:inherit;font-size:17px;padding:12px;border-radius:8px;border:1px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer}
 .nacard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0;max-width:640px}.nacard h3{margin:0 0 8px;font-size:18px}
-body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.vo #seedbar,body.vo #vview>p.hint,body.vo #vref{display:none!important}
+body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.vo #inbtn2,body.vo #seedbar,body.vo #vview>p.hint,body.vo #vref{display:none!important}
 .hbtn{font:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--ac);border-radius:6px;background:#fff;color:var(--ac);cursor:pointer}
 .hbtn.hot{background:#c0392b;border-color:#c0392b;color:#fff}
 .rqm{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:70;display:flex;align-items:center;justify-content:center;padding:12px}
@@ -481,7 +481,7 @@ summary{padding:2px 0}
 <header>
  <h1>行事予定 共有ツール</h1>
  <div class="tabs" style="display:none"><button id="t-elem" class="on">小学校</button><button id="t-mid">中学校</button></div>
- <span id="who"></span><button id="reqbtn" class="hbtn" type="button" hidden>📝 行事を追加（管理者へ）</button><button id="admbtn" class="hbtn" type="button" hidden>🔑 管理者</button><button id="inbtn" class="hbtn" type="button" hidden>📥 依頼（0）</button>
+ <span id="who"></span><button id="reqbtn" class="hbtn" type="button" hidden>📝 行事を追加（管理者へ）</button><button id="admbtn" class="hbtn" type="button" hidden>🔑 管理者</button><button id="inbtn" class="hbtn" type="button" hidden>📝 行事追加（0）</button><button id="inbtn2" class="hbtn" type="button" hidden>🔄 時間割変更（0）</button>
  <span id="st"></span>
 </header>
 <nav id="tabs">
@@ -2051,15 +2051,18 @@ function drawMine(el=$("#rq-mine"),evOnly=false){
  el.querySelectorAll("button[data-c]").forEach(b=>b.onclick=async()=>{if(!confirm("これを取り消しますか？"))return;try{await rawSet(`${RQP}/${b.dataset.c}`,null)}catch(e){toast("取り消せませんでした："+(e&&e.message||e))}});
 }
 async function rqDone(r){const{id,...v}=r;try{await rawSet(`${RQP}/${id}`,{...v,done:Date.now()})}catch(e){toast("更新できませんでした："+(e&&e.message||e));return false}return true}
+let inbK="ev";
 function drawInbox(){
- const L=rqPending(),el=$("#inb-list");
+ const L=rqPending().filter(r=>(r.kind==="ab")===(inbK==="tt")),el=$("#inb-list");
+ $("#inbm h4").textContent=inbK==="tt"?"🔄 時間割変更の依頼（出張・年休など）":"📝 行事追加の依頼";
+ $("#inbm .hint").textContent=inbK==="tt"?"出張・年休などの届けです。時間割を変更したら「変更した（確認済み）」を押してください。確認済みにしても、上の「出張・年休」タブに月ごとに残り、送った先生も履歴で見られます。":"先生から届いた行事の追加依頼です。「予定に追加する」で予定表に入ります。";
  el.innerHTML=L.length?L.map(r=>r.kind==="ab"?`<div class="rc" data-id="${esc(r.id)}"><div class="rm">${esc(r.by||"名前なし")}さん　${esc(rqDate(r.date))}</div>
 <div style="margin-top:4px"><b>🚌 ${esc(r.cat||"")}</b>　${esc(rqAbTime(r))}</div>${r.period?`<div class="rm" style="margin-top:4px">授業を入れない時限：${esc(r.period)}</div>`:""}${r.note?`<div class="rm" style="margin-top:4px">メモ：${esc(r.note)}</div>`:""}
 <div class="rr"><button type="button" class="pri" data-a="ok">変更した（確認済み）</button><button type="button" data-a="del">削除</button></div></div>`
  :`<div class="rc" data-id="${esc(r.id)}"><div class="rm">${esc(r.by||"名前なし")}さん　${esc(rqDate(r.date))}${r.sch?"　希望："+esc(RQSCH[r.sch]||""):""}</div>
 <div class="rm" style="margin-top:4px">${[r.period?"何時間目："+esc(r.period):"",r.place?"場所："+esc(r.place):""].filter(Boolean).join("　")}</div>${r.note?`<div class="rm" style="margin-top:4px">連絡事項：${esc(r.note)}</div>`:""}
 <label style="margin:8px 0 2px">予定に入れる文（直してもOK）</label><input class="ri-t" value="${esc(rqText(r))}">
-<div class="rr"><button type="button" class="pri" data-a="add">予定に追加する</button><button type="button" data-a="del">追加しない（削除）</button></div></div>`).join(""):'<p class="hint">いまのところ、依頼はありません。</p>';
+<div class="rr"><button type="button" class="pri" data-a="add">予定に追加する</button><button type="button" data-a="del">追加しない（削除）</button></div></div>`).join(""):`<p class="hint">いまのところ、${inbK==="tt"?"時間割変更":"行事追加"}の依頼はありません。</p>`;
  el.querySelectorAll(".rc").forEach(c=>{
   const r=RQS[c.dataset.id];if(!r)return;const rr={id:c.dataset.id,...r};
   const ad=c.querySelector('[data-a="add"]'),ok=c.querySelector('[data-a="ok"]');
@@ -2714,7 +2717,7 @@ async function approveReq(r,text){
 }
 $("#rq-m-ev").onclick=()=>rqSetMode("ev");$("#rq-m-ab").onclick=()=>rqSetMode("ab");$("#ab-all").onchange=abAllChg;
 $("#reqbtn").onclick=openReq;$("#na-req").onclick=openReq;$("#rq-ok").onclick=sendReq;$("#rq-cancel").onclick=$("#rq-x").onclick=()=>$("#rqm").hidden=true;
-$("#inbtn").onclick=()=>{drawInbox();$("#inbm").hidden=false};$("#inb-close").onclick=$("#inb-x").onclick=()=>$("#inbm").hidden=true;
+$("#inbtn").onclick=()=>{inbK="ev";drawInbox();$("#inbm").hidden=false};$("#inbtn2").onclick=()=>{inbK="tt";drawInbox();$("#inbm").hidden=false};$("#inb-close").onclick=$("#inb-x").onclick=()=>$("#inbm").hidden=true;
 $("#admbtn").onclick=()=>{setTab("set");setTimeout(()=>{const e=$("#adm-state");if(e)e.scrollIntoView({block:"center"})},60)};
 /* ---- 名前・管理者の画面 ---- */
 function refreshWho(){
@@ -2725,7 +2728,7 @@ function refreshWho(){
  if(tab==="doc")renderDoc();
  $("#abtab").hidden=!adm;if(!adm&&tab==="ab")setTab("in");
  $("#reqbtn").hidden=!nm;$("#admbtn").hidden=!(useFb&&nm&&!adm);
- {const n=rqPending().length;$("#inbtn").hidden=!adm;$("#inbtn").textContent="📥 依頼（"+n+"）";$("#inbtn").classList.toggle("hot",n>0)}
+ {const P=rqPending(),ne=P.filter(r=>r.kind!=="ab").length,nt=P.length-ne;$("#inbtn").hidden=$("#inbtn2").hidden=!adm;$("#inbtn").textContent="📝 行事追加（"+ne+"）";$("#inbtn2").textContent="🔄 時間割変更（"+nt+"）";$("#inbtn").classList.toggle("hot",ne>0);$("#inbtn2").classList.toggle("hot",nt>0);if(!$("#inbm").hidden)drawInbox()}
  $("#who").textContent=useFb?(nm?"👤 "+nm+(adm?"（管理者）":""):"👤 名前未設定"):"";
  document.querySelectorAll(".admonly").forEach(e=>e.hidden=!adm);
  if(document.activeElement!==$("#u-name"))$("#u-name").value=nm;
