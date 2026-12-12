@@ -868,7 +868,7 @@ const auto=(g,p)=>autoS(times,g,p);
 const SHIORI="しおりをご覧下さい",INDIV="生徒により異なる",HOME="自宅学習",RX_EXAM=/(?:私立|公立)(?:高校|高等学校)?(?:入試|入学試験|入学者選抜|選抜)|(?:一次|二次|特別|前期|後期|共通)選抜|入学者選抜/,RX_EXAMNG=/合格|発表|出願|願書|説明|報告|返却|面談|懇談|会議/;   /* 入試の1日目は、9年生は自宅学習（授業なし） */
 /* 職員用の年間表で色をつける日（土日のほか）：祝日・閉庁日・振替休日（振替休業日） */
 const RX_HOLI=/振替休(?:業日|日)|閉庁日|国民の休日|元日|成人の日|建国記念の日|天皇誕生日|春分の日|昭和の日|憲法記念日|みどりの日|こどもの日|海の日|山の日|敬老の日|秋分の日|スポーツの日|体育の日|文化の日|勤労感謝の日|祝日/;
-const RX_H4=/家庭訪問|進路懇談/,RX_SIN=/進路懇談/;   /* 家庭訪問・進路懇談の日は「3限・給食あり」（進路懇談は9年だけ。学年が書いてあればその学年） */
+const RX_H4=/家庭訪問|進路懇談|市人教(?:総会|研究大会)/,RX_SHING=/司会|研修|打合|打ち合わせ|準備|実行委員|役員|運営|総括|会議|反省|報告|下見/,RX_SIN=/進路懇談/;   /* 家庭訪問・進路懇談の日は「3限・給食あり」（進路懇談は9年だけ。学年が書いてあればその学年） */
 const RX_CLB=/委員会|クラブ/;   /* 水曜に委員会・クラブがあれば、4年生以上は5限（水曜4〜9年5限） */
 const RX_OFF=/振替休(?:業日|日)|閉庁日/,RX_SAN=/参観/;   /* 振替休日・学校閉庁日が入った日は「休み」／土日の参観は「3限・給食なし」 */
 const RX_END=/式/,RX_ENDNG=/予行|練習|リハ|準備|前日|式場|開会|閉会|結団|解団|壮行|表彰|授賞|方式|形式|様式|公式|正式|図式|数式|株式|儀式/,RX_IND=/職場体験/,RX_MID=/中間テスト|中間考査/,RX_FIN=/期末テスト|期末考査/,RX_TRIP=/遠足|修学旅行|海洋体験|野外活動|宿泊学習|校外学習/;
@@ -912,7 +912,7 @@ function autoInfo(sch,y,m,d,getEv){
   if(act.some(t=>RX_OFF.test(t)))out.p="off";
   else if((wk===0||wk===6)&&act.some(t=>RX_SAN.test(t)))out.p="h3"}
  {const wk=new Date(y,m-1,d).getDay();
-  if(wk!==0&&wk!==6)for(const raw of sg){const t=plainT(raw);if(!t||RX_SKIP.test(t)||(schOf(t)&&schOf(t)!==sch)||!RX_H4.test(t))continue;
+  if(wk!==0&&wk!==6)for(const raw of sg){const t=plainT(raw);if(!t||RX_SKIP.test(t)||(schOf(t)&&schOf(t)!==sch)||!RX_H4.test(t)||(/市人教/.test(t)&&RX_SHING.test(t)))continue;
    const gi=gradesIn(t).filter(g=>G.includes(g)),gs=gi.length?gi:RX_SIN.test(t)?[9].filter(g=>G.includes(g)):null;
    if(gs===null){if(!out.p)out.p="h4"}
    else if(!/^(off|c|t)/.test(out.p||""))gs.forEach(g=>{if(!out.hg.includes(g))out.hg.push(g)})}}
