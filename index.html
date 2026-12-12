@@ -865,9 +865,10 @@ const auto=(g,p)=>autoS(times,g,p);
    期末テスト（中学部）→ 1・2日目3限給食なし・3日目3限給食あり
    遠足・修学旅行・海洋体験・野外活動など → 対象学年だけ「しおりをご覧下さい」
    ※その日の時間割を手で変えた日（m=1）や、前から手で変えてあった日は、自動より手入力を優先します */
-const SHIORI="しおりをご覧下さい",INDIV="生徒により異なる";
+const SHIORI="しおりをご覧下さい",INDIV="生徒により異なる",HOME="自宅学習",RX_EXAM=/(?:私立|公立)(?:高校|高等学校)?(?:入試|入学試験|入学者選抜|選抜)|(?:一次|二次|特別|前期|後期|共通)選抜|入学者選抜/,RX_EXAMNG=/合格|発表|出願|願書|説明|報告|返却|面談|懇談|会議/;   /* 入試の1日目は、9年生は自宅学習（授業なし） */
 /* 職員用の年間表で色をつける日（土日のほか）：祝日・閉庁日・振替休日（振替休業日） */
 const RX_HOLI=/振替休(?:業日|日)|閉庁日|国民の休日|元日|成人の日|建国記念の日|天皇誕生日|春分の日|昭和の日|憲法記念日|みどりの日|こどもの日|海の日|山の日|敬老の日|秋分の日|スポーツの日|体育の日|文化の日|勤労感謝の日|祝日/;
+const RX_H4=/家庭訪問|進路懇談/,RX_SIN=/進路懇談/;   /* 家庭訪問・進路懇談の日は「3限・給食あり」（進路懇談は9年だけ。学年が書いてあればその学年） */
 const RX_CLB=/委員会|クラブ/;   /* 水曜に委員会・クラブがあれば、4年生以上は5限（水曜4〜9年5限） */
 const RX_OFF=/振替休(?:業日|日)|閉庁日/,RX_SAN=/参観/;   /* 振替休日・学校閉庁日が入った日は「休み」／土日の参観は「3限・給食なし」 */
 const RX_END=/式/,RX_ENDNG=/予行|練習|リハ|準備|前日|式場|開会|閉会|結団|解団|壮行|表彰|授賞|方式|形式|様式|公式|正式|図式|数式|株式|儀式/,RX_IND=/職場体験/,RX_MID=/中間テスト|中間考査/,RX_FIN=/期末テスト|期末考査/,RX_TRIP=/遠足|修学旅行|海洋体験|野外活動|宿泊学習|校外学習/;
@@ -891,7 +892,7 @@ function dayNo(t){const s=NFKC(t);if(/最終日/.test(s))return 99;let m=s.match
 /* getEv(年,月,日) → その日の行事（／で区切った1件ずつ）の配列。データが未読込なら null */
 function autoInfo(sch,y,m,d,getEv){
  const sg=getEv(y,m,d);if(!sg)return null;
- const G=gradesOf(sch),out={p:null,sh:[],ind:[]},hasT=(kind,t)=>!RX_SKIP.test(t)&&!RX_TESTNG.test(t)&&(kind==="mid"?RX_MID:RX_FIN).test(t);
+ const G=gradesOf(sch),out={p:null,sh:[],ind:[],hm:[],hg:[]},hasT=(kind,t)=>!RX_SKIP.test(t)&&!RX_TESTNG.test(t)&&(kind==="mid"?RX_MID:RX_FIN).test(t);
  for(const raw of sg){
   const t=plainT(raw);if(!t||RX_SKIP.test(t))continue;
   const so=schOf(t);if(so&&so!==sch)continue;
@@ -910,19 +911,27 @@ function autoInfo(sch,y,m,d,getEv){
  {const wk=new Date(y,m-1,d).getDay(),act=sg.map(plainT).filter(t=>t&&!RX_SKIP.test(t)&&(!schOf(t)||schOf(t)===sch));
   if(act.some(t=>RX_OFF.test(t)))out.p="off";
   else if((wk===0||wk===6)&&act.some(t=>RX_SAN.test(t)))out.p="h3"}
+ {const wk=new Date(y,m-1,d).getDay();
+  if(wk!==0&&wk!==6)for(const raw of sg){const t=plainT(raw);if(!t||RX_SKIP.test(t)||(schOf(t)&&schOf(t)!==sch)||!RX_H4.test(t))continue;
+   const gi=gradesIn(t).filter(g=>G.includes(g)),gs=gi.length?gi:RX_SIN.test(t)?[9].filter(g=>G.includes(g)):null;
+   if(gs===null){if(!out.p)out.p="h4"}
+   else if(!/^(off|c|t)/.test(out.p||""))gs.forEach(g=>{if(!out.hg.includes(g))out.hg.push(g)})}}
  /* 始業式〜給食開始の前日、給食最終日の翌日〜給食開始の前日で、式（始業式・終業式・入学式など）でない平日は「3限・給食なし」の下校 */
  if(!out.p){const wd=new Date(y,m-1,d).getDay();
   if(wd!==0&&wd!==6&&!sg.some(t=>RX_HOLI.test(plainT(t)))&&mealGap(getEv,y,m,d))out.p="h3"}
+ if(sch==="mid"){const wk=new Date(y,m-1,d).getDay(),ex=l=>(l||[]).map(plainT).some(t=>t&&!RX_SKIP.test(t)&&!RX_EXAMNG.test(t)&&(!schOf(t)||schOf(t)===sch)&&RX_EXAM.test(t));
+  if(wk!==0&&wk!==6&&ex(sg)){let dt=new Date(y,m-1,d-1);while(dt.getDay()===0||dt.getDay()===6)dt=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()-1);
+   if(!ex(getEv(dt.getFullYear(),dt.getMonth()+1,dt.getDate())))out.hm=[9]}}
  if(!out.p&&new Date(y,m-1,d).getDay()===3&&sg.map(plainT).some(t=>t&&!RX_SKIP.test(t)&&(!schOf(t)||schOf(t)===sch)&&RX_CLB.test(t)))out.p="w4";
  return out;
 }
 const isManual=(sch,x,w)=>!!(x&&x.m)||!!(x&&x.p!==undefined&&x.p!==defPS(sch,w));
 function eff(sch,x,w,au){x=x||{};
- if(au&&/^t/.test(au.p||"")&&!x.m)return{p:au.p,sh:au.sh||[],ind:au.ind||[],auto:true};   /* テスト日は、画面で手で変えた日(m=1)以外は自動を優先 */
- if(isManual(sch,x,w))return{p:x.p!==undefined?x.p:defPS(sch,w),sh:[],ind:[],auto:false};
- const sh=(au&&au.sh)||[],ind=(au&&au.ind)||[],p=(au&&au.p)||defPS(sch,w);return{p,sh,ind,auto:!!(au&&(au.p||sh.length||ind.length))};
+ if(au&&/^t/.test(au.p||"")&&!x.m)return{p:au.p,sh:au.sh||[],ind:au.ind||[],hm:au.hm||[],hg:au.hg||[],auto:true};   /* テスト日は、画面で手で変えた日(m=1)以外は自動を優先 */
+ if(isManual(sch,x,w))return{p:x.p!==undefined?x.p:defPS(sch,w),sh:[],ind:[],hm:[],hg:[],auto:false};
+ const sh=(au&&au.sh)||[],ind=(au&&au.ind)||[],p=(au&&au.p)||defPS(sch,w),hm=(au&&au.hm)||[],hg=(au&&au.hg)||[];return{p,sh,ind,hm,hg,auto:!!(au&&(au.p||sh.length||ind.length||hm.length||hg.length))};
 }
-const effT=(T,x,g,ef)=>{const v=((x&&x.o)||{})["g"+g];return v!==undefined?v:(ef.sh.includes(+g)?SHIORI:(ef.ind||[]).includes(+g)?INDIV:autoS(T,g,ef.p))};
+const effT=(T,x,g,ef)=>{const v=((x&&x.o)||{})["g"+g];return v!==undefined?v:((ef.hm||[]).includes(+g)?HOME:(ef.hg||[]).includes(+g)?defT(g,"h4"):ef.sh.includes(+g)?SHIORI:(ef.ind||[]).includes(+g)?INDIV:autoS(T,g,ef.p))};
 const mkGet=src=>(y,m,d)=>{const q=src[y+"-"+pad(m)];if(!q)return null;const dd=pad(d),c=q.c&&q.c[dd],r=q.r&&q.r[dd];return[...segs(c&&c.e),...segs(r&&r.e)]};
 const getEvD=sch=>(y,m,d)=>{const k=y+"-"+pad(m);if(!D[k])return null;const dd=pad(d),c=(D[k].c||{})[dd];return[...segs(c&&c.e),...segs(recOf(k,sch,dd).e)]};
 const autoD=(sch,k,dd)=>{const[y,m]=k.split("-").map(Number);return autoInfo(sch,y,m,+dd,getEvD(sch))};
@@ -955,8 +964,8 @@ function fill(){
    const sub=[r.kx&&KXSHOW()?"出張：<br>"+segs(r.kx).map(esc).join("<br>"):"",r.k?"研修等："+esc(r.k):"",r.n?"注記："+esc(r.n):""].filter(Boolean).join("　");
    const cell=sch=>{
     const x=(dk[KEY[sch]]||{})[dd]||{},ef=effD(sch,k,dd),p=ef.p;
-    const tt=[...new Set(gradesOf(sch).map(g=>effT(TT[sch],x,g,ef)).filter(Boolean))],ts=tt.filter(v=>v!==SHIORI&&v!==INDIV).sort(),shw=tt.includes(SHIORI),iw=tt.includes(INDIV);
-    const dt=(ts.length?(ts.length===1?ts[0]:ts[0]+"〜"+ts[ts.length-1])+" 下校":"")+(shw?(ts.length?"／一部しおり":"しおり参照"):"")+(iw?(ts.length||shw?"／一部生徒により異なる":"生徒により異なる"):"")+(ef.auto?"（自動）":"");
+    const tt=[...new Set(gradesOf(sch).map(g=>effT(TT[sch],x,g,ef)).filter(Boolean))],ts=tt.filter(v=>v!==SHIORI&&v!==INDIV&&v!==HOME).sort(),shw=tt.includes(SHIORI),iw=tt.includes(INDIV);
+    const dt=(ts.length?(ts.length===1?ts[0]:ts[0]+"〜"+ts[ts.length-1])+" 下校":"")+(shw?(ts.length?"／一部しおり":"しおり参照"):"")+(iw?(ts.length||shw?"／一部生徒により異なる":"生徒により異なる"):"")+(tt.includes(HOME)?"／9年は自宅学習（授業なし）":"")+(ef.auto?"（自動）":"");
     const gm9=to9(sch,mealSet(sch,x,ef,TT[sch],gapD(sch,k,dd))),meal=mealBtn(gm9);
     return `<td><select class="ip" data-s="${sch}">${perOpts(sch,p).map(([v])=>`<option value="${v}"${v===p||(v==="6"&&isM5(p))?" selected":""}>${PLS(sch,v)}</option>`).join("")}</select><div class="dt">${dt}</div></td><td><button class="ml${x.l?" ov":""}${meal.length>1?" pt":""}" data-s="${sch}" type="button" title="タップで 自動→○→×${meal.length>1?"（"+mealTip(gm9)+"）":""}">${meal||"―"}</button></td>`;
    };
@@ -1413,13 +1422,16 @@ const offP=p=>p===""||p==="off";
 const mealOf=(x,p)=>x.l==="o"?"○":x.l==="x"?"×":(offP(p)?"":(p in MEAL0?MEAL0[p]:"○"));
 /* 保護者用：学年ごとの給食(○/×/"")9個を受け取り、全部同じなら記号だけ、違えば「○1〜5年／×6〜9年」の2行で表示 */
 const gradeRuns=a=>{const o=[];let i=0;while(i<a.length){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;const n=j-i+1;o.push(n===1?""+a[i]:n===2?a[i]+"・"+a[j]:a[i]+"〜"+a[j]);i=j+1}return o.join("・")+"年"};
+let MEALW=0;   /* 保護者用・職員用の月表で、給食の列に必要な幅(mm)。いちばん長い書き方に合わせる */
+const mealMm=t=>{const u=[...t].reduce((a,c)=>a+(/[0-9]/.test(c)?.55:1),0),fs=(typeof stOf==="function"?(stOf("body").fs||8):8);return u*.75*fs*.3528+3};
 const parentMeal=gm=>{
  const ok=[],ng=[];gm.forEach((m,i)=>{if(m==="○")ok.push(i+1);else if(m==="×")ng.push(i+1)});
  if(!ok.length&&!ng.length)return "";
  if(!ng.length)return "○";
  if(!ok.length)return "×";
- const L=t=>`<span style="font-size:.75em;white-space:nowrap">${t}</span>`;
- return L("○"+gradeRuns(ok))+"<br>"+L("×"+gradeRuns(ng));
+ const t1="○"+gradeRuns(ok),t2="×"+gradeRuns(ng);MEALW=Math.max(MEALW,mealMm(t1),mealMm(t2));
+ const L=t=>`<span style="font-size:.75em;line-height:1.25">${t.replace(/・/g,"・<wbr>")}</span>`;
+ return L(t1)+"<br>"+L(t2);
 };
 /* ==== 給食の自動判定 ====
    ・遠足・修学旅行・海洋体験・野外活動・校外学習などで「しおり」の学年、職場体験で「生徒により異なる」学年は ×
@@ -1451,9 +1463,10 @@ function mealSet(sch,x,ef,T,gap){
  const base=mealOf(x,ef.p);
  return gradesOf(sch).map(g=>{
   if(x.l==="o"||x.l==="x"||offP(ef.p))return base;
+  if((ef.hg||[]).includes(+g))return "○";
   if(gap&&!MEAL_YES[ef.p])return "×";
   const v=effT(T,x,g,ef);
-  return v===SHIORI||v===INDIV?"×":base;
+  return v===SHIORI||v===INDIV||v===HOME?"×":base;
  });
 }
 const to9=(sch,a)=>sch==="elem"?[...a,"","",""]:["","","","","","",...a];
@@ -1500,6 +1513,7 @@ const boxHtml=(ny,nm,items,o)=>{o=o||{};const head=`<b>《${ny}年 ${nm}月の�
 const tagOf=(t,l,both)=>both&&t&&!/年|部|\(小\)|\(中\)|（小）|（中）/.test(t)?t+"［"+l+"］":t;
 
 async function bStaffM(ymP=$("#pm").value,verArg,edit){
+ MEALW=0;
  if(!ymP)return"<p>対象の月を選んでください</p>";
  const[y,m]=ymP.split("-").map(Number),nk=nextYm(ymP),[ny,nm]=nk.split("-").map(Number);
  const[E,C,N,NC,PE,PC]=await Promise.all([`${ROOT}/${school}/${ymP}`,`${ROOT}/common/${ymP}`,`${ROOT}/${school}/${nk}`,`${ROOT}/common/${nk}`,`${ROOT}/${school}/${prevYm(ymP)}`,`${ROOT}/common/${prevYm(ymP)}`].map(dbGet));
@@ -1512,11 +1526,12 @@ async function bStaffM(ymP=$("#pm").value,verArg,edit){
  const nl=[];for(let d=1;d<=dim(ny,nm);d++){const dd=pad(d),t=plain(dayEv(N[dd],NC[dd],"s"));if(t)nl.push([d,t])}
  const memo=plain(memoOf(E.memo,"s")).trim();
  return HD(`${y}年 ${m}月　行事予定表${ver?"　【"+ver+"】":""}`,NAMES[school])+
-  `<table data-rk="1" data-kx="1"><colgroup><col style="width:8mm"><col style="width:11mm"><col><col style="width:80mm"><col style="width:${mid&&!anyP?10:23}mm">${mid?'<col style="width:13mm">':""}</colgroup>
+  `<table data-rk="1" data-kx="1"><colgroup><col style="width:8mm"><col style="width:11mm"><col><col style="width:80mm"><col style="width:${Math.min(40,Math.max(mid&&!anyP?10:23,Math.ceil(MEALW)))}mm">${mid?'<col style="width:13mm">':""}</colgroup>
   <thead><tr>${TH("日")}${TH("曜日")}${TH("学校行事等")}${TH("研修・出張・校外行事等")}${TH("給食")}${mid?TH("部活動"):""}</tr></thead><tbody>${r}</tbody></table>`+
   (edit?`<div class="bk vedit" style="${S("foot")}"><b>【備考】</b><textarea id="vmemo" data-k="${ymP}" data-s="${school}" rows="${Math.max(2,String(E.memo||"").split("\n").length)}" placeholder="（ここをクリックして備考を入力できます）">${esc(String(E.memo||""))}</textarea></div>`:memo?`<div class="bk" style="${S("foot")}"><b>【備考】</b>${esc(memo)}</div>`:"")+boxHtml(ny,nm,rangeItems(ny,nm,nl),{ov:E.nextMain,edit,path:`${ROOT}/${school}/${ymP}/nextMain`});
 }
 async function bParentM(ymP=$("#pm").value,edit){
+ MEALW=0;
  if(!ymP)return"<p>対象の月を選んでください</p>";
  const[y,m]=ymP.split("-").map(Number),nk=nextYm(ymP),[ny,nm]=nk.split("-").map(Number);
  const P=[`${ROOT}/elem/${ymP}`,`${ROOT}/mid/${ymP}`,`${ROOT}/common/${ymP}`,`${ROOT}/elem/${nk}`,`${ROOT}/mid/${nk}`,`${ROOT}/common/${nk}`,`${ROOT}/settings/elem`,`${ROOT}/settings/mid`,`${ROOT}/elem/${prevYm(ymP)}`,`${ROOT}/mid/${prevYm(ymP)}`,`${ROOT}/common/${prevYm(ymP)}`];
@@ -1534,7 +1549,7 @@ async function bParentM(ymP=$("#pm").value,edit){
  const nl=[];for(let d=1;d<=dim(ny,nm);d++){const t=ev(EN,MN,CN,pad(d));if(t)nl.push([d,t])}
  const G=[1,2,3,4,5,6,7,8,9],td=new Date();
  return HD(`${y}年 ${m}月行事・下校予定時刻のお知らせ`,`${NAMES.both}<br>${td.getFullYear()}年${td.getMonth()+1}月${td.getDate()}日`)+
-  `<table data-rk="1"><colgroup><col style="width:7mm"><col style="width:10mm"><col><col style="width:17mm">${G.map(()=>'<col style="width:11.5mm">').join("")}</colgroup>
+  `<table data-rk="1"><colgroup><col style="width:7mm"><col style="width:10mm"><col><col style="width:${Math.min(40,Math.max(17,Math.ceil(MEALW)))}mm">${G.map(()=>'<col style="width:11.5mm">').join("")}</colgroup>
   <thead><tr>${TH("日")}${TH("曜日")}${TH("学校行事等")}${TH("給食")}${G.map(g=>TH(g+"年")).join("")}</tr></thead><tbody>${r}</tbody></table>
   <div class="ft" style="${S("foot")}">《最終下校時刻》　小学部：${SE.last||"17:00"}　　中学部：${SM.last||"17:00"}</div>`+boxHtml(ny,nm,rangeItems(ny,nm,nl),{ov:E.nextMainP,edit,path:`${ROOT}/elem/${ymP}/nextMainP`});
 }
