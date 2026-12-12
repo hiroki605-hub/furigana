@@ -868,6 +868,8 @@ const auto=(g,p)=>autoS(times,g,p);
 const SHIORI="しおりをご覧下さい",INDIV="生徒により異なる";
 /* 職員用の年間表で色をつける日（土日のほか）：祝日・閉庁日・振替休日（振替休業日） */
 const RX_HOLI=/振替休(?:業日|日)|閉庁日|国民の休日|元日|成人の日|建国記念の日|天皇誕生日|春分の日|昭和の日|憲法記念日|みどりの日|こどもの日|海の日|山の日|敬老の日|秋分の日|スポーツの日|体育の日|文化の日|勤労感謝の日|祝日/;
+const RX_CLB=/委員会|クラブ/;   /* 水曜に委員会・クラブがあれば、4年生以上は5限（水曜4〜9年5限） */
+const RX_OFF=/振替休(?:業日|日)|閉庁日/,RX_SAN=/参観/;   /* 振替休日・学校閉庁日が入った日は「休み」／土日の参観は「3限・給食なし」 */
 const RX_END=/式/,RX_ENDNG=/予行|練習|リハ|準備|前日|式場|開会|閉会|結団|解団|壮行|表彰|授賞|方式|形式|様式|公式|正式|図式|数式|株式|儀式/,RX_IND=/職場体験/,RX_MID=/中間テスト|中間考査/,RX_FIN=/期末テスト|期末考査/,RX_TRIP=/遠足|修学旅行|海洋体験|野外活動|宿泊学習|校外学習/;
 const RX_SKIP=/予備|雨天|延期|順延|中止/,RX_TRIPNG=/事前|事後|説明|結団|解団|壮行|下見|準備|報告|反省|総括|会議/,RX_TESTNG=/返却|範囲|結果|週間|対策|直前/;
 const NFKC=s=>String(s==null?"":s).normalize("NFKC");
@@ -905,9 +907,13 @@ function autoInfo(sch,y,m,d,getEv){
   if(RX_IND.test(t)&&!RX_TRIPNG.test(t)){const gi=gradesIn(t),gs=gi.length?gi.filter(g=>G.includes(g)):G;gs.forEach(g=>{if(!out.ind.includes(g))out.ind.push(g)})}   /* 職場体験は下校時刻が生徒ごとに違う */
   if(RX_TRIP.test(t)&&!RX_TRIPNG.test(t)){const gi=gradesIn(t),gs=gi.length?gi.filter(g=>G.includes(g)):G;gs.forEach(g=>{if(!out.sh.includes(g))out.sh.push(g)})}
  }
+ {const wk=new Date(y,m-1,d).getDay(),act=sg.map(plainT).filter(t=>t&&!RX_SKIP.test(t)&&(!schOf(t)||schOf(t)===sch));
+  if(act.some(t=>RX_OFF.test(t)))out.p="off";
+  else if((wk===0||wk===6)&&act.some(t=>RX_SAN.test(t)))out.p="h3"}
  /* 始業式〜給食開始の前日、給食最終日の翌日〜給食開始の前日で、式（始業式・終業式・入学式など）でない平日は「3限・給食なし」の下校 */
  if(!out.p){const wd=new Date(y,m-1,d).getDay();
   if(wd!==0&&wd!==6&&!sg.some(t=>RX_HOLI.test(plainT(t)))&&mealGap(getEv,y,m,d))out.p="h3"}
+ if(!out.p&&new Date(y,m-1,d).getDay()===3&&sg.map(plainT).some(t=>t&&!RX_SKIP.test(t)&&(!schOf(t)||schOf(t)===sch)&&RX_CLB.test(t)))out.p="w4";
  return out;
 }
 const isManual=(sch,x,w)=>!!(x&&x.m)||!!(x&&x.p!==undefined&&x.p!==defPS(sch,w));
@@ -1562,7 +1568,7 @@ async function bAnn(staff,o){
   r+=`<tr>${TD(d)}`+ms.map((k,i)=>{
    const[y,m]=k.split("-").map(Number);
    if(d>dim(y,m))return `<td colspan="2" style="background:#ddd;height:${RH}mm;padding:0"></td>`+(i===mi-1?TD(d):"");
-   const wn=new Date(y,m-1,d).getDay(),dl=pad(d),po=(sc,L)=>{const q=L[i][dl]||{};return offP(q.p!==undefined?q.p:defPS(sc,wn))},hol=(AS!=="mid"?po("elem",EL):true)&&(AS!=="elem"?po("mid",MI):true),htx=[CO[i][dl],EL[i][dl],MI[i][dl]].map(q=>segs(q&&q.e).map(plain).join("／")).join("／"),c=wn==0?"sun":wn==6?"sat":(staff?RX_HOLI.test(htx):hol)?"sun":"";
+   const wn=new Date(y,m-1,d).getDay(),dl=pad(d),po=(sc,L)=>{const q=L[i][dl]||{};return offP(q.p!==undefined?q.p:defPS(sc,wn))},hol=(AS!=="mid"?po("elem",EL):true)&&(AS!=="elem"?po("mid",MI):true),htx=[CO[i][dl],EL[i][dl],MI[i][dl]].map(q=>segs(q&&q.e).map(plain).join("／")).join("／"),c=wn==0?"sun":wn==6?"sat":(RX_OFF.test(NFKC(htx))||(staff?RX_HOLI.test(htx):hol))?"sun":"";
    const da=`data-k="${k}" data-d="${pad(d)}"`;
    const tp=o.short?tipOf(i,dl,y,m,wn):"";
    return TD(WD[wn],c,da+tp)+TD(o.short?evS(i,dl):ev(i,dl),"l "+c,da+tp)+(i===mi-1?TD(d):"");
