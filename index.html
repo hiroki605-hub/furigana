@@ -532,6 +532,22 @@ summary{padding:2px 0}
 #dpv .pgw.pgL{width:297mm;min-height:0;padding:8mm}
 @page frl{size:A4 landscape;margin:6mm}
 @media print{.dpp.fr{page:frl}}
+
+@media screen and (max-width:720px){
+#tabs{padding:6px 8px 0}
+#tabs .trow{gap:4px;margin-bottom:6px}
+#tabs button{font-size:14px;padding:8px 2px;border-width:2px;border-radius:8px;min-width:0;word-break:keep-all}
+#tabs .grp{font-size:15px;padding:9px 2px;border-width:2px}
+#tabs .gset{padding:9px 10px;font-size:14px}
+#tabs .ur{flex:0 0 auto;font-size:12px;padding:6px 7px;border-width:1px}
+#tabs .sub{font-size:14px;padding:8px 2px;border-radius:8px}
+#tabs .trow2{margin:0 -8px;padding:6px 8px}
+#tabs .trow2 .sub{border-width:2px}
+header{padding:6px 10px}
+.dgrid{grid-template-columns:1fr}
+.dtabs button{padding:8px 10px;font-size:14px}
+#dc-list .abt td.act{white-space:normal}
+}
 </style>
 <style id="pgcss"></style>
 </head>
@@ -552,7 +568,7 @@ summary{padding:2px 0}
   <button class="ur" id="undo" title="元に戻す（Ctrl+Z）">↶ 戻る</button><button class="ur" id="redo" title="やり直す（Ctrl+Y）">↷ 進む</button>
  </div>
  <div class="trow trow2" id="sub-ev"><button class="sub on" data-tab="in">行事を入れる</button><button class="sub" data-tab="view">予定表を見る</button><button class="sub" data-tab="print">印刷・保存</button></div>
- <div class="trow trow2" id="sub-tr" hidden><button class="sub" data-tab="doc">出張・休暇などの届出<br>特休・代休・時間割変更もここ</button><button class="sub" data-tab="ab" id="abtab" hidden>届出の一覧・確認（管理者）</button></div>
+ <div class="trow trow2" id="sub-tr" hidden><button class="sub" data-tab="doc">出張・休暇・代休などの届出</button><button class="sub" data-tab="ab" id="abtab" hidden>届出の一覧・確認（管理者）</button></div>
 </nav>
 <main>
  <div id="seedbar" hidden><b>2026年度の年間行事計画（PDF）を取り込めます</b><div>小学校・中学校・共通の行事と、休みの日がまとめて入ります。</div><button id="seedb2">取り込む</button><button id="seedx">あとで</button></div>
@@ -2255,7 +2271,9 @@ const DOCT={tr:"出張伺い",nk:"年休届",ka:"夏季特別休暇願",sp:"特�
 const JOBS=["教諭","講師","主幹教諭","指導教諭","養護教諭","栄養教諭","常勤講師","非常勤講師","事務職員"];
 const DEFSCH="御所市立葛中学校";
 const FACS=[["御所小学校","御所市610"],["掖上小学校","御所市東寺田55"],["秋津小学校","御所市池之内459-3"],["葛城小学校","御所市林329"],["名柄小学校","御所市名柄185"],["大正小学校","御所市櫛羅2198-1"],["御所中学校","御所市665-1"],["葛上中学校","御所市佐田1-1"],["大正中学校","御所市三室206-1"],["御所市役所","御所市1-3"],["御所市人権センター","御所市柏原235"],["御所市こども家庭相談センター","御所市774-1"],["いきいきライフセンター","御所市774-1"],["葛公民館","御所市戸毛979-1"],["御所市適応指導教室","御所市戸毛979-1"],["御所市給食センター","御所市東寺田64-1"],["御所市立図書館","御所市13"],["アザレホール","御所市13"],["御所市中央公民館","御所市元町382-1"],["御所市文化交流センター","御所市小林330"],["御所市民運動公園","御所市朝町1337"],["水平社博物館","御所市柏原235-2"],["御所市消防署","御所市蛇穴250-1"],["御所警察署","御所市1573"],["御所市防災交流館(ミモーロ)","御所市三室111-1"],["奈良県立教育研究所","磯城郡田原本町秦庄22-1"],["奈良県産業会館","大和高田市幸町2-33"],["奈良県社会福祉総合センター","橿原市大久保町320-11"],["いかるがホール","生駒郡斑鳩町興留10-6-43"],["橿原文化会館","橿原市北八木町3-65-5"]];
-const pkey=()=>String(ME()||"").replace(/[.#$\/\[\]\s]/g,"_");
+const pkey0=()=>String(ME()||"").replace(/[.#$\/\[\]\s]/g,"_");
+/* 空白の違い（増田太紀／増田 太紀）があっても、すでにある同じ名前のデータ（いちばん情報が多いもの）を使う */
+const pkey=()=>{const k=pkey0();try{const S=STAFF||{},n=k.replace(/_/g,""),c=Object.keys(S).filter(x=>x.replace(/_/g,"")===n);if(!c.length)return k;c.sort((a,b)=>(Object.keys(S[b]||{}).length-Object.keys(S[a]||{}).length)||((b===k)-(a===k)));return c[0]}catch(e){return k}};
 let MYPROF={},MYDOCS={},docKey=null,docOff=null,profOff=null,profEdit=false,profG="",docFy=null,docM=null,docKind="tr",docSel=new Set(),dEd=null;
 const dToday=()=>{const n=new Date();return `${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`};
 const dfz=d=>{if(!d)return null;const[y,m,dd]=String(d).split("-").map(Number);if(!y)return null;return{y,m,d:dd,w:WD[new Date(y,m-1,dd).getDay()]}};
@@ -3114,7 +3132,7 @@ $("#tr-go").onclick=importTrips;
 $("#tr-open").onclick=()=>{const u=($("#tr-url").value||"").trim(),k=$("#tr-key").value;if(!u){toast("取り込み用URLを入れてください");return}lsSet("trurl",u);lsSet("trkey",k);window.open(u+(u.includes("?")?"&":"?")+"key="+encodeURIComponent(k),"_blank")};
 
 subscribe();rqSub();
-dbOn(`${ROOT}/profiles`,v=>{STAFF=v||{};renderStaff()});
+dbOn(`${ROOT}/profiles`,v=>{STAFF=v||{};renderStaff();try{docSub();if(tab==="doc")renderDoc()}catch(e){}});
 if(VIEWONLY){   /* 見るだけ：閲覧（年間）だけを出して、5分ごとと開き直したときに最新を読み込む */
  document.body.classList.add("vo");
  if(QS.get("sch")==="mid")$("#t-mid").click();
