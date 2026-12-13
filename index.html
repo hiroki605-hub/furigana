@@ -2993,10 +2993,13 @@ $("#nb-ok").onclick=async()=>{
  if(!sei||!mei){toast("姓と名の両方を入れてください");return}
  if(!r){toast("所属（小学校・中学校）を選んでください");return}
  /* すでに名前がある端末は、その名前のまま（過去の書類や行事が消えないように） */
- if(!ME())lsSet("who",sei+" "+mei);
+ /* 新しい端末でも、同じ名前（空白の違いは無視）がすでに登録されていたら、同じ人として入る */
+ const want=(sei+mei).replace(/\s/g,""),hit=ME()?null:Object.values(STAFF||{}).find(p=>p&&p.full&&String(p.full).replace(/\s/g,"")===want);
+ const fullNm=hit?hit.full:sei+" "+mei;
+ if(!ME())lsSet("who",fullNm);
  const k=pkey(),sch=r.value;
- try{const cur=await dbGet(`${ROOT}/profiles/${k}`);await rawSet(`${ROOT}/profiles/${k}`,{...cur,full:sei+" "+mei,sei,mei,sch,school:SCHNAME[sch]});
-  lsSet("reg",k);$("#namebox").hidden=true;refreshWho();toast("登録しました")}
+ try{const cur=await dbGet(`${ROOT}/profiles/${k}`);await rawSet(`${ROOT}/profiles/${k}`,{...cur,full:(cur&&cur.full)||fullNm,sei,mei,sch,school:SCHNAME[sch]});
+  lsSet("reg",k);$("#namebox").hidden=true;refreshWho();toast(hit||(cur&&cur.full)?"登録済みの「"+fullNm+"」さんとして入りました。前の書類も見られます":"登録しました")}
  catch(e){toast("登録できませんでした："+(e&&e.message||e))}
 };
 $("#u-reg").onclick=openReg;
