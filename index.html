@@ -554,11 +554,14 @@ header{padding:6px 10px}
 }
 </style>
 <style id="embcss">
-body.emb>*:not(#eview):not(#toast){display:none!important}
+body.emb>*:not(#eview):not(#toast):not(#rqm):not(#namebox){display:none!important}
 body.emb{background:#fff;font-size:16px}
 #eview{--eb:#1a5fd0;--el:#a4c2f4;--ez:#dde8fb;display:flex;flex-direction:column;height:100vh;background:#fff;color:#1d2b3a}
 #eview[hidden]{display:none!important}
 #eview .e-head{background:var(--eb);color:#fff;padding:10px 16px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+#eview .e-act{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#eview .e-act button,#eview .e-act a{font:inherit;font-size:14px;font-weight:bold;padding:7px 12px;border-radius:8px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer;text-decoration:none;white-space:nowrap}
+#eview .e-act button{background:#fff;color:var(--eb)}
 #eview .e-date{font-size:26px;font-weight:bold;letter-spacing:.04em}
 #eview .e-date small{font-size:18px;margin-left:4px;font-weight:normal}
 #eview .e-sub{font-size:14px;opacity:.85}
@@ -641,7 +644,7 @@ body.emb{background:#fff;font-size:16px}
   <button class="ur" id="undo" title="元に戻す（Ctrl+Z）">↶ 戻る</button><button class="ur" id="redo" title="やり直す（Ctrl+Y）">↷ 進む</button>
  </div>
  <div class="trow trow2" id="sub-ev"><button class="sub on" data-tab="in">行事を入れる</button><button class="sub" data-tab="view">予定表を見る</button><button class="sub" data-tab="print">印刷・保存</button></div>
- <div class="trow trow2" id="sub-tr" hidden><button class="sub" data-tab="doc">出張・休暇・代休などの届出</button><button class="sub" data-tab="ab" id="abtab" hidden>届出の一覧・確認（管理者）</button></div>
+ <div class="trow trow2" id="sub-tr" hidden><button class="sub" data-tab="doc">出張・休暇・代休などの届出</button><button class="sub" data-tab="ab" id="abtab" hidden>届出の一覧・確認（管理者）</button><button class="sub" data-tab="dy" id="dytab" hidden>学校日誌・来校予定（管理者）</button></div>
 </nav>
 <main>
  <div id="seedbar" hidden><b>2026年度の年間行事計画（PDF）を取り込めます</b><div>小学校・中学校・共通の行事と、休みの日がまとめて入ります。</div><button id="seedb2">取り込む</button><button id="seedx">あとで</button></div>
@@ -720,7 +723,14 @@ body.emb{background:#fff;font-size:16px}
     <div id="dc-list"></div>
   </div>
  </div>
- <div id="abview" hidden>
+ <div id="dyview" hidden>
+ <style>#dyview table{border-collapse:collapse;width:100%;margin:4px 0}#dyview td,#dyview th{border:1px solid #bbb;padding:3px;font-size:14px}#dyview input,#dyview textarea{font:inherit;font-size:14px;width:100%;box-sizing:border-box;padding:4px}#dyview .dyb button{font:inherit;padding:7px 12px;margin:2px;border:1px solid var(--ac);border-radius:8px;background:#fff;color:var(--ac);cursor:pointer}#dyview .dyb button.on,#dyview .dyb button.pri{background:var(--ac);color:#fff}#dyview .dyb input{width:auto}#dyview h4{margin:14px 0 2px}</style>
+ <div class="dyb"><button id="dy-m-v" class="on">🚪 来校予定</button><button id="dy-m-d">📓 学校日誌</button>　日付 <input type="date" id="dy-d"><button id="dy-prev">◀ 前の日</button><button id="dy-today">今日</button><button id="dy-next">次の日 ▶</button></div>
+ <div id="dy-v"><div class="dyb"><input id="dy-vt" placeholder="時間 例 14:00" style="width:110px"> <input id="dy-vc" list="dy-cats" placeholder="分類" style="width:110px"> <input id="dy-vr" placeholder="来校理由" style="width:200px"> <input id="dy-vw" placeholder="来校者" style="width:200px"> <button class="pri" id="dy-vadd">追加</button></div><datalist id="dy-cats"><option>修繕<option>点検<option>訪問<option>その他<option>高校関係<option>工事<option>講師<option>打合せ<option>環境整備</datalist><div id="dy-vl"></div>
+  <details style="margin-top:14px"><summary>スプレッドシートの「来校予定管理」をまとめて貼り付ける</summary><p class="hint">シートの行（A列の8桁の日付〜来校者まで）をコピーして貼ってください。同じ内容は重複しません。</p><textarea id="dy-paste" rows="4"></textarea><div class="dyb"><button id="dy-pgo">取り込む</button></div></details></div>
+ <div id="dy-diary" hidden></div>
+</div>
+<div id="abview" hidden>
   <div class="abbar" id="ab-top"></div>
   <div class="abbar" id="ab-mon"></div>
   <div id="ab-sum" class="hint" style="margin:4px 0 8px"></div>
@@ -773,7 +783,7 @@ body.emb{background:#fff;font-size:16px}
   </div>
  </div>
 </main>
-<div id="eview" hidden><div class="e-head"><div id="e-date" class="e-date"></div><div id="e-sub" class="e-sub">葛小中 本日の連絡</div></div><div id="e-body" class="e-body"></div><div id="e-tabs" class="e-tabs"><button type="button" data-t="today">本日の連絡</button><button type="button" data-t="month">月予定</button><button type="button" data-t="w0">週間予定（今週）</button><button type="button" data-t="w1">週間予定（来週）</button></div></div>
+<div id="eview" hidden><div class="e-head"><div id="e-date" class="e-date"></div><div id="e-sub" class="e-sub">葛小中 本日の連絡</div><div class="e-act"><button id="e-add" type="button">＋ 行事・連絡を追加</button><a id="e-app" href="#" target="_blank" rel="noopener">アプリを開く ↗</a></div></div><div id="e-body" class="e-body"></div><div id="e-tabs" class="e-tabs"><button type="button" data-t="today">本日の連絡</button><button type="button" data-t="month">月予定</button><button type="button" data-t="w0">週間予定（今週）</button><button type="button" data-t="w1">週間予定（来週）</button></div></div>
 <div id="ed" hidden><div class="sheet">
  <div class="sh-h"><button id="ed-prev" title="前の日">◀</button><b id="ed-t"></b><button id="ed-next" title="次の日">▶</button><button id="ed-x" title="閉じる">✕</button></div>
  <div id="ed-own" class="hint" style="margin:2px 2px 6px"></div>
@@ -1489,6 +1499,7 @@ function annSub(){
 const QS=new URLSearchParams(location.search),VIEWONLY=QS.get("view")==="1",EMBED=QS.get("view")==="today";var EMB_READY=false;
 let tab="in",sub="l",lastLock=null;
 const GUIDE={
+ "dy":"管理者用：来校予定を入れると、埋め込みの「本日の連絡」に出ます。学校日誌は、日付を選ぶと自動で入り、直して印刷・PDF保存できます。",
  "in:m":"日付の行をタップすると入力画面が開きます。行事は1か所に入力して、文を選んで「振り分ける」と、小学校・中学校・共通に分けて反映できます。前後の日へ ◀ ▶ で続けて入れられます。",
  "in:l":"文字を直接書き換えたり、日付を選んで行事を追加できます。上のボタンで、年間・1〜3学期の範囲を切り替えます。「行事名で絞り込み」に文字（例：職員会議）を入れると、その文字が入った行事だけが出て、まとめて置き換えもできます。",
  "view":"入力した予定を、印刷プレビューと同じ形で確認する画面です。月ごと・学期ごと・年間を切り替えられます。行をクリックするとその日を直せます（職員用の月の表は、下の【備考】も直接書けます）。",
@@ -1496,10 +1507,10 @@ const GUIDE={
   "ab":"先生から届いた出張・年休・特休などを、月ごとに確認する画面です。時間割を変更したら、右の「未確認」を押して「済み」にします。",
   "print":"出したいものを選んで、印刷またはPDF保存します。",
  "set":"下校時刻の基準・最終下校時刻・年間行事の取り込みなどの設定です。"};
-const TGRP={in:"ev",view:"ev",print:"ev",doc:"tr",ab:"tr"},lastTab={ev:"in",tr:"doc"};
+const TGRP={in:"ev",view:"ev",print:"ev",doc:"tr",ab:"tr",dy:"tr"},lastTab={ev:"in",tr:"doc"};
 function setTab(t,m){
  const prevTab=tab;if(t)tab=t;if(m)sub=m;
- if(tab==="ab"&&!isAdmin())tab="in";
+ if((tab==="ab"||tab==="dy")&&!isAdmin())tab="in";
  const tg=TGRP[tab];if(tg)lastTab[tg]=tab;
  document.querySelectorAll("#tabs button[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
  document.querySelectorAll("#tabs .grp").forEach(b=>b.classList.toggle("on",b.dataset.grp===tg));
@@ -1508,7 +1519,7 @@ function setTab(t,m){
  const lock=useFb&&!isAdmin();lastLock=lock;   /* 管理者以外は「入力」タブで直接入れられない（依頼のみ） */
  const inM=tab==="in"&&sub==="m"&&!lock,aV=tab==="in"&&sub==="l"&&!lock;
  annEdit=aV;$("#nonadm").hidden=!(tab==="in"&&lock);
- $("#subin").hidden=true;$("#mview").hidden=!inM;$("#aview").hidden=!aV;$("#pview").hidden=tab!=="print";$("#vview").hidden=tab!=="view";$("#sview").hidden=tab!=="set";$("#abview").hidden=tab!=="ab";$("#docview").hidden=tab!=="doc";
+ $("#subin").hidden=true;$("#mview").hidden=!inM;$("#aview").hidden=!aV;$("#pview").hidden=tab!=="print";$("#vview").hidden=tab!=="view";$("#sview").hidden=tab!=="set";$("#abview").hidden=tab!=="ab";$("#dyview").hidden=tab!=="dy";$("#docview").hidden=tab!=="doc";
  $(".addwrap").hidden=!annEdit;
  $("#guide").textContent=(tab==="in"&&lock)?"":GUIDE[tab==="in"?"in:"+sub:tab];
  if(aV)annSub();else{asubs.forEach(f=>f());asubs=[]}
@@ -1523,7 +1534,7 @@ function setTab(t,m){
   }else $("#pm").value=ym;
   showPo()});
  if(tab==="view")sf(renderView);
- if(tab==="ab")sf(renderAb);
+ if(tab==="ab")sf(renderAb);if(tab==="dy")sf(dyRender);
  if(tab==="doc")sf(renderDoc);
  try{setTabH()}catch(e){}
  sizeM();
@@ -3075,7 +3086,7 @@ function refreshWho(){
  document.querySelector('[data-tab="view"]').textContent=adm?"予定表を見る・直す":"予定表を見る";
  if(useFb&&lastLock!==null&&lastLock!==!adm&&tab==="in")setTab();
  if(tab==="doc")renderDoc();
- $("#abtab").hidden=!adm;if(!adm&&tab==="ab")setTab("in");
+ $("#abtab").hidden=!adm;$("#dytab").hidden=!adm;if(!adm&&(tab==="ab"||tab==="dy"))setTab("in");
  $("#reqbtn").hidden=!nm;$("#admbtn").hidden=!(useFb&&nm&&!adm);
  {const P=rqPending(),ne=P.filter(r=>r.kind!=="ab").length,nt=P.length-ne;$("#inbtn").hidden=$("#inbtn2").hidden=!adm;$("#inbtn").textContent="📝 行事追加（"+ne+"）";$("#inbtn2").textContent="🔄 時間割変更（"+nt+"）";$("#inbtn").classList.toggle("hot",ne>0);$("#inbtn2").classList.toggle("hot",nt>0);if(!$("#inbm").hidden)drawInbox()}
  $("#who").textContent=useFb?(nm?"👤 "+nm+(adm?"（管理者）":""):"👤 名前未設定"):"";
@@ -3118,7 +3129,7 @@ $("#nb-pick").onchange=()=>{
 $("#u-pick").onchange=()=>{const x=pickWho($("#u-pick").value);if(!x)return;refreshWho();toast("「"+x.full+"」さんとして入りました。前のデータも見られます")};
 $("#nb-ok").onclick=async()=>{
  {const x=staffPicks().find(y=>y.k===$("#nb-pick").value);   /* 一覧から選んだときは、そのまま同じ人として入る */
-  if(x&&x.p.sch){pickWho(x.k);$("#namebox").hidden=true;refreshWho();toast("「"+x.full+"」さんとして入りました。前のデータも見られます");return}}
+  if(x&&x.p.sch){pickWho(x.k);$("#namebox").hidden=true;refreshWho();toast("「"+x.full+"」さんとして入りました。前のデータも見られます");afterReg();return}}
  const sei=$("#nb-in").value.trim(),mei=$("#nb-mei").value.trim(),r=document.querySelector('[name="nb-sch"]:checked');
  if(!sei||!mei){toast("姓と名の両方を入れてください");return}
  if(!r){toast("所属（小学校・中学校）を選んでください");return}
@@ -3134,7 +3145,7 @@ $("#nb-ok").onclick=async()=>{
  const k=pkey(),sch=r.value;
  try{const cur=await dbGet(`${ROOT}/profiles/${k}`);const had=!!(cur&&cur.full);
   await rawSet(`${ROOT}/profiles/${k}`,(had&&!was)?{...cur}:{...cur,full:(cur&&cur.full)||fullNm,sei,mei,sch,school:SCHNAME[sch]});
-  lsSet("reg",k);$("#namebox").hidden=true;refreshWho();toast(had&&!was?"登録済みの「"+fullNm+"」さんとして入りました。前のデータも見られます":"登録しました")}
+  lsSet("reg",k);$("#namebox").hidden=true;refreshWho();toast(had&&!was?"登録済みの「"+fullNm+"」さんとして入りました。前のデータも見られます":"登録しました");afterReg()}
  catch(e){toast("登録できませんでした："+(e&&e.message||e))}
 };
 $("#u-reg").onclick=openReg;
@@ -3245,11 +3256,80 @@ $("#tr-open").onclick=()=>{const u=($("#tr-url").value||"").trim(),k=$("#tr-key"
 
 subscribe();rqSub();
 dbOn(`${ROOT}/profiles`,v=>{STAFF=v||{};renderStaff();fillPicks();try{docSub();if(tab==="doc")renderDoc()}catch(e){}});
+/* ===== 来校予定（埋め込みにも出る）と学校日誌（管理者）===== */
+let VIS={},DY=null,dyDate="",dyMode="v";
+const dyVis=d=>Object.entries(VIS).filter(([i,v])=>v&&v.date===d).map(([id,v])=>({id,...v})).sort((a,b)=>String(a.t||"~").localeCompare(String(b.t||"~")));
+const dyHs=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))|0;return (h>>>0).toString(36)};
+function eVisHtml(d){const L=dyVis(d);return L.length?`<ul class="evs">${L.map(v=>`<li><b>${esc(v.t||"時間未定")}</b> ${v.c?`<span class="eb">${esc(v.c)}</span> `:""}${esc(v.r||"")}${v.w?"　（"+esc(v.w)+"）":""}</li>`).join("")}</ul>`:'<div class="e-none">来校予定は、ありません。</div>'}
+dbOn(`${ROOT}/visitors`,v=>{VIS=v||{};try{if(tab==="dy"&&dyMode==="v")dyRenderV()}catch(e){}if(EMBED&&EMB_READY)embRender()});
+function dyRenderV(){
+ const L=dyVis(dyDate),i=(id,k,v,w)=>`<input data-vid="${id}" data-k="${k}" value="${esc(v||"")}" style="width:${w}">`;
+ $("#dy-vl").innerHTML=L.length?`<table><tr><th>時間</th><th>分類</th><th>来校理由</th><th>来校者</th><th></th></tr>${L.map(v=>`<tr><td>${i(v.id,"t",v.t,"90px")}</td><td>${i(v.id,"c",v.c,"110px")}</td><td>${i(v.id,"r",v.r,"100%")}</td><td>${i(v.id,"w",v.w,"100%")}</td><td><button data-vdel="${v.id}">削除</button></td></tr>`).join("")}</table>`:'<p class="hint">この日の来校予定は、まだありません。</p>';
+}
+function dyRender(){
+ if(!dyDate)dyDate=eYmd(new Date());$("#dy-d").value=dyDate;
+ $("#dy-m-v").classList.toggle("on",dyMode==="v");$("#dy-m-d").classList.toggle("on",dyMode==="d");$("#dy-v").hidden=dyMode!=="v";$("#dy-diary").hidden=dyMode!=="d";
+ if(dyMode==="v")dyRenderV();else dyLoad();
+}
+function dyAuto(k){
+ const I=eDayInfo(dyDate),ev=[...I.common.map(t=>[t,schOf(t)]),...SCH2.flatMap(sc=>(I.s[sc]?I.s[sc].ev:[]).map(t=>[t,sc]))].map(([t,sc])=>({n:eClean(t),t:"",g:eGr(gradesIn(t)),b:sc?(sc==="elem"?"小":"中"):"共通"}));
+ return{writer:(k&&k.writer)||lsGet("dyw"),conf:(k&&k.conf)||"",ins:(k&&k.ins)||"",
+  staff:eMoves(dyDate).map(x=>({w:x.n,c:x.cat,t:x.tm==="終日"?"1日":x.tm,d:x.note||""})),ev,
+  vis:dyVis(dyDate).map(v=>({t:v.t||"",c:v.c||"",r:v.r||"",w:v.w||""}))};
+}
+async function dyLoad(){
+ const d=dyDate;$("#dy-diary").innerHTML='<p class="hint">読み込み中…</p>';
+ let v=null;try{v=await dbGet(`${ROOT}/diary/${d}`)}catch(e){}
+ if(d!==dyDate)return;
+ DY=v&&typeof v==="object"?{writer:"",conf:"",ins:"",staff:[],ev:[],vis:[],...v}:dyAuto();
+ ["staff","ev","vis"].forEach(a=>{DY[a]=Object.values(DY[a]||{})});dyRenderD(!v);
+}
+function dyRenderD(isNew){
+ const T=(a,cols,heads)=>`<table><tr>${heads.map(h=>`<th>${h}</th>`).join("")}<th></th></tr>${DY[a].map((r,i)=>`<tr>${cols.map(k=>`<td><input data-a="${a}" data-i="${i}" data-k="${k}" value="${esc(r[k]||"")}"></td>`).join("")}<td><button data-del="${a}:${i}">✕</button></td></tr>`).join("")}</table><div class="dyb"><button data-add="${a}">＋ 行を追加</button></div>`;
+ $("#dy-diary").innerHTML=`<p class="hint">${isNew?"まだ保存されていないので、行事・職員動向・来校予定から自動で入れました。直してから「保存」を押してください。":"保存済みの日誌です。"}</p>
+ <div class="dyb">記入者 <input data-f="writer" style="width:140px"> 確認 <input data-f="conf" style="width:100px"></div>
+ <h4>職員動向</h4>${T("staff",["w","c","t","d"],["対象者","分類","開始時間","詳細"])}
+ <h4>行事</h4>${T("ev",["n","t","g","b"],["行事","時間","対象","備考"])}
+ <h4>来校者記録</h4>${T("vis",["t","c","r","w"],["時間","分類","来校理由","来校者"])}
+ <h4>指示事項</h4><textarea data-f="ins" rows="4"></textarea>
+ <div class="dyb" style="margin-top:10px"><button class="pri" id="dy-save">保存</button><button id="dy-rebuild">データから作り直す</button><button id="dy-print">🖨 印刷／PDFで保存</button></div>`;
+ document.querySelectorAll("#dy-diary [data-f]").forEach(e=>e.value=DY[e.dataset.f]||"");
+}
+async function dySave(){try{await rawSet(`${ROOT}/diary/${dyDate}`,DY);lsSet("dyw",DY.writer||"");toast("日誌を保存しました")}catch(e){toast("保存できませんでした："+(e&&e.message||e))}}
+function dyPrint(){
+ const o=dfz(dyDate),h=(a,cols,heads,min)=>{const R=DY[a].slice();while(R.length<min)R.push({});return `<table><tr>${heads.map(x=>`<th>${x}</th>`).join("")}</tr>${R.map(r=>`<tr>${cols.map(k=>`<td>${esc(r[k]||"")}</td>`).join("")}</tr>`).join("")}</table>`};
+ const w=window.open("","_blank");if(!w){toast("ポップアップがブロックされました。許可してください");return}
+ w.document.write(`<!DOCTYPE html><meta charset="utf-8"><title>学校日誌 ${dyDate}</title><style>@page{size:A4;margin:12mm}body{font-family:"Yu Gothic",Meiryo,sans-serif;font-size:12px}h1{text-align:center;font-size:20px;margin:0 0 8px}table{border-collapse:collapse;width:100%;margin:0 0 8px}td,th{border:1px solid #333;padding:4px 6px;height:20px}th{background:#eee}h3{margin:8px 0 2px;font-size:13px}.n{height:110px;border:1px solid #333;padding:6px;white-space:pre-wrap}</style>
+ <h1>${o.y}年${o.m}月${o.d}日（${o.w}）　学校日誌</h1><table><tr><th style="width:70px">記入者</th><td>${esc(DY.writer||"")}</td><th style="width:50px">確認</th><td style="width:80px"></td></tr></table>
+ <h3>職員動向</h3>${h("staff",["w","c","t","d"],["対象者","分類","開始時間","詳細"],8)}<h3>行事</h3>${h("ev",["n","t","g","b"],["行事","時間","対象","備考"],4)}<h3>来校者記録</h3>${h("vis",["t","c","r","w"],["時間","分類","来校理由","来校者"],5)}<h3>指示事項</h3><div class="n">${esc(DY.ins||"")}</div>`);
+ w.document.close();setTimeout(()=>w.print(),400);
+}
+{const go=n=>{dyDate=eAdd(dyDate||eYmd(new Date()),n);dyRender()};
+ $("#dy-prev").onclick=()=>go(-1);$("#dy-next").onclick=()=>go(1);$("#dy-today").onclick=()=>{dyDate=eYmd(new Date());dyRender()};
+ $("#dy-d").onchange=()=>{if($("#dy-d").value){dyDate=$("#dy-d").value;dyRender()}};
+ $("#dy-m-v").onclick=()=>{dyMode="v";dyRender()};$("#dy-m-d").onclick=()=>{dyMode="d";dyRender()};
+ $("#dy-vadd").onclick=async()=>{const r=$("#dy-vr").value.trim(),w=$("#dy-vw").value.trim();if(!r&&!w){toast("来校理由か来校者を入れてください");return}
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  try{await rawSet(`${ROOT}/visitors/${id}`,{date:dyDate,t:$("#dy-vt").value.trim(),c:$("#dy-vc").value.trim(),r,w,at:Date.now()});["#dy-vt","#dy-vc","#dy-vr","#dy-vw"].forEach(i=>$(i).value="");toast("来校予定を入れました")}catch(e){toast("入れられませんでした："+(e&&e.message||e))}};
+ $("#dy-vl").onchange=async e=>{const i=e.target.closest("[data-vid]");if(!i)return;const id=i.dataset.vid;try{await rawSet(`${ROOT}/visitors/${id}`,{...VIS[id],[i.dataset.k]:i.value.trim()})}catch(x){toast("直せませんでした")}};
+ $("#dy-vl").onclick=async e=>{const b=e.target.closest("[data-vdel]");if(!b||!confirm("この来校予定を削除しますか？"))return;try{await rawSet(`${ROOT}/visitors/${b.dataset.vdel}`,null)}catch(x){toast("削除できませんでした")}};
+ $("#dy-pgo").onclick=async()=>{const u={};let n=0;$("#dy-paste").value.split("\n").forEach(l=>{const c=l.split("\t"),m=String(c[0]||"").trim().match(/^(\d{4})(\d{2})(\d{2})$/);if(!m)return;
+  const r={date:`${m[1]}-${m[2]}-${m[3]}`,t:(c[2]||"").trim(),c:(c[3]||"").trim(),r:(c[4]||"").trim(),w:(c[5]||"").trim(),at:Date.now()};if(!r.r&&!r.w)return;u[`${ROOT}/visitors/i${dyHs([r.date,r.t,r.r,r.w].join("|"))}`]=r;n++});
+  if(!n){toast("取り込める行がありませんでした");return}try{await dbMulti(u);$("#dy-paste").value="";toast(n+"件取り込みました")}catch(e){toast("取り込めませんでした："+(e&&e.message||e))}};
+ const D=$("#dy-diary");
+ D.oninput=e=>{const t=e.target;if(t.dataset.f)DY[t.dataset.f]=t.value;else if(t.dataset.a){const r=DY[t.dataset.a][+t.dataset.i];if(r)r[t.dataset.k]=t.value}};
+ D.onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.del){const[a,i]=b.dataset.del.split(":");DY[a].splice(+i,1);dyRenderD(false)}
+  else if(b.dataset.add){DY[b.dataset.add].push({});dyRenderD(false)}
+  else if(b.id==="dy-save")dySave();
+  else if(b.id==="dy-rebuild"){if(confirm("行事・職員動向・来校予定から作り直します。いま直した表の内容は消えます。よろしいですか？")){DY=dyAuto(DY);dyRenderD(true)}}
+  else if(b.id==="dy-print")dyPrint()};
+}
 /* ===== Googleサイト埋め込み：index.html?view=today =====
    本日の連絡（日付が変わると自動で切り替わる）／月予定／週間予定（今週・来週）。
    ?sch=elem（小学校だけ）・?sch=mid（中学校だけ）・?tab=month（はじめに開くタブ） */
 const EMB_SCH=SCH2.includes(QS.get("sch"))?QS.get("sch"):"both";
-let eTab=["today","month","w0","w1"].includes(QS.get("tab"))?QS.get("tab"):"today",eNow="",eOff=0;
+let eTab=["today","month","w0","w1"].includes(QS.get("tab"))?QS.get("tab"):"today",eNow="",eOff=0,ePend=0;
 const eYmd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const eAdd=(ds,n)=>{const[y,m,d]=ds.split("-").map(Number);return eYmd(new Date(y,m-1,d+n))};
 const eMon=ds=>{const[y,m,d]=ds.split("-").map(Number);return eAdd(ds,-((new Date(y,m-1,d).getDay()+6)%7))};
@@ -3328,6 +3408,13 @@ function eNavHtml(){
  const rel=eOff===0?"今日":eOff===1?"明日":eOff===-1?"昨日":eOff>0?eOff+"日後":(-eOff)+"日前";
  return `<div class="e-nav${eOff?" away":""}"><button type="button" data-n="p"${p===null?" disabled":""}>◀ 前の日</button><div class="e-nc"><b>${rel}</b>${eOff?'<button type="button" data-n="t">今日に戻る</button>':""}</div><button type="button" data-n="n"${n===null?" disabled":""}>次の日 ▶</button></div>`;
 }
+/* 埋め込みの中から、行事・連絡を管理者へ送る（本体の「行事を追加（管理者へ）」と同じ仕組み） */
+function eOpenAdd(){
+ openReq();
+ $("#rq-d").value=eTab==="today"?eAdd(eNow,eOff):eNow;   /* 見ている日をあらかじめ入れる */
+ if(EMB_SCH!=="both")$("#rq-s").value=EMB_SCH;
+}
+const afterReg=()=>{if(ePend){ePend=0;eOpenAdd()}};   /* 名前を登録した直後は、そのまま追加画面へ */
 function embRender(){
  if(!EMBED)return;
  try{
@@ -3341,7 +3428,8 @@ function embRender(){
    const I=eDayInfo(vd);
    h=`${eNavHtml()}${I.common.length?`<section class="e-card both"><h3>全校（共通）</h3><ul class="evs">${I.common.map(t=>eEvLi(t,"common")).join("")}</ul></section>`:""}
     <div class="e-cards ${eScs().length>1?"two":""}">${eScs().map(sc=>eSchCard(sc,I)).join("")}</div>
-    <section class="e-sec"><h3>職員動向<small>出張・年休・特休・代休</small></h3>${eMovesBig(vd)}</section>`;
+    <section class="e-sec"><h3>職員動向<small>出張・年休・特休・代休</small></h3>${eMovesBig(vd)}</section>
+    <section class="e-sec"><h3>来校予定</h3>${eVisHtml(vd)}</section>`;
   }else if(eTab==="month"){
    const n=new Date(y,m,0).getDate();let r="";for(let i=1;i<=n;i++)r+=eRowHtml(`${y}-${pad(m)}-${pad(i)}`,false);
    h=`<div class="e-ttl">${y}年${m}月の予定</div>${eTbl(r)}`;
@@ -3364,6 +3452,8 @@ function embInit(){
  eNow=eYmd(new Date());ym=eNow.slice(0,7);
  if(mCount<2){mCount=2;subscribe()}   /* 日をまたぐ前後7日分のため、翌月も読む */
  document.querySelectorAll("#e-tabs button").forEach(b=>b.onclick=()=>{if(b.dataset.t==="today")eOff=0;eTab=b.dataset.t;embRender();$("#e-body").scrollTop=0});
+ $("#e-app").href=location.href.split("#")[0].split("?")[0];   /* ?view=today を外した本体のURL */
+ $("#e-add").onclick=()=>{if(!ME()){ePend=1;openReg();return}eOpenAdd()};
  $("#e-body").onclick=e=>{
   const b=e.target.closest(".e-nav button");if(!b||b.disabled)return;
   if(b.dataset.n==="t")eOff=0;
