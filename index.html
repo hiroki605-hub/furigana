@@ -362,6 +362,7 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
 #namebox{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center}
 #namebox .nbc{background:#fff;border-radius:12px;padding:22px 26px;max-width:420px}
 #namebox input{font-size:18px;padding:8px;width:100%;margin:8px 0;border:1px solid var(--line);border-radius:6px}
+#namebox select{font-size:17px;padding:8px;width:100%;margin:6px 0 10px;border:1px solid var(--line);border-radius:6px;background:#fff}
 #namebox button{font-size:16px;padding:8px 22px;border:0;border-radius:8px;background:var(--ac);color:#fff;cursor:pointer}
 #usr{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 14px 12px;margin:10px 0}
 #usr input{font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
@@ -624,7 +625,7 @@ body.emb{background:#fff;font-size:16px}
 <style id="pgcss"></style>
 </head>
 <body>
-<div id="namebox" hidden><div class="nbc"><h3 style="margin-top:0">はじめに、名前と所属を登録してください</h3><p style="font-size:14px">出張などを小学校・中学校に自動で分けるために使います。名前はフルネームで入れてください。</p><input id="nb-in" placeholder="姓（例：山田）" autocomplete="off"><input id="nb-mei" placeholder="名（例：花子）" autocomplete="off"><p style="font-size:17px;margin:8px 0 14px">所属：<label style="margin-right:18px"><input type="radio" name="nb-sch" value="elem" style="width:auto"> 小学校</label><label><input type="radio" name="nb-sch" value="mid" style="width:auto"> 中学校</label></p><button id="nb-ok" type="button">OK</button></div></div>
+<div id="namebox" hidden><div class="nbc"><h3 style="margin-top:0">はじめに、名前と所属を登録してください</h3><p style="font-size:14px">出張などを小学校・中学校に自動で分けるために使います。名前はフルネームで入れてください。</p><select id="nb-pick"></select><p style="font-size:13px;color:#6b7681;margin:0 0 4px">前に登録した人は、上の一覧から選ぶと、前のデータがそのまま見られます。はじめての人は、下に入れてください。</p><input id="nb-in" placeholder="姓（例：山田）" autocomplete="off"><input id="nb-mei" placeholder="名（例：花子）" autocomplete="off"><p style="font-size:17px;margin:8px 0 14px">所属：<label style="margin-right:18px"><input type="radio" name="nb-sch" value="elem" style="width:auto"> 小学校</label><label><input type="radio" name="nb-sch" value="mid" style="width:auto"> 中学校</label></p><button id="nb-ok" type="button">OK</button></div></div>
 <div id="toast" hidden></div>
 <header>
  <h1>行事予定 共有ツール</h1>
@@ -730,6 +731,7 @@ body.emb{background:#fff;font-size:16px}
   <div id="usr">
    <h3>あなたの名前・管理者</h3>
    <div class="popt"><label>名前（行事を入れた人として記録されます）</label><input id="u-name" style="width:160px"> <button class="bigbtn" id="u-save" type="button">変更</button> <button class="bigbtn" id="u-reg" type="button">フルネーム・所属を登録し直す</button></div>
+  <div class="popt"><label>登録済みの名前から選ぶ（選ぶとすぐ切り替わります）</label><select id="u-pick" style="font-size:16px;padding:6px;max-width:260px"></select></div>
    <p class="hint">一般の先生は、<b>自分が入力した行事だけ</b>直したり消したりできます。管理者は、すべての変更・削除・設定ができます。</p>
    <div><b id="adm-state"></b></div>
    <div id="adm-new" hidden><p class="hint">管理者の合言葉は、まだ決まっていません。<b>最初に管理者になる人が、ここで決めてください</b>（決めたあとは、このツールからは変えられません）。</p><input id="adm-p1" type="password" placeholder="合言葉（4文字以上）"> <button class="bigbtn" id="adm-set" type="button">合言葉を決めて管理者になる</button></div>
@@ -3087,13 +3089,32 @@ function refreshWho(){
 }
 const SCHNAME={elem:"御所市立葛小学校",mid:"御所市立葛中学校"};
 let STAFF={};
-function openReg(){
+/* ---- すでに登録されている名前から選ぶ（打ち間違えて別人にならないように） ---- */
+const nmNorm=t=>String(t||"").replace(/[.#$\/\[\]\s_]/g,"");
+function staffPicks(){
+ return Object.entries(STAFF||{}).filter(([k,p])=>p&&p.full).map(([k,p])=>({k,p,full:p.full,who:nmNorm(p.full)===nmNorm(k)?p.full:k.replace(/_/g," ")})).sort((a,b)=>String(a.full).localeCompare(String(b.full),"ja"));
+}
+function fillPicks(){
+ const L=staffPicks(),opt='<option value="">▼ 登録済みの名前から選ぶ</option>'+L.map(x=>`<option value="${esc(x.k)}">${esc(x.full)}${x.p.sch?"（"+(x.p.sch==="elem"?"小":"中")+"）":""}</option>`).join("");
+ ["#nb-pick","#u-pick"].forEach(id=>{const e=$(id);if(!e)return;const v=e.value;e.innerHTML=opt;e.value=L.some(x=>x.k===v)?v:""});
+}
+function pickWho(k){const x=staffPicks().find(y=>y.k===k);if(!x)return null;lsSet("who",x.who);lsSet("reg",pkey());return x}
+function openReg(){fillPicks();$("#nb-pick").value="";
  const p=STAFF[pkey()]||{};
  $("#nb-in").value=p.sei||ME();$("#nb-mei").value=p.mei||"";
  document.querySelectorAll('[name="nb-sch"]').forEach(r=>r.checked=r.value===p.sch);
  $("#namebox").hidden=false;
 }
+$("#nb-pick").onchange=()=>{
+ const x=staffPicks().find(y=>y.k===$("#nb-pick").value);if(!x)return;
+ const m=String(x.full).split(/[\s　]+/);
+ $("#nb-in").value=x.p.sei||m[0]||"";$("#nb-mei").value=x.p.mei||m.slice(1).join("")||"";
+ document.querySelectorAll('[name="nb-sch"]').forEach(r=>r.checked=r.value===x.p.sch);
+};
+$("#u-pick").onchange=()=>{const x=pickWho($("#u-pick").value);if(!x)return;refreshWho();toast("「"+x.full+"」さんとして入りました。前のデータも見られます")};
 $("#nb-ok").onclick=async()=>{
+ {const x=staffPicks().find(y=>y.k===$("#nb-pick").value);   /* 一覧から選んだときは、そのまま同じ人として入る */
+  if(x&&x.p.sch){pickWho(x.k);$("#namebox").hidden=true;refreshWho();toast("「"+x.full+"」さんとして入りました。前のデータも見られます");return}}
  const sei=$("#nb-in").value.trim(),mei=$("#nb-mei").value.trim(),r=document.querySelector('[name="nb-sch"]:checked');
  if(!sei||!mei){toast("姓と名の両方を入れてください");return}
  if(!r){toast("所属（小学校・中学校）を選んでください");return}
@@ -3219,7 +3240,7 @@ $("#tr-go").onclick=importTrips;
 $("#tr-open").onclick=()=>{const u=($("#tr-url").value||"").trim(),k=$("#tr-key").value;if(!u){toast("取り込み用URLを入れてください");return}lsSet("trurl",u);lsSet("trkey",k);window.open(u+(u.includes("?")?"&":"?")+"key="+encodeURIComponent(k),"_blank")};
 
 subscribe();rqSub();
-dbOn(`${ROOT}/profiles`,v=>{STAFF=v||{};renderStaff();try{docSub();if(tab==="doc")renderDoc()}catch(e){}});
+dbOn(`${ROOT}/profiles`,v=>{STAFF=v||{};renderStaff();fillPicks();try{docSub();if(tab==="doc")renderDoc()}catch(e){}});
 /* ===== Googleサイト埋め込み：index.html?view=today =====
    本日の連絡（日付が変わると自動で切り替わる）／月予定／週間予定（今週・来週）。
    ?sch=elem（小学校だけ）・?sch=mid（中学校だけ）・?tab=month（はじめに開くタブ） */
