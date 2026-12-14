@@ -514,6 +514,9 @@ summary{padding:2px 0}
 .rqm .chipbar button:hover{background:#eef5f2;border-color:var(--ac)}
 .rqm .dtip{background:#eef4f1;border-radius:8px;padding:8px 12px;font-size:14px;margin:8px 0}
 .rqm .wdb{font-weight:normal;margin-left:6px;color:var(--mut)}
+.rqm .kindsw .rowck{margin:2px 0 4px}
+.rqm .kindsw label.ck{font-size:14px;font-weight:bold;margin:10px 0 0}
+.rqm .kbody[hidden]{display:none}
 .rqm .wdb.sa{color:#2b5d9b;font-weight:bold}.rqm .wdb.su{color:#c0392b;font-weight:bold}
 .rqm details.more{margin:8px 0;border:1px dashed var(--line);border-radius:10px;padding:6px 12px;background:#fff}
 .rqm details.more>summary{cursor:pointer;color:var(--ac);font-weight:bold}
@@ -548,6 +551,68 @@ header{padding:6px 10px}
 .dtabs button{padding:8px 10px;font-size:14px}
 #dc-list .abt td.act{white-space:normal}
 }
+</style>
+<style id="embcss">
+body.emb>*:not(#eview):not(#toast){display:none!important}
+body.emb{background:#fff;font-size:16px}
+#eview{--eb:#1a5fd0;--el:#a4c2f4;--ez:#dde8fb;display:flex;flex-direction:column;height:100vh;background:#fff;color:#1d2b3a}
+#eview[hidden]{display:none!important}
+#eview .e-head{background:var(--eb);color:#fff;padding:10px 16px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+#eview .e-date{font-size:26px;font-weight:bold;letter-spacing:.04em}
+#eview .e-date small{font-size:18px;margin-left:4px;font-weight:normal}
+#eview .e-sub{font-size:14px;opacity:.85}
+#eview .e-body{flex:1;overflow:auto;padding:12px 14px 18px;background:#f4f7fd}
+#eview .e-tabs{display:flex;background:#fff;border-top:2px solid var(--el)}
+#eview .e-tabs button{flex:1;font:inherit;font-size:15px;font-weight:bold;padding:13px 6px;border:0;background:#fff;color:#333;cursor:pointer;border-bottom:4px solid transparent}
+#eview .e-tabs button.on{color:var(--eb);background:var(--ez);border-bottom-color:var(--eb)}
+#eview .e-cards{display:grid;gap:12px;margin:0 0 12px}
+#eview .e-cards.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+#eview .e-card,#eview .e-sec{background:#fff;border:1px solid #d3deef;border-radius:12px;padding:0 14px 12px;margin:0 0 12px;overflow:hidden}
+#eview .e-cards .e-card{margin:0}
+#eview h3{margin:0 -14px 10px;padding:8px 14px;background:var(--eb);color:#fff;font-size:17px;display:flex;align-items:baseline;gap:10px}
+#eview .e-card.elem h3{background:#2f6f5e}#eview .e-card.mid h3{background:#2b5d9b}
+#eview h3 small{font-weight:normal;font-size:13px;opacity:.9}
+#eview .e-lbl{font-size:12px;font-weight:bold;color:#5a6b80;letter-spacing:.1em;margin:10px 0 4px}
+#eview .dts{display:flex;flex-wrap:wrap;gap:6px}
+#eview .dtc{background:var(--ez);border-radius:8px;padding:4px 10px;font-size:16px}
+#eview .dtc b{color:var(--eb);margin-right:4px}
+#eview .e-off{color:#c0392b;font-weight:bold}
+#eview .evs{list-style:none;margin:0;padding:0}
+#eview .evs li{display:block;padding:5px 0;border-bottom:1px dotted #d3deef;font-size:16px;line-height:1.7;text-align:left}
+#eview .evs li .eb,#eview .evs li .eg{display:inline-block;margin-right:6px;vertical-align:1px}
+#eview .evs li:last-child{border-bottom:0}
+#eview .eb{font-size:11px;font-weight:bold;color:#fff;padding:1px 7px;border-radius:4px;background:#7a5c1e}
+#eview .eb.es{background:#2f6f5e}#eview .eb.em{background:#2b5d9b}
+#eview .eg{font-size:12px;font-weight:bold;color:#b25800;background:#fff0dc;border:1px solid #f0c48a;border-radius:999px;padding:0 8px}
+#eview .et{font-weight:bold}
+#eview .e-none{color:#8896a8;font-size:14px;padding:4px 0}
+#eview .e-note{font-size:14px;color:#3b4852}
+#eview .mvg{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px dotted #d3deef}
+#eview .mvg:last-child{border-bottom:0}
+#eview .mvc{flex:0 0 74px;text-align:center;color:#fff;font-weight:bold;border-radius:8px;padding:5px 2px;font-size:15px}
+#eview .mvc small{display:block;font-weight:normal;font-size:11px}
+#eview .c1{background:#1a5fd0}#eview .c2{background:#2f8f4e}#eview .c3{background:#d9822b}#eview .c4{background:#8a4fc0}
+#eview .mvg ul{list-style:none;margin:0;padding:0;flex:1}
+#eview .mvg li{padding:3px 0;font-size:16px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+#eview .mvg .mt{color:#1a5fd0;font-weight:bold}#eview .mvg .mn{color:#3b4852}
+#eview .e-sec h3 small{font-weight:normal}
+#eview .e-ttl{font-size:17px;font-weight:bold;margin:0 0 8px;color:var(--eb)}
+#eview .e-tbl{width:100%;border-collapse:collapse;background:#fff;font-size:15px;table-layout:fixed}
+#eview .e-tbl col.cmv{width:240px}
+@media(max-width:700px){#eview .e-tbl col.cmv{width:36%}}
+#eview .e-tbl th{background:var(--el);padding:6px;border:1px solid #c3d2ea;font-size:13px}
+#eview .e-tbl td{border:1px solid #d3deef;padding:5px 8px;vertical-align:top;text-align:left}
+#eview .e-tbl td.d{text-align:center}
+#eview .e-tbl tr:nth-child(even) td{background:#f6f9fe}
+#eview .e-tbl td.d{width:52px;text-align:center;white-space:nowrap}
+#eview .e-tbl td.d b{font-size:18px;display:block;line-height:1.2}#eview .e-tbl td.d span{font-size:12px;color:#5a6b80}
+#eview .e-tbl tr.sun td{background:#fdecec}#eview .e-tbl tr.sat td{background:#e9f1fb}#eview .e-tbl tr.hol td{background:#fdf3ea}
+#eview .e-tbl tr.today td{background:#fff3b8;box-shadow:inset 0 2px 0 #e0a800,inset 0 -2px 0 #e0a800}
+#eview .e-tbl .evs li{font-size:14px;padding:2px 0}
+#eview .rdt{font-size:12px;color:#5a6b80;margin-top:3px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+#eview .mvc2{min-width:150px;line-height:1.9}
+#eview .mm{display:inline-block;font-size:12px;color:#fff;border-radius:6px;padding:1px 7px;margin:1px 4px 1px 0}
+@media(max-width:560px){#eview .e-tabs button{font-size:13px;padding:11px 2px}#eview .e-date{font-size:22px}#eview .mvc2{min-width:110px}}
 </style>
 <style id="pgcss"></style>
 </head>
@@ -699,6 +764,7 @@ header{padding:6px 10px}
   </div>
  </div>
 </main>
+<div id="eview" hidden><div class="e-head"><div id="e-date" class="e-date"></div><div class="e-sub">葛小中 本日の連絡</div></div><div id="e-body" class="e-body"></div><div id="e-tabs" class="e-tabs"><button type="button" data-t="today">本日の連絡</button><button type="button" data-t="month">月予定</button><button type="button" data-t="w0">週間予定（今週）</button><button type="button" data-t="w1">週間予定（来週）</button></div></div>
 <div id="ed" hidden><div class="sheet">
  <div class="sh-h"><button id="ed-prev" title="前の日">◀</button><b id="ed-t"></b><button id="ed-next" title="次の日">▶</button><button id="ed-x" title="閉じる">✕</button></div>
  <div id="ed-own" class="hint" style="margin:2px 2px 6px"></div>
@@ -1064,6 +1130,7 @@ const SCH2=["elem","mid"],KEY={elem:"E",mid:"M"};
 const recOf=(k,sch,dd)=>((((D[k]||{})[KEY[sch]])||{})[dd])||{};
 const PLS=(sch,v)=>v===""?"―":v==="off"?"休み":v==="x"?"その他":v==="w"?(sch==="elem"?"水曜 4限":"水曜 5限"):PLAB[v];
 function fill(){
+ if(EMBED){if(EMB_READY)embRender();return}
  mths().forEach(k=>{
   const col=document.querySelector(`.mcol[data-k="${k}"]`);if(!col)return;
   const dk=D[k]||{c:{}},c=dk.c||{},o=dk.o||{},[y,m]=k.split("-").map(Number),n=new Date(y,m,0).getDate();let h="";
@@ -1410,7 +1477,7 @@ function annSub(){
  });
 }
 /* 他の先生向けの「見るだけ」表示：index.html?view=1 （Googleサイトへの埋め込み・リンク用）  ?view=1&aud=p で保護者用、&sch=mid で中学校 */
-const QS=new URLSearchParams(location.search),VIEWONLY=QS.get("view")==="1";
+const QS=new URLSearchParams(location.search),VIEWONLY=QS.get("view")==="1",EMBED=QS.get("view")==="today";var EMB_READY=false;
 let tab="in",sub="l",lastLock=null;
 const GUIDE={
  "in:m":"日付の行をタップすると入力画面が開きます。行事は1か所に入力して、文を選んで「振り分ける」と、小学校・中学校・共通に分けて反映できます。前後の日へ ◀ ▶ で続けて入れられます。",
@@ -2148,7 +2215,7 @@ function rqSub(){
  rqOff=dbOn(RQP,v=>{
   RQS=v||{};const n=rqPending().length;
   if(isAdmin()&&rqSeen!==null&&n>rqSeen)toast("📥 新しい依頼が届きました");
-  rqSeen=n;refreshWho();
+  rqSeen=n;refreshWho();if(EMBED){if(EMB_READY)embRender();return}
   if(!$("#inbm").hidden)drawInbox();if(!$("#rqm").hidden)drawMine();drawMine($("#na-mine"),true);if(tab==="ab")renderAb();if(tab==="doc")renderDocList();
  });
 }
@@ -2281,7 +2348,7 @@ const dfj=d=>{const o=dfz(d);return o?`${o.y}年${o.m}月${o.d}日`:""};
 const ddJ=d=>{const o=dfz(d);return o?`<span class="dn">${o.y}</span>年<span class="dn">${o.m}</span>月<span class="dn">${o.d}</span>日`:`<span class="dn"></span>年<span class="dn"></span>月<span class="dn"></span>日`};
 const dtf=t=>t?String(t).replace(/^0(\d)/,"$1"):"";
 const dKaDates=D=>[0,1,2,3,4,5,6].map(i=>D["d"+i]).filter(Boolean).sort();
-const frRows=D=>[0,1,2].map(i=>({task:D["e"+i+"_task"]||"",pre:D["e"+i+"_pre"]||"",prd:D["e"+i+"_prd"]||"",prh:D["e"+i+"_prh"]||"",post:D["e"+i+"_post"]||"",pod:D["e"+i+"_pod"]||"",poh:D["e"+i+"_poh"]||"",pom:D["e"+i+"_pom"]||"",note:D["e"+i+"_note"]||""})).filter(r=>r.task||r.pre||r.post);
+const frRows=D=>[0,1,2].map(i=>{const pk=D["e"+i+"_prk"]==="h"?"h":"d",ok=D["e"+i+"_pok"]==="h"?"h":"d";return{task:D["e"+i+"_task"]||"",pre:D["e"+i+"_pre"]||"",pk,prd:pk==="d"?"1":"",prh:pk==="h"?(D["e"+i+"_prh"]||""):"",post:D["e"+i+"_post"]||"",ok,pod:ok==="d"?"1":"",poh:ok==="h"?(D["e"+i+"_poh"]||""):"",pom:ok==="h"?(D["e"+i+"_pom"]||""):"",note:D["e"+i+"_note"]||""}}).filter(r=>r.task||r.pre||r.post);
 const docDate=D=>D.t==="ka"?(dKaDates(D)[0]||""):D.t==="fr"?(frRows(D).map(r=>r.post||r.pre).filter(Boolean).sort()[0]||""):(D.d1||"");
 /* 子の看病などの理由なら、特休のあとで申立書を作るか聞く */
 const stNeed=r=>/看病|看護|熱|子の|子が|子ども|子供|こども|息子|娘|学級閉鎖|学年閉鎖|インフル|コロナ|感染|通院|付き添|付添|体調不良|病気|けが|ケガ|怪我/.test(String(r||""));
@@ -2363,7 +2430,7 @@ function dcSummary(D){
  if(D.t==="nk")return (D.days||dDays(D))+"日間"+(D.hours?"　"+D.hours+"時間":"");
  if(D.t==="sp"){const dy=D.days||((+D.hours>0&&(!D.d2||D.d2===D.d1))?"":dDays(D));return (dy?dy+"日間":"")+(D.hours?" "+D.hours+"時間":"")+(D.reason?"　"+D.reason:"")}
  if(D.t==="st")return "申立書　"+(D.reason||"");
- if(D.t==="fr"){const md=d=>{const o=dfz(d);return o?o.m+"/"+o.d:"？"};return frRows(D).map(r=>`${r.task||"振替"}（${md(r.pre)}→${md(r.post)}）`).join("、")}
+ if(D.t==="fr"){const md=d=>{const o=dfz(d);return o?o.m+"/"+o.d:"？"};return frRows(D).map(r=>`${r.task||"振替"}（${md(r.pre)}${r.pk==="h"?" "+r.prh+"h":""}→${md(r.post)}${r.ok==="h"?" "+(r.poh||0)+"h"+(r.pom?r.pom+"分":""):""}）`).join("、")}
  return dKaDates(D).length+"日分";
 }
 function dcStatus(id){
@@ -2497,9 +2564,10 @@ function dForm(t){
   <h5 class="sec">理由</h5><textarea data-k="reason" rows="4" placeholder="例：子が発熱したため、看病が必要であった。"></textarea>
   ${dChips("reason",["子が発熱したため、看病が必要であった。","子が体調不良のため、通院に付き添う必要があった。","子の通う学校（園）が学級閉鎖となり、看護が必要であった。"])}`;
  if(t==="fr"){
+  const kind=(k,lbl)=>`<div class="kindsw" data-for="${k}"><label class="ck">${lbl}</label><div class="rowck">${dRD(k,"d","1日")}${dRD(k,"h","時間")}</div></div>`;
   const one=i=>`<div class="drow"><b>振替 ${i+1}</b>${dF(`e${i}_task`,"従事した事務の内容","text","例：部活動の引率")}${dChips(`e${i}_task`,["部活動の引率","事務作業・出張","学校行事","研修"])}
-   <div class="r3"><div>${dFW(`e${i}_pre`,"出勤した週休日（土・日など）")}</div><div>${dF(`e${i}_prd`,"日数","number","","min=\"0\" step=\"0.5\"")}</div><div>${dF(`e${i}_prh`,"時間数（半日など）","number","","min=\"0\" step=\"0.25\"")}</div></div>
-   <div class="r4"><div>${dFW(`e${i}_post`,"かわりに休む日")}</div><div>${dF(`e${i}_pod`,"日数","number","","min=\"0\" step=\"0.5\"")}</div><div>${dF(`e${i}_poh`,"時間","number","","min=\"0\"")}</div><div>${dF(`e${i}_pom`,"分","number","","min=\"0\" max=\"59\"")}</div></div>
+   <div class="r2"><div>${dFW(`e${i}_pre`,"出勤した週休日（土・日など）")}</div><div>${kind(`e${i}_prk`,"勤務した長さ")}<div class="kbody" data-when="e${i}_prk=h">${dF(`e${i}_prh`,"何時間","number","例：3.5","min=\"0\" step=\"0.25\"")}</div></div></div>
+   <div class="r2"><div>${dFW(`e${i}_post`,"かわりに休む日")}</div><div>${kind(`e${i}_pok`,"休む長さ")}<div class="kbody r2" data-when="e${i}_pok=h"><div>${dF(`e${i}_poh`,"時間","number","","min=\"0\"")}</div><div>${dF(`e${i}_pom`,"分","number","","min=\"0\" max=\"59\"")}</div></div></div></div>
    ${dF(`e${i}_note`,"備考（あれば）")}</div>`;
   return `<div class="dtip">📆 土・日などの<b>週休日に仕事をした日</b>と、<b>かわりに休む日</b>を入れます（3件まで）。印刷は横向きの「週休日の振替命令簿」です。</div><h5 class="sec">あなたの情報</h5>${dF("sub","提出する日付","date")}${dF("name","氏名（フルネーム）")}${dF("job","職","text","","list=\"dl-job\"")}
   <h5 class="sec">振替の内容</h5>${one(0)}<details class="more"><summary>＋ もう1件入れる</summary>${one(1)}</details><details class="more"><summary>＋ もう1件入れる</summary>${one(2)}</details>${dAB()}`;
@@ -2512,7 +2580,7 @@ function docDefaults(t){
  const D={t,sub:dToday(),name:MYPROF.full||"",job:MYPROF.job||"教諭",school:MYPROF.school||DEFSCH};
  if(t==="tr"){D.grade=MYPROF.grade||"";D.pay="無";[0,1,2].forEach(i=>D["r"+i+"_back"]="無")}
  if(t==="st"){D.t1="08:15";D.t2="16:45"}
- if(t==="fr"){[0,1,2].forEach(i=>{D["e"+i+"_prd"]="1";D["e"+i+"_pod"]="1"})}
+ if(t==="fr"){[0,1,2].forEach(i=>{D["e"+i+"_prk"]="d";D["e"+i+"_pok"]="d"})}
  return D;
 }
 /* ---- 用務先の候補：入力すると、葛中学校に近い順に候補が出て、住所も自動で入る（APIキー不要） ---- */
@@ -2693,7 +2761,8 @@ function openDoc(t,id,preset){
  [0,1,2].forEach(i=>{const p=box.querySelector(`[data-k="r${i}_place"]`);if(!p)return;const fill=()=>{const a=box.querySelector(`[data-k="r${i}_addr"]`),n=p.value.trim();if(a&&book[n]&&(!a.value.trim()||PB.addrs.has(a.value.trim())))a.value=book[n]};p.addEventListener("input",fill);p.addEventListener("change",fill)});
  box.querySelectorAll("[data-fill]").forEach(b=>b.onclick=()=>{const e=box.querySelector(`[data-k="${b.dataset.fill}"]`);if(e){e.value=b.dataset.v;e.dispatchEvent(new Event("input",{bubbles:true}))}});
  box.querySelectorAll(".wdb").forEach(sp=>{const inp=box.querySelector(`[data-k="${sp.dataset.w}"]`);if(!inp)return;const u=()=>{const o=dfz(inp.value);sp.textContent=o?`（${o.w}）`:"";sp.className="wdb"+(o&&o.w==="日"?" su":o&&o.w==="土"?" sa":"")};inp.addEventListener("input",u);inp.addEventListener("change",u);u()});
- box.querySelectorAll("details.more").forEach(d=>{if([...d.querySelectorAll("[data-k]")].some(e=>e.value&&!(e.type==="number"&&/_(prd|pod)$/.test(e.dataset.k)&&e.value==="1")))d.open=true});
+ box.querySelectorAll("[data-when]").forEach(w=>{const[k,v]=w.dataset.when.split("="),upd=()=>{const c=box.querySelector(`[data-k="${k}"]:checked`);w.hidden=!(c&&c.value===v)};box.querySelectorAll(`[data-k="${k}"]`).forEach(r=>r.addEventListener("change",upd));upd()});
+ box.querySelectorAll("details.more").forEach(d=>{if([...d.querySelectorAll("[data-k]")].some(e=>e.type==="radio"?(e.checked&&e.value==="h"):(e.value&&e.type!=="radio")))d.open=true});
  {const ln=box.querySelector("#st-link-note"),lk=box.querySelector('[data-k="link"]');if(ln&&lk)ln.hidden=!lk.value}
  if(t==="nk"){const upd=()=>nkInfo(box);["d1","d2","days","hours"].forEach(k=>{const e=box.querySelector(`[data-k="${k}"]`);if(e){e.addEventListener("input",upd);e.addEventListener("change",upd)}});upd()}
  $("#dm-close").onclick=$("#dm-x").onclick=()=>{saveDraft();$("#docm").hidden=true};
@@ -2726,6 +2795,7 @@ async function dSave(thenPrint){
   if(D.d2&&D.d2<D.d1){toast("おわりの日が、はじめの日より前になっています");return}
  }else if(t==="fr"){
   if(!frRows(D).some(r=>r.pre&&r.post)){toast("「出勤した週休日」と「かわりに休む日」を、1件以上入れてください");return}
+  if(frRows(D).some(r=>(r.pk==="h"&&!r.prh&&r.pre)||(r.ok==="h"&&!r.poh&&!r.pom&&r.post))){toast("「時間」を選んだところは、時間を入れてください");return}
  }else if(t==="ka"&&!dKaDates(D).length){toast("期日を1日以上入れてください");return}
  const id=dEd.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  const rec={...D,at:dEd.at||Date.now(),upd:Date.now(),by:ME()};
@@ -2742,9 +2812,12 @@ async function dSave(thenPrint){
  const d=docDate(rec);if(d){docFy=dFyOf(d);docM=+d.slice(5,7)}docKind=t==="st"?"sp":t;
  renderDocList();
  toast(t==="st"?"保存しました。特別休暇願とセットで印刷できます":"保存しました。管理者の「出張・年休」の一覧にも届いています");
+ const needSt=t==="sp"&&stNeed(rec.reason)&&!spStOf(id)&&(!old||!stNeed(old.reason)||window._stWant===id);
+ let mkSt=false;
  if(ask){
-  const a=await askTk(rec.ab_period);
+  const r=needSt?await askTkSt(rec):{a:await askTk(rec.ab_period),st:false},a=r.a;mkSt=r.st;
   if(a==="back"){
+   if(mkSt)window._stWant=id;
    MYDOCS[id]=rec;openDoc(rec.t,id);
    const f=$('#docm [data-k="ab_period"]');if(f){f.scrollIntoView({block:"center"});f.focus()}
    return;
@@ -2753,12 +2826,19 @@ async function dSave(thenPrint){
    rec.ab_none=true;
    try{await rawSet(`${ROOT}/docs/${pkey()}/${id}`,rec);await syncAb(id,rec)}catch(e){toast("保存できませんでした："+(e&&e.message||e))}
   }
- }
- if(t==="sp"&&stNeed(rec.reason)&&!spStOf(id)&&(!old||!stNeed(old.reason))){
-  const a=await askSt(rec);
-  if(a==="make"){openDoc("st",null,stPreset(id,rec));return}
- }
+ }else if(needSt){mkSt=(await askSt(rec))==="make"}
+ if(mkSt){window._stWant=null;openDoc("st",null,stPreset(id,rec));return}
  if(thenPrint)dPreview(rec,id);
+}
+function askTkSt(rec){
+ const period=rec.ab_period,m=document.createElement("div");m.className="rqm";m.id="tkm";m.style.zIndex=80;
+ m.innerHTML=`<div class="rbox" role="dialog" aria-modal="true" style="max-width:500px"><h4 style="font-size:20px;margin:0 0 10px">保存しました。あと2つ確認です</h4>
+ <div class="dtip" style="margin:6px 0"><b>🔁 時間割変更</b><br>${period?`授業を入れない時限「<b>${esc(period)}</b>」で、管理者に送りました。`:"「授業を入れない時限」が、まだ入っていません。"}</div>
+ <div class="dtip" style="margin:6px 0;background:#fff7e0"><b>📎 申立書</b>　理由が「<b>${esc(rec.reason||"")}</b>」なので、申立書が必要になることがあります。
+  <label style="display:flex;align-items:center;gap:8px;font-size:17px;margin:8px 0 0"><input type="checkbox" id="tkst" checked style="width:22px;height:22px"> 申立書も作成する（特別休暇願とセットで印刷）</label></div>
+ <div class="rbtn"><button type="button" data-a="back">${period?"戻って直す":"戻って入力する"}</button><button type="button" class="pri" data-a="${period?"ok":"none"}">${period?"これで完了":"時間割変更はいらない"}</button></div></div>`;
+ document.body.appendChild(m);
+ return new Promise(res=>m.querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>{const st=!!m.querySelector("#tkst").checked&&b.dataset.a!=="back"||(b.dataset.a==="back"&&!!m.querySelector("#tkst").checked);m.remove();res({a:b.dataset.a,st})}));
 }
 function askSt(rec){
  const m=document.createElement("div");m.className="rqm";m.id="stm";m.style.zIndex=80;
@@ -2794,7 +2874,7 @@ function abRecs(id,D){
   const f=[0,1,2].map(i=>D["r"+i+"_from"]).filter(Boolean).sort(),e=[0,1,2].map(i=>D["r"+i+"_to"]).filter(Boolean).sort();
   st=f[0]||"";en=e[e.length-1]||"";
   note=[0,1,2].map(i=>D["r"+i+"_place"]||D["r"+i+"_task"]).filter(Boolean).join("、");
- }else if(D.t==="fr"){note=frRows(D).map(r=>r.task).filter(Boolean).join("、")||"週休日の振替"}else if(D.t==="sp"){note=[D.hours?D.hours+"時間":"",D.reason||""].filter(Boolean).join("\u3000")}else{note=[D.t==="nk"&&D.hours?D.hours+"時間":"",D.note||""].filter(Boolean).join("　")}
+ }else if(D.t==="fr"){note=frRows(D).map(r=>(r.task||"")+(r.ok==="h"?"（"+(r.poh||0)+"時間"+(r.pom?r.pom+"分":"")+"）":"")).filter(Boolean).join("、")||"週休日の振替"}else if(D.t==="sp"){note=[D.hours?D.hours+"時間":"",D.reason||""].filter(Boolean).join("\u3000")}else{note=[D.t==="nk"&&D.hours?D.hours+"時間":"",D.note||""].filter(Boolean).join("　")}
  if(D.ab_none&&!D.ab_period)note=["【時間割変更なし】",note].filter(Boolean).join(" ");
  const period=D.ab_period||"",allday=!st&&!en&&!period,out={};
  abDates(D).forEach(d=>{out[`doc_${id}_${d.replace(/-/g,"")}`]={by:ME(),kind:"ab",date:d,cat,allday,st,en,period,note,doc:id,docT:D.t}});
@@ -3133,7 +3213,114 @@ $("#tr-open").onclick=()=>{const u=($("#tr-url").value||"").trim(),k=$("#tr-key"
 
 subscribe();rqSub();
 dbOn(`${ROOT}/profiles`,v=>{STAFF=v||{};renderStaff();try{docSub();if(tab==="doc")renderDoc()}catch(e){}});
-if(VIEWONLY){   /* 見るだけ：閲覧（年間）だけを出して、5分ごとと開き直したときに最新を読み込む */
+/* ===== Googleサイト埋め込み：index.html?view=today =====
+   本日の連絡（日付が変わると自動で切り替わる）／月予定／週間予定（今週・来週）。
+   ?sch=elem（小学校だけ）・?sch=mid（中学校だけ）・?tab=month（はじめに開くタブ） */
+const EMB_SCH=SCH2.includes(QS.get("sch"))?QS.get("sch"):"both";
+let eTab=["today","month","w0","w1"].includes(QS.get("tab"))?QS.get("tab"):"today",eNow="";
+const eYmd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const eAdd=(ds,n)=>{const[y,m,d]=ds.split("-").map(Number);return eYmd(new Date(y,m-1,d+n))};
+const eMon=ds=>{const[y,m,d]=ds.split("-").map(Number);return eAdd(ds,-((new Date(y,m-1,d).getDay()+6)%7))};
+const eClean=t=>String(t||"").replace(/[〈〉]/g,"");
+const eName=n=>String(n||"").trim().split(/[\s　]+/)[0];
+const EM_CATS=["出張","年休","特休","代休"];
+const eSchOf=by=>{const n=String(by||"").replace(/[\s　]/g,"");const p=Object.values(STAFF||{}).find(p=>p&&n&&((p.full||"").replace(/[\s　]/g,"")===n||(p.sei||"")===n||((p.sei||"")+(p.mei||""))===n));return p&&SCH2.includes(p.sch)?p.sch:""};
+const eGr=a=>{a=[...new Set(a)].sort((x,y)=>x-y);if(!a.length)return"";if(a.length>=9)return"全学年";const o=[];let i=0;while(i<a.length){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;o.push(j>i+1?a[i]+"〜"+a[j]:a.slice(i,j+1).join("・"));i=j+1}return o.join("・")+"年"};
+function eDt(G){const out=[];G.forEach(([g,t])=>{if(!t)return;const l=out[out.length-1];if(l&&l.t===t&&l.e===g-1)l.e=g;else out.push({s:g,e:g,t})});return out.map(r=>({g:(r.s===r.e?r.s:r.s+"〜"+r.e)+"年",t:r.t}))}
+function eDayInfo(ds){
+ const[y,m,d]=ds.split("-").map(Number),k=y+"-"+pad(m),dd=pad(d),w=new Date(y,m-1,d).getDay(),dk=D[k],o={ds,y,m,d,w,common:[],s:{}};
+ if(!dk)return o;
+ o.common=segs(((dk.c||{})[dd]||{}).e);
+ SCH2.forEach(sc=>{const x=((dk[KEY[sc]])||{})[dd]||{},ef=effD(sc,k,dd);
+  o.s[sc]={ev:segs(x.e),p:ef.p,off:offP(ef.p),G:gradesOf(sc).map(g=>[g,effT(TT[sc],x,g,ef)]),n:x.n||"",kn:x.k||""}});
+ return o;
+}
+const eScs=()=>EMB_SCH==="both"?SCH2:[EMB_SCH];
+const eBd=sc=>`<span class="eb ${sc==="elem"?"es":"em"}">${sc==="elem"?"小":"中"}</span>`;
+function eEvLi(t,b){
+ const g=eGr(gradesIn(t)),sc=b==="common"?schOf(t):b,bd=sc?eBd(sc):'<span class="eb ec">共通</span>';
+ return `<li>${bd}${g?`<span class="eg">対象 ${g}</span>`:""}<span class="et">${esc(eClean(t))}</span></li>`;
+}
+function eMoves(ds){
+ const seen=new Set(),out=[];
+ rqList().forEach(r=>{
+  if(r.kind!=="ab"||r.date!==ds||!EM_CATS.includes(r.cat))return;
+  const sc=eSchOf(r.by);if(EMB_SCH!=="both"&&sc&&sc!==EMB_SCH)return;
+  const tm=(r.allday||(!r.st&&!r.en))?"終日":(r.st||"")+"〜"+(r.en||"");
+  const note=r.cat==="出張"?String(r.note||""):"";   /* 年休・特休・代休の理由は出さない */
+  const key=[eName(r.by),r.cat,tm,note].join("|");if(seen.has(key))return;seen.add(key);
+  out.push({n:eName(r.by),cat:r.cat,tm,note,sc});
+ });
+ return out.sort((a,b)=>EM_CATS.indexOf(a.cat)-EM_CATS.indexOf(b.cat)||a.tm.localeCompare(b.tm)||a.n.localeCompare(b.n));
+}
+const eCatCls={"出張":"c1","年休":"c2","特休":"c3","代休":"c4"};
+function eMovesBig(ds){
+ const L=eMoves(ds);
+ if(!L.length)return '<div class="e-none">出張・年休・特休・代休の届出は、ありません。</div>';
+ return EM_CATS.map(c=>{const a=L.filter(x=>x.cat===c);if(!a.length)return"";
+  return `<div class="mvg"><div class="mvc ${eCatCls[c]}">${c}<small>${a.length}名</small></div><ul>${a.map(x=>`<li><b>${esc(x.n)}</b>${x.sc?eBd(x.sc):""}<span class="mt">${x.tm==="終日"?"終日":esc(x.tm)}</span>${x.note?`<span class="mn">${esc(x.note)}</span>`:""}</li>`).join("")}</ul></div>`}).join("");
+}
+function eMovesMini(ds){
+ const L=eMoves(ds);if(!L.length)return"";
+ return EM_CATS.map(c=>{const a=L.filter(x=>x.cat===c);if(!a.length)return"";
+  return `<span class="mm ${eCatCls[c]}">${c} ${a.map(x=>esc(x.n)+(x.tm!=="終日"&&c!=="出張"?"("+esc(x.tm)+")":"")+(c==="出張"&&x.tm!=="終日"?"("+esc(x.tm.split("〜")[0])+"〜)":"")).join("・")}</span>`}).join("");
+}
+function eSchCard(sc,I){
+ const S=I.s[sc];if(!S)return"";
+ const dt=S.off?'<span class="e-off">授業なし（休み）</span>':eDt(S.G).map(r=>`<span class="dtc"><b>${r.g}</b> ${esc(r.t)}</span>`).join("");
+ return `<section class="e-card ${sc}"><h3>${SCHOOLS[sc]}<small>${S.off?"":esc(PLS(sc,S.p)||"")}</small></h3>
+  ${S.off?"":`<div class="e-lbl">下校時刻</div><div class="dts">${dt||'<span class="e-none">―</span>'}</div>`}
+  <div class="e-lbl">行事・予定</div>${S.ev.length?`<ul class="evs">${S.ev.map(t=>eEvLi(t,sc)).join("")}</ul>`:'<div class="e-none">なし</div>'}
+  ${S.kn||S.n?`<div class="e-lbl">研修・注記</div><div class="e-note">${esc([S.kn,S.n].filter(Boolean).join("　"))}</div>`:""}</section>`;
+}
+function eRowHtml(ds,detail){
+ const I=eDayInfo(ds),isT=ds===eNow,off=eScs().every(sc=>!I.s[sc]||I.s[sc].off)&&(I.w===0||I.w===6||!I.s[eScs()[0]]);
+ const ev=[...I.common.map(t=>eEvLi(t,"common")),...eScs().flatMap(sc=>(I.s[sc]?I.s[sc].ev:[]).map(t=>eEvLi(t,sc)))].join("");
+ const dt=detail?eScs().map(sc=>{const S=I.s[sc];if(!S||S.off)return"";return `<div class="rdt">${eBd(sc)}${eDt(S.G).map(r=>`${r.g} ${esc(r.t)}`).join("／")}</div>`}).join(""):"";
+ const mv=eMovesMini(ds);
+ return `<tr class="${isT?"today":""}${I.w===0?" sun":I.w===6?" sat":""}${off&&I.w!==0&&I.w!==6?" hol":""}"><td class="d"><b>${I.d}</b><span>${WD[I.w]}</span></td><td class="l">${ev?`<ul class="evs">${ev}</ul>`:""}${dt}</td><td class="l mvc2">${mv}</td></tr>`;
+}
+const eTbl=rows=>`<table class="e-tbl"><colgroup><col style="width:58px"><col><col class="cmv"></colgroup><thead><tr><th>日</th><th>行事・予定</th><th>職員動向</th></tr></thead><tbody>${rows}</tbody></table>`;
+function embRender(){
+ if(!EMBED)return;
+ try{
+  const now=eNow||(eNow=eYmd(new Date())),[y,m,d]=now.split("-").map(Number),wd=new Date(y,m-1,d).getDay();
+  $("#e-date").innerHTML=`${y}年${m}月${d}日<small>（${WD[wd]}）</small>`;
+  document.querySelectorAll("#e-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===eTab));
+  let h="";
+  if(eTab==="today"){
+   const I=eDayInfo(now);
+   h=`${I.common.length?`<section class="e-card both"><h3>全校（共通）</h3><ul class="evs">${I.common.map(t=>eEvLi(t,"common")).join("")}</ul></section>`:""}
+    <div class="e-cards ${eScs().length>1?"two":""}">${eScs().map(sc=>eSchCard(sc,I)).join("")}</div>
+    <section class="e-sec"><h3>職員動向<small>出張・年休・特休・代休</small></h3>${eMovesBig(now)}</section>`;
+  }else if(eTab==="month"){
+   const n=new Date(y,m,0).getDate();let r="";for(let i=1;i<=n;i++)r+=eRowHtml(`${y}-${pad(m)}-${pad(i)}`,false);
+   h=`<div class="e-ttl">${y}年${m}月の予定</div>${eTbl(r)}`;
+  }else{
+   const st=eMon(eTab==="w1"?eAdd(now,7):now);let r="";
+   for(let i=0;i<7;i++){const ds=eAdd(st,i),I=eDayInfo(ds);if(i>=5&&!I.common.length&&!eScs().some(sc=>I.s[sc]&&I.s[sc].ev.length)&&!eMoves(ds).length)continue;r+=eRowHtml(ds,true)}
+   const e=eAdd(st,6),a=st.split("-").map(Number),b=e.split("-").map(Number);
+   h=`<div class="e-ttl">${a[1]}月${a[2]}日〜${b[1]}月${b[2]}日の予定（${eTab==="w1"?"来週":"今週"}）</div>${eTbl(r)}`;
+  }
+  const body=$("#e-body"),sc=body.scrollTop,first=!body.dataset.t||body.dataset.t!==eTab;body.innerHTML=h;body.dataset.t=eTab;body.scrollTop=first?0:sc;
+  if(first&&eTab==="month"){const tr=body.querySelector("tr.today");if(tr)body.scrollTop=Math.max(0,tr.offsetTop-70)}
+ }catch(e){console.error(e)}
+}
+function embTick(){
+ const t=eYmd(new Date());if(t===eNow)return;
+ eNow=t;const k=t.slice(0,7);if(k!==ym){ym=k;subscribe()}
+ embRender();
+}
+function embInit(){
+ eNow=eYmd(new Date());ym=eNow.slice(0,7);
+ document.querySelectorAll("#e-tabs button").forEach(b=>b.onclick=()=>{eTab=b.dataset.t;embRender();$("#e-body").scrollTop=0});
+ EMB_READY=true;setInterval(embTick,30000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)embTick()});
+ embRender();
+}
+if(EMBED){
+ document.body.classList.add("vo","emb");$("#eview").hidden=false;embInit();
+}else if(VIEWONLY){   /* 見るだけ：閲覧（年間）だけを出して、5分ごとと開き直したときに最新を読み込む */
  document.body.classList.add("vo");
  if(QS.get("sch")==="mid")$("#t-mid").click();
  vAud=QS.get("aud")==="p"?"p":"s";vMode="0";
@@ -3144,7 +3331,7 @@ if(VIEWONLY){   /* 見るだけ：閲覧（年間）だけを出して、5分ご
 }else setTab("in","l");
 setTabH();
 refreshWho();
-if(useFb){ready.then(()=>db.ref("schoolAdmin/hash").on("value",sn=>{ADMH=sn.val()||"";refreshWho()},()=>{}));if(!VIEWONLY&&(!ME()||lsGet("reg")!==pkey()))dbGet(`${ROOT}/profiles`).then(v=>{STAFF=v;openReg()})}
+if(useFb){ready.then(()=>db.ref("schoolAdmin/hash").on("value",sn=>{ADMH=sn.val()||"";refreshWho()},()=>{}));if(!VIEWONLY&&!EMBED&&(!ME()||lsGet("reg")!==pkey()))dbGet(`${ROOT}/profiles`).then(v=>{STAFF=v;openReg()})}
 </script>
 </body>
 </html>
