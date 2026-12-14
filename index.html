@@ -565,6 +565,13 @@ body.emb{background:#fff;font-size:16px}
 #eview .e-tabs{display:flex;background:#fff;border-top:2px solid var(--el)}
 #eview .e-tabs button{flex:1;font:inherit;font-size:15px;font-weight:bold;padding:13px 6px;border:0;background:#fff;color:#333;cursor:pointer;border-bottom:4px solid transparent}
 #eview .e-tabs button.on{color:var(--eb);background:var(--ez);border-bottom-color:var(--eb)}
+#eview .e-nav{position:sticky;top:-12px;z-index:5;display:flex;align-items:center;gap:8px;margin:-12px -14px 12px;padding:8px 14px;background:#fff;border-bottom:2px solid var(--el)}
+#eview .e-nav>button{flex:0 0 auto;font:inherit;font-size:15px;font-weight:bold;padding:9px 14px;border:1px solid var(--eb);border-radius:8px;background:#fff;color:var(--eb);cursor:pointer}
+#eview .e-nav>button:disabled{opacity:.35;cursor:default}
+#eview .e-nc{flex:1;text-align:center;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+#eview .e-nc button{font:inherit;font-size:13px;padding:3px 10px;border:1px solid #b25800;border-radius:999px;background:#fff;color:#b25800;cursor:pointer}
+#eview .e-nav.away{background:#fff6dd;border-bottom-color:#e0a800}
+#eview .e-nav.away .e-nc b{color:#b25800}
 #eview .e-cards{display:grid;gap:12px;margin:0 0 12px}
 #eview .e-cards.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 #eview .e-card,#eview .e-sec{background:#fff;border:1px solid #d3deef;border-radius:12px;padding:0 14px 12px;margin:0 0 12px;overflow:hidden}
@@ -764,7 +771,7 @@ body.emb{background:#fff;font-size:16px}
   </div>
  </div>
 </main>
-<div id="eview" hidden><div class="e-head"><div id="e-date" class="e-date"></div><div class="e-sub">葛小中 本日の連絡</div></div><div id="e-body" class="e-body"></div><div id="e-tabs" class="e-tabs"><button type="button" data-t="today">本日の連絡</button><button type="button" data-t="month">月予定</button><button type="button" data-t="w0">週間予定（今週）</button><button type="button" data-t="w1">週間予定（来週）</button></div></div>
+<div id="eview" hidden><div class="e-head"><div id="e-date" class="e-date"></div><div id="e-sub" class="e-sub">葛小中 本日の連絡</div></div><div id="e-body" class="e-body"></div><div id="e-tabs" class="e-tabs"><button type="button" data-t="today">本日の連絡</button><button type="button" data-t="month">月予定</button><button type="button" data-t="w0">週間予定（今週）</button><button type="button" data-t="w1">週間予定（来週）</button></div></div>
 <div id="ed" hidden><div class="sheet">
  <div class="sh-h"><button id="ed-prev" title="前の日">◀</button><b id="ed-t"></b><button id="ed-next" title="次の日">▶</button><button id="ed-x" title="閉じる">✕</button></div>
  <div id="ed-own" class="hint" style="margin:2px 2px 6px"></div>
@@ -3217,7 +3224,7 @@ dbOn(`${ROOT}/profiles`,v=>{STAFF=v||{};renderStaff();try{docSub();if(tab==="doc
    本日の連絡（日付が変わると自動で切り替わる）／月予定／週間予定（今週・来週）。
    ?sch=elem（小学校だけ）・?sch=mid（中学校だけ）・?tab=month（はじめに開くタブ） */
 const EMB_SCH=SCH2.includes(QS.get("sch"))?QS.get("sch"):"both";
-let eTab=["today","month","w0","w1"].includes(QS.get("tab"))?QS.get("tab"):"today",eNow="";
+let eTab=["today","month","w0","w1"].includes(QS.get("tab"))?QS.get("tab"):"today",eNow="",eOff=0;
 const eYmd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const eAdd=(ds,n)=>{const[y,m,d]=ds.split("-").map(Number);return eYmd(new Date(y,m-1,d+n))};
 const eMon=ds=>{const[y,m,d]=ds.split("-").map(Number);return eAdd(ds,-((new Date(y,m-1,d).getDay()+6)%7))};
@@ -3281,18 +3288,35 @@ function eRowHtml(ds,detail){
  return `<tr class="${isT?"today":""}${I.w===0?" sun":I.w===6?" sat":""}${off&&I.w!==0&&I.w!==6?" hol":""}"><td class="d"><b>${I.d}</b><span>${WD[I.w]}</span></td><td class="l">${ev?`<ul class="evs">${ev}</ul>`:""}${dt}</td><td class="l mvc2">${mv}</td></tr>`;
 }
 const eTbl=rows=>`<table class="e-tbl"><colgroup><col style="width:58px"><col><col class="cmv"></colgroup><thead><tr><th>日</th><th>行事・予定</th><th>職員動向</th></tr></thead><tbody>${rows}</tbody></table>`;
+/* 前の日／次の日：今日から前後7日まで。土日で何も入っていない日は飛ばす */
+const E_RANGE=7;
+function eSkip(ds){
+ const I=eDayInfo(ds);
+ return (I.w===0||I.w===6)&&!I.common.length&&!eScs().some(sc=>I.s[sc]&&I.s[sc].ev.length)&&!eMoves(ds).length;
+}
+function eStep(dir){
+ for(let o=eOff+dir;Math.abs(o)<=E_RANGE;o+=dir)if(!eSkip(eAdd(eNow,o)))return o;
+ return null;
+}
+function eNavHtml(){
+ const p=eStep(-1),n=eStep(1);
+ const rel=eOff===0?"今日":eOff===1?"明日":eOff===-1?"昨日":eOff>0?eOff+"日後":(-eOff)+"日前";
+ return `<div class="e-nav${eOff?" away":""}"><button type="button" data-n="p"${p===null?" disabled":""}>◀ 前の日</button><div class="e-nc"><b>${rel}</b>${eOff?'<button type="button" data-n="t">今日に戻る</button>':""}</div><button type="button" data-n="n"${n===null?" disabled":""}>次の日 ▶</button></div>`;
+}
 function embRender(){
  if(!EMBED)return;
  try{
   const now=eNow||(eNow=eYmd(new Date())),[y,m,d]=now.split("-").map(Number),wd=new Date(y,m-1,d).getDay();
-  $("#e-date").innerHTML=`${y}年${m}月${d}日<small>（${WD[wd]}）</small>`;
+  const vd=eTab==="today"?eAdd(now,eOff):now,[vy,vm,vdd]=vd.split("-").map(Number),vwd=new Date(vy,vm-1,vdd).getDay();
+  $("#e-date").innerHTML=`${vy}年${vm}月${vdd}日<small>（${WD[vwd]}）</small>`;
+  $("#e-sub").textContent=eTab==="today"&&eOff?"葛小中 日別の連絡（今日ではありません）":"葛小中 本日の連絡";
   document.querySelectorAll("#e-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===eTab));
   let h="";
   if(eTab==="today"){
-   const I=eDayInfo(now);
-   h=`${I.common.length?`<section class="e-card both"><h3>全校（共通）</h3><ul class="evs">${I.common.map(t=>eEvLi(t,"common")).join("")}</ul></section>`:""}
+   const I=eDayInfo(vd);
+   h=`${eNavHtml()}${I.common.length?`<section class="e-card both"><h3>全校（共通）</h3><ul class="evs">${I.common.map(t=>eEvLi(t,"common")).join("")}</ul></section>`:""}
     <div class="e-cards ${eScs().length>1?"two":""}">${eScs().map(sc=>eSchCard(sc,I)).join("")}</div>
-    <section class="e-sec"><h3>職員動向<small>出張・年休・特休・代休</small></h3>${eMovesBig(now)}</section>`;
+    <section class="e-sec"><h3>職員動向<small>出張・年休・特休・代休</small></h3>${eMovesBig(vd)}</section>`;
   }else if(eTab==="month"){
    const n=new Date(y,m,0).getDate();let r="";for(let i=1;i<=n;i++)r+=eRowHtml(`${y}-${pad(m)}-${pad(i)}`,false);
    h=`<div class="e-ttl">${y}年${m}月の予定</div>${eTbl(r)}`;
@@ -3308,12 +3332,19 @@ function embRender(){
 }
 function embTick(){
  const t=eYmd(new Date());if(t===eNow)return;
- eNow=t;const k=t.slice(0,7);if(k!==ym){ym=k;subscribe()}
+ eNow=t;eOff=0;const k=t.slice(0,7);if(k!==ym){ym=k;subscribe()}
  embRender();
 }
 function embInit(){
  eNow=eYmd(new Date());ym=eNow.slice(0,7);
- document.querySelectorAll("#e-tabs button").forEach(b=>b.onclick=()=>{eTab=b.dataset.t;embRender();$("#e-body").scrollTop=0});
+ if(mCount<2){mCount=2;subscribe()}   /* 日をまたぐ前後7日分のため、翌月も読む */
+ document.querySelectorAll("#e-tabs button").forEach(b=>b.onclick=()=>{if(b.dataset.t==="today")eOff=0;eTab=b.dataset.t;embRender();$("#e-body").scrollTop=0});
+ $("#e-body").onclick=e=>{
+  const b=e.target.closest(".e-nav button");if(!b||b.disabled)return;
+  if(b.dataset.n==="t")eOff=0;
+  else{const o=eStep(b.dataset.n==="p"?-1:1);if(o===null)return;eOff=o}
+  embRender();$("#e-body").scrollTop=0;
+ };
  EMB_READY=true;setInterval(embTick,30000);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)embTick()});
  embRender();
