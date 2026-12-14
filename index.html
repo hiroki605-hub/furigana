@@ -783,7 +783,7 @@ body.emb{background:#fff;font-size:16px}
   </div>
  </div>
 </main>
-<div id="eview" hidden><div class="e-head"><div id="e-date" class="e-date"></div><div id="e-sub" class="e-sub">葛小中 本日の連絡</div><div class="e-act"><button id="e-add" type="button">＋ 行事・連絡を追加</button><a id="e-app" href="#" target="_blank" rel="noopener">アプリを開く ↗</a></div></div><div id="e-body" class="e-body"></div><div id="e-tabs" class="e-tabs"><button type="button" data-t="today">本日の連絡</button><button type="button" data-t="month">月予定</button><button type="button" data-t="w0">週間予定（今週）</button><button type="button" data-t="w1">週間予定（来週）</button></div></div>
+<div id="eview" hidden><div class="e-head"><div id="e-date" class="e-date"></div><div id="e-sub" class="e-sub">葛小中 本日の連絡</div><div class="e-act"><button id="e-add" type="button">＋ 行事・連絡を追加</button><a id="e-app" href="#" target="_blank" rel="noopener">アプリを開く ↗</a><button id="e-adm" type="button">🔑 管理者</button><span id="e-admf" hidden><input id="e-admp" type="password" placeholder="管理者の合言葉" style="font:inherit;padding:6px;width:130px;border-radius:6px;border:0"> <button id="e-admok" type="button">OK</button></span></div></div><div id="e-body" class="e-body"></div><div id="e-tabs" class="e-tabs"><button type="button" data-t="today">本日の連絡</button><button type="button" data-t="month">月予定</button><button type="button" data-t="w0">週間予定（今週）</button><button type="button" data-t="w1">週間予定（来週）</button></div></div>
 <div id="ed" hidden><div class="sheet">
  <div class="sh-h"><button id="ed-prev" title="前の日">◀</button><b id="ed-t"></b><button id="ed-next" title="次の日">▶</button><button id="ed-x" title="閉じる">✕</button></div>
  <div id="ed-own" class="hint" style="margin:2px 2px 6px"></div>
@@ -2257,6 +2257,7 @@ function openTk(){
 }
 function abAllChg(){const on=$("#ab-all").checked;$("#ab-times").style.opacity=on?".4":"1";$("#ab-s").disabled=on;$("#ab-e").disabled=on;if(on){$("#ab-s").value="";$("#ab-e").value=""}}
 async function sendReq(){
+ if(EMBED&&isAdmin()&&rqMode==="ev")return eDirectAdd();
  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);let rec;
  if(rqMode==="ab"){
   const d=$("#ab-d").value;
@@ -3086,7 +3087,7 @@ function refreshWho(){
  document.querySelector('[data-tab="view"]').textContent=adm?"予定表を見る・直す":"予定表を見る";
  if(useFb&&lastLock!==null&&lastLock!==!adm&&tab==="in")setTab();
  if(tab==="doc")renderDoc();
- $("#abtab").hidden=!adm;$("#dytab").hidden=!adm;if(!adm&&(tab==="ab"||tab==="dy"))setTab("in");
+ if(EMBED)eAdmUi();$("#abtab").hidden=!adm;$("#dytab").hidden=!adm;if(!adm&&(tab==="ab"||tab==="dy"))setTab("in");
  $("#reqbtn").hidden=!nm;$("#admbtn").hidden=!(useFb&&nm&&!adm);
  {const P=rqPending(),ne=P.filter(r=>r.kind!=="ab").length,nt=P.length-ne;$("#inbtn").hidden=$("#inbtn2").hidden=!adm;$("#inbtn").textContent="📝 行事追加（"+ne+"）";$("#inbtn2").textContent="🔄 時間割変更（"+nt+"）";$("#inbtn").classList.toggle("hot",ne>0);$("#inbtn2").classList.toggle("hot",nt>0);if(!$("#inbm").hidden)drawInbox()}
  $("#who").textContent=useFb?(nm?"👤 "+nm+(adm?"（管理者）":""):"👤 名前未設定"):"";
@@ -3409,8 +3410,21 @@ function eNavHtml(){
  return `<div class="e-nav${eOff?" away":""}"><button type="button" data-n="p"${p===null?" disabled":""}>◀ 前の日</button><div class="e-nc"><b>${rel}</b>${eOff?'<button type="button" data-n="t">今日に戻る</button>':""}</div><button type="button" data-n="n"${n===null?" disabled":""}>次の日 ▶</button></div>`;
 }
 /* 埋め込みの中から、行事・連絡を管理者へ送る（本体の「行事を追加（管理者へ）」と同じ仕組み） */
+async function eDirectAdd(){
+ const dv=$("#rq-d").value,t0=$("#rq-t").value.trim(),sc=$("#rq-s").value;
+ if(!dv){toast("日にちを入れてください");return}if(!t0){toast("行事名を入れてください");return}if(!sc){toast("対象（小学校・中学校・両方）を選んでください");return}
+ const t=rqText({title:t0,period:$("#rq-p").value.trim(),place:$("#rq-w").value.trim()}),k=dv.slice(0,7),d=dv.slice(8,10);let ok;
+ try{
+  if(sc==="both"){const oc=((await dbGet(`${ROOT}/common/${k}/${d}`))||{}).e;ok=await setCommon(k,d,oc?oc+SEP+t:t)}
+  else{const path=`${ROOT}/${sc}/${k}/${d}`,rec=(await dbGet(path))||{},w=new Date(+k.slice(0,4),+k.slice(5,7)-1,+d).getDay(),pp=rec.p!==undefined?rec.p:defPS(sc,w);ok=await dbSet(path,{...rec,p:pp,e:rec.e?rec.e+SEP+t:t})}
+ }catch(e){toast("追加できませんでした："+(e&&e.message||e));return}
+ if(ok===false)return;
+ $("#rqm").hidden=true;toast("予定に追加しました");
+}
+function eAdmUi(){$("#e-adm").textContent=isAdmin()?"🔑 管理者（解除）":"🔑 管理者"}
 function eOpenAdd(){
  openReq();
+ {const a=isAdmin();$("#rqm .dmh h4").textContent=a?"📝 行事を追加（すぐ予定に入ります）":"📝 行事を追加（管理者へ）";$("#rq-ok").textContent=a?"予定に追加する":"管理者に送る"}
  $("#rq-d").value=eTab==="today"?eAdd(eNow,eOff):eNow;   /* 見ている日をあらかじめ入れる */
  if(EMB_SCH!=="both")$("#rq-s").value=EMB_SCH;
 }
@@ -3453,6 +3467,9 @@ function embInit(){
  if(mCount<2){mCount=2;subscribe()}   /* 日をまたぐ前後7日分のため、翌月も読む */
  document.querySelectorAll("#e-tabs button").forEach(b=>b.onclick=()=>{if(b.dataset.t==="today")eOff=0;eTab=b.dataset.t;embRender();$("#e-body").scrollTop=0});
  $("#e-app").href=location.href.split("#")[0].split("?")[0];   /* ?view=today を外した本体のURL */
+ eAdmUi();
+ $("#e-adm").onclick=()=>{if(isAdmin()){lsSet("adm","");eAdmUi();toast("管理者をやめました");return}$("#e-admf").hidden=!$("#e-admf").hidden};
+ $("#e-admok").onclick=async()=>{const h=await sha($("#e-admp").value);if(h&&h===ADMH){lsSet("adm",h);$("#e-admp").value="";$("#e-admf").hidden=true;eAdmUi();toast("管理者になりました")}else toast("合言葉が違います")};
  $("#e-add").onclick=()=>{if(!ME()){ePend=1;openReg();return}eOpenAdd()};
  $("#e-body").onclick=e=>{
   const b=e.target.closest(".e-nav button");if(!b||b.disabled)return;
