@@ -3092,7 +3092,11 @@ let STAFF={};
 /* ---- すでに登録されている名前から選ぶ（打ち間違えて別人にならないように） ---- */
 const nmNorm=t=>String(t||"").replace(/[.#$\/\[\]\s_]/g,"");
 function staffPicks(){
- return Object.entries(STAFF||{}).filter(([k,p])=>p&&p.full).map(([k,p])=>({k,p,full:p.full,who:nmNorm(p.full)===nmNorm(k)?p.full:k.replace(/_/g," ")})).sort((a,b)=>String(a.full).localeCompare(String(b.full),"ja"));
+ /* 同じ名前（空白やアンダーバーの違いだけ）で何件も登録されていても、一覧には1人ぶんだけ出す。
+    使うのは、いつも使われているデータ（pkey()と同じく、情報がいちばん多いもの） */
+ const g={};
+ Object.entries(STAFF||{}).forEach(([k,p])=>{if(!p||!p.full)return;const n=nmNorm(p.full),c=Object.keys(p).length;if(!g[n]||c>g[n].c)g[n]={k,p,c}});
+ return Object.values(g).map(({k,p})=>({k,p,full:p.full,who:nmNorm(p.full)===nmNorm(k)?p.full:k.replace(/_/g," ")})).sort((a,b)=>String(a.full).localeCompare(String(b.full),"ja"));
 }
 function fillPicks(){
  const L=staffPicks(),opt='<option value="">▼ 登録済みの名前から選ぶ</option>'+L.map(x=>`<option value="${esc(x.k)}">${esc(x.full)}${x.p.sch?"（"+(x.p.sch==="elem"?"小":"中")+"）":""}</option>`).join("");
