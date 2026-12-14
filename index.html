@@ -3285,24 +3285,44 @@ async function dyLoad(){
  DY=v&&typeof v==="object"?{writer:"",conf:"",ins:"",staff:[],ev:[],vis:[],...v}:dyAuto();
  ["staff","ev","vis"].forEach(a=>{DY[a]=Object.values(DY[a]||{})});dyRenderD(!v);
 }
+const DYCSS=`.dyf{width:190mm;font-family:"Yu Gothic",Meiryo,sans-serif;font-size:9pt;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.dyf table{border-collapse:collapse;table-layout:fixed;width:100%}
+.dyf td,.dyf th{border:1px solid #000;padding:0 2px;overflow:hidden;font-weight:normal;vertical-align:middle}
+.dyf .t1{text-align:center;font-size:21pt;font-weight:bold;height:9.2mm;line-height:9.2mm;letter-spacing:.05em}
+.dyf .v{writing-mode:vertical-rl;text-align:center;letter-spacing:.3em;font-size:10pt}
+.dyf th{height:7.2mm;font-size:10pt;text-align:center;letter-spacing:.3em}
+.dyf td.c{padding:0;vertical-align:top;overflow:visible}
+.dyf td.c>table{width:calc(100% + 2px);margin:-1px}
+.dyf .dt td{border-top:0;border-bottom:0;border-left:1px dotted #000;border-right:1px dotted #000;text-align:center}
+.dyf .dt td.l{text-align:left}.dyf .dt.last td{border-bottom:1px solid #000}
+.dyf .s td{height:4.6mm}.dyf .b td{height:7.2mm}
+.dyf .nm{text-align:center;font-size:16pt;letter-spacing:.1em}
+.dyf .ins{padding:3px;white-space:pre-wrap;font-size:10pt}
+.dyf input,.dyf textarea{width:100%;box-sizing:border-box;border:0;background:transparent;font:inherit;padding:0;text-align:inherit;letter-spacing:0}
+.dyf textarea{resize:none;height:100%}`;
+function dyForm(ed){
+ const o=dfz(dyDate),P=(a,n)=>{while(DY[a].length<n)DY[a].push({});return DY[a]};
+ const c=(a,i,k,r)=>ed?`<input data-a="${a}" data-i="${i}" data-k="${k}" value="${esc(r[k]||"")}">`:esc(r[k]||"");
+ const R=(a,cols,n,cl,left)=>P(a,n).map((r,i,A)=>`<tr class="dt ${cl}${i===A.length-1?" last":""}">${cols.map((k,j)=>`<td${left.includes(j)?' class="l"':""}>${c(a,i,k,r)}</td>`).join("")}</tr>`).join("");
+ const cg=w=>"<colgroup>"+w.map(x=>`<col style="width:${(x/903*100).toFixed(2)}%">`).join("")+"</colgroup>";
+ const ns=Math.max(20,DY.staff.length),ne=Math.max(4,DY.ev.length),nv=Math.max(3,DY.vis.length);
+ return `<div class="dyf"><div class="t1">${o.y} 年 ${o.m} 月 ${o.d} 日　（ ${o.w} ）</div>
+ <table style="margin-bottom:-1px"><colgroup><col style="width:17.76%"><col style="width:68.6%"><col style="width:4.55%"><col style="width:9.09%"></colgroup><tr style="height:11.6mm"><td style="text-align:center;font-size:11pt">記入者</td><td class="nm">${ed?`<input data-f="writer">`:esc(DY.writer||"")}</td><td class="v">確認</td><td></td></tr></table>
+ <table><colgroup><col style="width:4.55%"><col></colgroup>
+ <tr><td class="v">記事</td><td class="c"><table>${cg([37,88,88,88,602])}<tr><td class="v" rowspan="${ns+1}">職員動向</td><th>対象者</th><th>分類</th><th>開始時間</th><th>詳細</th></tr>${R("staff",["w","c","t","d"],ns,"s",[3])}</table><div style="height:18.5mm"></div></td></tr>
+ <tr><td class="v">行事等</td><td class="c"><table>${cg([301,86,258,258])}<tr><th>行　　事</th><th>時間</th><th>対　　象</th><th>備　　考</th></tr>${R("ev",["n","t","g","b"],ne,"b",[0,3])}</table>
+ <table>${cg([37,88,88,475,215])}<tr><td class="v" rowspan="${nv+1}">来校者記録</td><th>時間</th><th>分類</th><th>来校理由</th><th>来校者</th></tr>${R("vis",["t","c","r","w"],nv,"b",[2,3])}</table><div style="height:43.4mm"></div></td></tr>
+ <tr><td class="v">指示事項</td><td class="c"><div class="ins" style="height:29mm">${ed?`<textarea data-f="ins"></textarea>`:esc(DY.ins||"")}</div></td></tr></table></div>`;
+}
 function dyRenderD(isNew){
- const T=(a,cols,heads)=>`<table><tr>${heads.map(h=>`<th>${h}</th>`).join("")}<th></th></tr>${DY[a].map((r,i)=>`<tr>${cols.map(k=>`<td><input data-a="${a}" data-i="${i}" data-k="${k}" value="${esc(r[k]||"")}"></td>`).join("")}<td><button data-del="${a}:${i}">✕</button></td></tr>`).join("")}</table><div class="dyb"><button data-add="${a}">＋ 行を追加</button></div>`;
- $("#dy-diary").innerHTML=`<p class="hint">${isNew?"まだ保存されていないので、行事・職員動向・来校予定から自動で入れました。直してから「保存」を押してください。":"保存済みの日誌です。"}</p>
- <div class="dyb">記入者 <input data-f="writer" style="width:140px"> 確認 <input data-f="conf" style="width:100px"></div>
- <h4>職員動向</h4>${T("staff",["w","c","t","d"],["対象者","分類","開始時間","詳細"])}
- <h4>行事</h4>${T("ev",["n","t","g","b"],["行事","時間","対象","備考"])}
- <h4>来校者記録</h4>${T("vis",["t","c","r","w"],["時間","分類","来校理由","来校者"])}
- <h4>指示事項</h4><textarea data-f="ins" rows="4"></textarea>
- <div class="dyb" style="margin-top:10px"><button class="pri" id="dy-save">保存</button><button id="dy-rebuild">データから作り直す</button><button id="dy-print">🖨 印刷／PDFで保存</button></div>`;
+ $("#dy-diary").innerHTML=`<style>${DYCSS}#dy-diary .dyf{max-width:100%;overflow-x:auto}#dy-diary .dyf input:focus,#dy-diary .dyf textarea:focus{background:#fff8d6;outline:0}</style><p class="hint">${isNew?"まだ保存されていないので、行事・職員動向・来校予定から自動で入れました。直してから「保存」を押してください。":"保存済みの日誌です。"} 白い欄はそのまま書き換えられます。</p>
+ <div class="dyb" style="margin-bottom:8px"><button class="pri" id="dy-save">保存</button><button id="dy-rebuild">データから作り直す</button><button id="dy-print">🖨 印刷／PDFで保存（A4）</button></div>${dyForm(true)}`;
  document.querySelectorAll("#dy-diary [data-f]").forEach(e=>e.value=DY[e.dataset.f]||"");
 }
-async function dySave(){try{await rawSet(`${ROOT}/diary/${dyDate}`,DY);lsSet("dyw",DY.writer||"");toast("日誌を保存しました")}catch(e){toast("保存できませんでした："+(e&&e.message||e))}}
+async function dySave(){try{const out={...DY};["staff","ev","vis"].forEach(a=>out[a]=DY[a].filter(r=>r&&Object.values(r).some(x=>String(x||"").trim())));await rawSet(`${ROOT}/diary/${dyDate}`,out);lsSet("dyw",DY.writer||"");toast("日誌を保存しました")}catch(e){toast("保存できませんでした："+(e&&e.message||e))}}
 function dyPrint(){
- const o=dfz(dyDate),h=(a,cols,heads,min)=>{const R=DY[a].slice();while(R.length<min)R.push({});return `<table><tr>${heads.map(x=>`<th>${x}</th>`).join("")}</tr>${R.map(r=>`<tr>${cols.map(k=>`<td>${esc(r[k]||"")}</td>`).join("")}</tr>`).join("")}</table>`};
  const w=window.open("","_blank");if(!w){toast("ポップアップがブロックされました。許可してください");return}
- w.document.write(`<!DOCTYPE html><meta charset="utf-8"><title>学校日誌 ${dyDate}</title><style>@page{size:A4;margin:12mm}body{font-family:"Yu Gothic",Meiryo,sans-serif;font-size:12px}h1{text-align:center;font-size:20px;margin:0 0 8px}table{border-collapse:collapse;width:100%;margin:0 0 8px}td,th{border:1px solid #333;padding:4px 6px;height:20px}th{background:#eee}h3{margin:8px 0 2px;font-size:13px}.n{height:110px;border:1px solid #333;padding:6px;white-space:pre-wrap}</style>
- <h1>${o.y}年${o.m}月${o.d}日（${o.w}）　学校日誌</h1><table><tr><th style="width:70px">記入者</th><td>${esc(DY.writer||"")}</td><th style="width:50px">確認</th><td style="width:80px"></td></tr></table>
- <h3>職員動向</h3>${h("staff",["w","c","t","d"],["対象者","分類","開始時間","詳細"],8)}<h3>行事</h3>${h("ev",["n","t","g","b"],["行事","時間","対象","備考"],4)}<h3>来校者記録</h3>${h("vis",["t","c","r","w"],["時間","分類","来校理由","来校者"],5)}<h3>指示事項</h3><div class="n">${esc(DY.ins||"")}</div>`);
+ w.document.write(`<!DOCTYPE html><meta charset="utf-8"><title>学校日誌 ${dyDate}</title><style>@page{size:A4;margin:7mm 10mm}body{margin:0}${DYCSS}</style>${dyForm(false)}`);
  w.document.close();setTimeout(()=>w.print(),400);
 }
 {const go=n=>{dyDate=eAdd(dyDate||eYmd(new Date()),n);dyRender()};
