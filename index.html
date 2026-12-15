@@ -669,7 +669,7 @@ body.emb{background:#fff;font-size:16px}
    <span id="vmw"><button id="vp">◀</button> <input type="month" id="vm"> <button id="vn">▶</button></span>
    <span id="vyw" hidden><button id="vyp">◀</button> <b id="vyl"></b> <button id="vyn">▶</button></span>
    <span class="seg" id="vaud"><button data-v="s" class="on">職員用</button><button data-v="p">保護者用</button></span>
-   <button id="vref" title="最新の入力を読み込み直す">↻ 更新</button>
+   <button id="vref" title="最新の入力を読み込み直す">↻ 更新</button> <button id="chlog" type="button" title="どの日がいつ誰に変更されたかを見ます">📜 変更ログ</button>
   </div>
   <div class="bar" id="vsch" style="padding:0 0 8px"><b style="font-size:15px">月の予定表の学校：</b><span class="seg schsw"><button type="button" data-v="elem" class="on">小学校</button><button type="button" data-v="mid">中学校</button></span></div>
   </div>
@@ -1001,6 +1001,7 @@ async function dbSet(p,v){
  if(!UG&&t&&!t.g&&t.p===p&&now-t.t<4000){t.next=v;t.t=now}else{UNDO.push({p,prev,next:v,t:now,g:UG});if(UNDO.length>200)UNDO.shift()}
  REDO.length=0;updUR();
  Promise.resolve(rawSet(p,v)).catch(e=>toast("保存できませんでした："+(e&&e.message||e)));
+ try{chLog(p,prev,v)}catch(e){}
  return true;
 }
 async function doUndo(){const a=UNDO.pop();if(!a)return;const g=[a];if(a.g)while(UNDO.length&&UNDO[UNDO.length-1].g===a.g)g.push(UNDO.pop());for(const x of g)await gSet(x.p,x.prev);g.forEach(x=>REDO.push(x));updUR()}
@@ -3257,6 +3258,27 @@ $("#tr-open").onclick=()=>{const u=($("#tr-url").value||"").trim(),k=$("#tr-key"
 
 subscribe();rqSub();
 dbOn(`${ROOT}/profiles`,v=>{STAFF=v||{};renderStaff();fillPicks();try{docSub();if(tab==="doc")renderDoc()}catch(e){}});
+/* ===== 変更ログ：予定表の日ごとの変更を自動で記録し、一覧で見る ===== */
+function chLog(p,a,b){
+ const m=p.match(/\/(elem|mid|common)\/(\d{4}-\d{2})\/(\d{2})$/);if(!m)return;
+ a=a&&typeof a==="object"?a:{};b=b&&typeof b==="object"?b:{};
+ const ch={};new Set([...Object.keys(a),...Object.keys(b)]).forEach(k=>{const x=a[k]==null?"":String(a[k]),y=b[k]==null?"":String(b[k]);if(x!==y)ch[k]=[x,y]});
+ if(!Object.keys(ch).length)return;
+ Promise.resolve(rawSet(`${ROOT}/changelog/${Date.now().toString(36)}${Math.random().toString(36).slice(2,5)}`,{ts:Date.now(),by:ME()||"",sch:m[1],ym:m[2],d:m[3],ch})).catch(()=>{});
+}
+async function chOpen(){
+ let box=$("#chm");if(box)box.remove();
+ box=document.createElement("div");box.id="chm";box.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:12px";
+ box.innerHTML='<div style="background:#fff;border-radius:12px;width:min(900px,100%);max-height:88vh;display:flex;flex-direction:column"><div style="padding:12px 16px;border-bottom:1px solid #ddd;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="font-size:17px">📜 変更ログ（日ごとの変更）</b><select id="ch-ym"></select><select id="ch-sc"><option value="">小・中・共通すべて</option><option value="elem">小学校</option><option value="mid">中学校</option><option value="common">共通</option></select><button id="chx" type="button" style="margin-left:auto;font:inherit;padding:6px 14px">閉じる</button></div><div id="ch-b" style="overflow:auto;padding:8px 16px">読み込み中…</div></div>';
+ document.body.appendChild(box);box.onclick=e=>{if(e.target===box||e.target.id==="chx")box.remove()};
+ let L=[];try{L=Object.values(await dbGet(`${ROOT}/changelog`)||{}).filter(x=>x&&x.ts).sort((a,b)=>b.ts-a.ts)}catch(e){}
+ const yms=[...new Set(L.map(x=>x.ym))].sort().reverse();$("#ch-ym").innerHTML='<option value="">すべての月</option>'+yms.map(y=>`<option value="${y}">${y.replace("-","年")}月の予定</option>`).join("");
+ const F={e:"行事",p:"時程"},V=x=>x?esc(String(x).split(SEP).join("／")):"<i style='color:#999'>（なし）</i>",
+ draw=()=>{const ym=$("#ch-ym").value,sc=$("#ch-sc").value,R=L.filter(x=>(!ym||x.ym===ym)&&(!sc||x.sch===sc)).slice(0,300);
+  $("#ch-b").innerHTML=R.length?R.map(x=>{const o=dfz(`${x.ym}-${x.d}`),t=new Date(x.ts);return `<div style="border-bottom:1px solid #eee;padding:7px 0"><div><b style="color:#1a5fd0">${o.m}/${o.d}（${o.w}）</b> <span style="background:#eef;padding:1px 8px;border-radius:9px">${{elem:"小学校",mid:"中学校",common:"共通"}[x.sch]||x.sch}</span> <small style="color:#666">${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}　${esc(x.by||"（名前なし）")}</small></div>${Object.entries(x.ch||{}).map(([k,[a,b]])=>`<div style="margin-left:12px;font-size:13px">${F[k]||esc(k)}：${V(a)} <b>→</b> ${V(b)}</div>`).join("")}</div>`}).join(""):'<p class="hint">この条件の変更は、まだ記録されていません。（これから変更した分が記録されます）</p>'};
+ $("#ch-ym").onchange=draw;$("#ch-sc").onchange=draw;draw();
+}
+$("#chlog").onclick=chOpen;
 /* ===== 来校予定（埋め込みにも出る）と学校日誌（管理者）===== */
 let VIS={},DY=null,dyDate="",dyMode="v";
 const dyVis=d=>Object.entries(VIS).filter(([i,v])=>v&&v.date===d).map(([id,v])=>({id,...v})).sort((a,b)=>String(a.t||"~").localeCompare(String(b.t||"~")));
@@ -3285,18 +3307,18 @@ async function dyLoad(){
  DY=v&&typeof v==="object"?{writer:"",conf:"",ins:"",staff:[],ev:[],vis:[],...v}:dyAuto();
  ["staff","ev","vis"].forEach(a=>{DY[a]=Object.values(DY[a]||{})});dyRenderD(!v);
 }
-const DYCSS=`.dyf{width:190mm;font-family:"Yu Gothic",Meiryo,sans-serif;font-size:9pt;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+const DYCSS=`.dyf{width:190mm;font-family:"Yu Gothic",Meiryo,sans-serif;font-size:8.5pt;line-height:1.2;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .dyf table{border-collapse:collapse;table-layout:fixed;width:100%}
 .dyf td,.dyf th{border:1px solid #000;padding:0 2px;overflow:hidden;font-weight:normal;vertical-align:middle}
-.dyf .t1{text-align:center;font-size:21pt;font-weight:bold;height:9.2mm;line-height:9.2mm;letter-spacing:.05em}
-.dyf .v{writing-mode:vertical-rl;text-align:center;letter-spacing:.3em;font-size:10pt}
-.dyf th{height:7.2mm;font-size:10pt;text-align:center;letter-spacing:.3em}
+.dyf .t1{text-align:center;font-size:21pt;font-weight:bold;height:8.5mm;line-height:8.5mm;letter-spacing:.05em}
+.dyf .v{writing-mode:vertical-rl;text-align:center;letter-spacing:.2em;font-size:9.5pt}
+.dyf th{height:6.6mm;font-size:9.5pt;text-align:center;letter-spacing:.15em;white-space:nowrap;line-height:1.1}
 .dyf td.c{padding:0;vertical-align:top;overflow:visible}
 .dyf td.c>table{width:calc(100% + 2px);margin:-1px}
 .dyf .dt td{border-top:0;border-bottom:0;border-left:1px dotted #000;border-right:1px dotted #000;text-align:center}
 .dyf .dt td.l{text-align:left}.dyf .dt.last td{border-bottom:1px solid #000}
-.dyf .s td{height:4.6mm}.dyf .b td{height:7.2mm}
-.dyf .nm{text-align:center;font-size:16pt;letter-spacing:.1em}
+.dyf .s td{height:4.2mm;line-height:3.6mm}.dyf .b td{height:6.6mm}
+.dyf .nm{text-align:center;font-size:15pt;letter-spacing:.1em}
 .dyf .ins{padding:3px;white-space:pre-wrap;font-size:10pt}
 .dyf input,.dyf textarea{width:100%;box-sizing:border-box;border:0;background:transparent;font:inherit;padding:0;text-align:inherit;letter-spacing:0}
 .dyf textarea{resize:none;height:100%}`;
@@ -3307,12 +3329,12 @@ function dyForm(ed){
  const cg=w=>"<colgroup>"+w.map(x=>`<col style="width:${(x/903*100).toFixed(2)}%">`).join("")+"</colgroup>";
  const ns=Math.max(20,DY.staff.length),ne=Math.max(4,DY.ev.length),nv=Math.max(3,DY.vis.length);
  return `<div class="dyf"><div class="t1">${o.y} 年 ${o.m} 月 ${o.d} 日　（ ${o.w} ）</div>
- <table style="margin-bottom:-1px"><colgroup><col style="width:17.76%"><col style="width:68.6%"><col style="width:4.55%"><col style="width:9.09%"></colgroup><tr style="height:11.6mm"><td style="text-align:center;font-size:11pt">記入者</td><td class="nm">${ed?`<input data-f="writer">`:esc(DY.writer||"")}</td><td class="v">確認</td><td></td></tr></table>
+ <table style="margin-bottom:-1px"><colgroup><col style="width:17.76%"><col style="width:68.6%"><col style="width:4.55%"><col style="width:9.09%"></colgroup><tr style="height:10.7mm"><td style="text-align:center;font-size:11pt">記入者</td><td class="nm">${ed?`<input data-f="writer">`:esc(DY.writer||"")}</td><td class="v">確認</td><td></td></tr></table>
  <table><colgroup><col style="width:4.55%"><col></colgroup>
- <tr><td class="v">記事</td><td class="c"><table>${cg([37,88,88,88,602])}<tr><td class="v" rowspan="${ns+1}">職員動向</td><th>対象者</th><th>分類</th><th>開始時間</th><th>詳細</th></tr>${R("staff",["w","c","t","d"],ns,"s",[3])}</table><div style="height:18.5mm"></div></td></tr>
+ <tr><td class="v">記事</td><td class="c"><table>${cg([37,88,88,88,602])}<tr><td class="v" rowspan="${ns+1}">職員動向</td><th>対象者</th><th>分類</th><th>開始時間</th><th>詳細</th></tr>${R("staff",["w","c","t","d"],ns,"s",[3])}</table><div style="height:17mm"></div></td></tr>
  <tr><td class="v">行事等</td><td class="c"><table>${cg([301,86,258,258])}<tr><th>行　　事</th><th>時間</th><th>対　　象</th><th>備　　考</th></tr>${R("ev",["n","t","g","b"],ne,"b",[0,3])}</table>
- <table>${cg([37,88,88,475,215])}<tr><td class="v" rowspan="${nv+1}">来校者記録</td><th>時間</th><th>分類</th><th>来校理由</th><th>来校者</th></tr>${R("vis",["t","c","r","w"],nv,"b",[2,3])}</table><div style="height:43.4mm"></div></td></tr>
- <tr><td class="v">指示事項</td><td class="c"><div class="ins" style="height:29mm">${ed?`<textarea data-f="ins"></textarea>`:esc(DY.ins||"")}</div></td></tr></table></div>`;
+ <table>${cg([37,88,88,475,215])}<tr><td class="v" rowspan="${nv+1}">来校者記録</td><th>時間</th><th>分類</th><th>来校理由</th><th>来校者</th></tr>${R("vis",["t","c","r","w"],nv,"b",[2,3])}</table><div style="height:40mm"></div></td></tr>
+ <tr><td class="v">指示事項</td><td class="c"><div class="ins" style="height:26.7mm">${ed?`<textarea data-f="ins"></textarea>`:esc(DY.ins||"")}</div></td></tr></table></div>`;
 }
 function dyRenderD(isNew){
  $("#dy-diary").innerHTML=`<style>${DYCSS}#dy-diary .dyf{max-width:100%;overflow-x:auto}#dy-diary .dyf input:focus,#dy-diary .dyf textarea:focus{background:#fff8d6;outline:0}</style><p class="hint">${isNew?"まだ保存されていないので、行事・職員動向・来校予定から自動で入れました。直してから「保存」を押してください。":"保存済みの日誌です。"} 白い欄はそのまま書き換えられます。</p>
