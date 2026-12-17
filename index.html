@@ -678,7 +678,7 @@ body.emb{background:#fff;font-size:16px}
   <button class="ur" id="undo" title="元に戻す（Ctrl+Z）">↶ 戻る</button><button class="ur" id="redo" title="やり直す（Ctrl+Y）">↷ 進む</button>
  </div>
  <div class="trow trow2" id="sub-ev"><button class="sub on" data-tab="in">行事を入れる</button><button class="sub" data-tab="view">予定表を見る</button><button class="sub" data-tab="print">印刷・保存</button></div>
- <div class="trow trow2" id="sub-tr" hidden><button class="sub" data-tab="doc">出張・休暇・代休などの届出</button><button class="sub" data-tab="ab" id="abtab" hidden>届出の一覧・確認（管理者）</button><button class="sub" data-tab="dy" id="dytab" hidden>学校日誌・来校予定（管理者）</button></div>
+ <div class="trow trow2" id="sub-tr" hidden><button class="sub" data-tab="doc" data-dk="tk">時間割変更</button><button class="sub" data-tab="doc" data-dk="tr">出張申請</button><button class="sub" data-tab="doc" data-dk="kyu">年休・特休・代休申請</button><button class="sub" data-tab="ab" id="abtab" hidden>届出の一覧・確認（管理者）</button><button class="sub" data-tab="dy" id="dytab" hidden>学校日誌・来校予定（管理者）</button></div>
 </nav>
 <main>
  <div id="gymview" hidden>
@@ -913,9 +913,9 @@ body.gymp>#gymprt#gymprt{display:block!important}
  <div class="rtype"><button id="rq-m-ev" type="button" class="on">📅 行事を入れる</button><button id="rq-m-ab" type="button">🕘 代休・会議など<br><span style="font-size:12px">（時間割変更のお願い）</span></button></div>
  <div id="rq-ev">
   <label>日にち（必須）</label><input type="date" id="rq-d">
-  <label>行事名（必須）</label><input id="rq-t" placeholder="例：交通安全教室" autocomplete="off">
+  <label>行事名（必須）</label><input id="rq-t" placeholder="例：交通安全教室" autocomplete="off"><div class="chips sug" id="rq-sug" hidden></div>
   <label>何時間目（時間）</label><input id="rq-p" placeholder="例：3・4限　／　13:30〜14:20" autocomplete="off">
-  <label>使う場所</label><input id="rq-w" placeholder="例：体育館、音楽室、運動場" autocomplete="off">
+  <label>使う場所</label><select id="rq-w"></select><input id="rq-wo" placeholder="場所を入力してください" autocomplete="off" hidden>
   <label>対象</label><select id="rq-s"><option value="">選んでください</option><option value="elem">小学校</option><option value="mid">中学校</option><option value="both">小中どちらも</option></select>
   <label>連絡事項など（あれば）</label><textarea id="rq-n" rows="2" placeholder="例：外部講師が来ます、1年生は事前指導あり"></textarea>
  </div>
@@ -933,7 +933,7 @@ body.gymp>#gymprt#gymprt{display:block!important}
 </div></div>
 <div id="inbm" class="rqm" hidden><div class="rbox">
  <div class="dmh"><h4>📥 先生からの依頼</h4><button type="button" class="dmx" id="inb-x" title="閉じる" aria-label="閉じる">✕</button></div>
- <p class="hint">行事は「予定に追加する」で予定に入ります。出張・年休などは、時間割を変更したら「変更した（確認済み）」を押してください。確認済みにしても、上の「出張・年休」タブに月ごとに残り、送った先生も履歴で見られます。</p>
+ <p class="hint">行事は「予定に追加する」で予定に入ります。出張・年休などは、内容を見たら「確認した」を押してください。この画面からは消えますが、届出の一覧は「未確認」のままです。出張伺いは、確認すると月予定の出張の欄にも出ます。</p>
  <div id="inb-list"></div>
  <div class="rbtn"><button id="inb-close" type="button">閉じる</button></div>
 </div></div>
@@ -1228,7 +1228,8 @@ function fill(){
    const dd=pad(d),w=new Date(y,m-1,d).getDay(),r=o[dd]||{},cc=c[dd]||{};
    const pe=recOf(k,"elem",dd).e,pm=recOf(k,"mid",dd).e;
    const ev=[cc.e?`<div class="evl"><span class="bd cm">共通</span> ${esc(segs(cc.e).join(SEP))}</div>`:"",pe?`<div class="evl"><span class="bd es">小</span> ${esc(pe)}</div>`:"",pm?`<div class="evl"><span class="bd em">中</span> ${esc(pm)}</div>`:""].join("");
-   const sub=[r.kx&&KXSHOW()?"出張：<br>"+segs(r.kx).map(esc).join("<br>"):"",r.k?"研修等："+esc(r.k):"",r.n?"注記："+esc(r.n):""].filter(Boolean).join("　");
+   const at=[...new Set(["elem","mid"].map(c=>appTrips(c,`${k}-${dd}`)).filter(Boolean))].join(SEP);
+    const sub=[at?"出張（申請）：<br>"+segs(at).map(esc).join("<br>"):"",r.kx&&KXSHOW()?"出張：<br>"+segs(r.kx).map(esc).join("<br>"):"",r.k?"研修等："+esc(r.k):"",r.n?"注記："+esc(r.n):""].filter(Boolean).join("　");
    const cell=sch=>{
     const x=(dk[KEY[sch]]||{})[dd]||{},ef=effD(sch,k,dd),p=ef.p;
     const tt=[...new Set(gradesOf(sch).map(g=>effT(TT[sch],x,g,ef)).filter(Boolean))],ts=tt.filter(v=>v!==SHIORI&&v!==INDIV&&v!==HOME).sort(),shw=tt.includes(SHIORI),iw=tt.includes(INDIV);
@@ -1579,11 +1580,18 @@ const GUIDE={
   "print":"出したいものを選んで、印刷またはPDF保存します。",
  "set":"下校時刻の基準・最終下校時刻・年間行事の取り込みなどの設定です。"};
 const TGRP={in:"ev",view:"ev",print:"ev",doc:"tr",ab:"tr",dy:"tr"},lastTab={ev:"in",tr:"doc"};
+var reqTab="tr";
+$("#sub-tr").addEventListener("click",e=>{const b=e.target.closest("[data-dk]");if(b)reqTab=b.dataset.dk},true);
+function docTabs(){
+ const g=document.querySelector("#dc-main .dgrid");if(!g)return;
+ g.querySelectorAll(".dtile").forEach(b=>{const k=b.id==="dc-new-tk"?"tk":b.id==="dc-new-tr"?"tr":"kyu";b.style.display=k===reqTab?"":"none"});
+ g.querySelectorAll(".dgrp").forEach(x=>x.style.display=[...x.querySelectorAll(".dtile")].some(b=>b.style.display!=="none")?"":"none");
+}
 function setTab(t,m){
  const prevTab=tab;if(t)tab=t;if(m)sub=m;
  if((tab==="ab"||tab==="dy")&&!isAdmin())tab="in";
  const tg=TGRP[tab];if(tg)lastTab[tg]=tab;
- document.querySelectorAll("#tabs button[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+ document.querySelectorAll("#tabs button[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab&&(!b.dataset.dk||b.dataset.dk===reqTab)));
  document.querySelectorAll("#tabs .grp").forEach(b=>b.classList.toggle("on",b.dataset.grp===tg));
  $("#sub-ev").hidden=tg!=="ev";$("#sub-tr").hidden=tg!=="tr";
  document.querySelectorAll("#subin button").forEach(b=>b.classList.toggle("on",b.dataset.m===sub));
@@ -1802,6 +1810,14 @@ const boxHtml=(ny,nm,items,o)=>{o=o||{};const head=`<b>《${ny}年 ${nm}月の�
  return `<div class="box" style="${S("foot")}">${head}<ul>${lines.length?mergeCont(lines).map(boxLine).join(""):"<li>（まだ入力がありません）</li>"}</ul></div>`};
 const tagOf=(t,l,both)=>both&&t&&!/年|部|\(小\)|\(中\)|（小）|（中）/.test(t)?t+"［"+l+"］":t;
 
+/* アプリで出した出張伺いは、管理者が確認すると月予定に出る（元の予定データは書き換えない） */
+function appTrips(sc,date){
+ try{const g={};rqList().forEach(r=>{
+  if(r.kind!=="ab"||r.cat!=="出張"||!r.doc||r.date!==date||!((r.seen||r.done)>=Date.parse("2026-12-17"))||(r.ksc&&r.ksc!==sc))return;
+  const k=(r.st?r.st.replace(/^0/,"")+" ":"")+(r.ttl||r.note||"出張").replace("【時間割変更なし】","").trim();(g[k]=g[k]||[]).push(r.by)});
+  return Object.entries(g).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,n])=>`${k}（${[...new Set(n)].join("・")}）`).join(SEP)}
+ catch(e){return ""}
+}
 async function bStaffM(ymP=$("#pm").value,verArg,edit){
  MEALW=0;
  if(!ymP)return"<p>対象の月を選んでください</p>";
@@ -1811,7 +1827,7 @@ async function bStaffM(ymP=$("#pm").value,verArg,edit){
  RH=rowH("A4P",dim(y,m)+1,86);RHC=true;const mid=school==="mid",ver=verArg!==undefined?verArg:$("#ver").value;let r="",anyP=false;
  for(let d=1;d<=dim(y,m);d++){
   const dd=pad(d),x=E[dd]||{},w=new Date(y,m-1,d).getDay(),ef=eff(school,x,w,autoInfo(school,y,m,d,gS)),p=ef.p,mc=parentMeal(to9(school,mealSet(school,x,ef,{},mealGap(gS,y,m,d))));if(/<br>/.test(mc))anyP=true;
-  r+=`<tr data-k="${ymP}" data-d="${dd}" class="${w==0?"sun":w==6?"sat":offP(p)?"sun":""}">${TD(d)}${TD(WD[w])}${TD(esc(plain(dayEv(x,C[dd],"s")))+(x.n?`<small>${esc(x.n)}</small>`:""),"l")}${TD(kxHtml([x.kx,x.k].filter(Boolean).join("／")),"l")}${TD(mc,x.l?"hand":"",edit?`data-f="l"`:"")}${mid?TD(clubAuto(x,p,w,clubGap(gS,y,m,d)),x.b?"hand":"",edit?`data-f="b"`:""):""}</tr>`;
+  r+=`<tr data-k="${ymP}" data-d="${dd}" class="${w==0?"sun":w==6?"sat":offP(p)?"sun":""}">${TD(d)}${TD(WD[w])}${TD(esc(plain(dayEv(x,C[dd],"s")))+(x.n?`<small>${esc(x.n)}</small>`:""),"l")}${TD(kxHtml([x.kx,appTrips(school,`${ymP}-${dd}`),x.k].filter(Boolean).join("／")),"l")}${TD(mc,x.l?"hand":"",edit?`data-f="l"`:"")}${mid?TD(clubAuto(x,p,w,clubGap(gS,y,m,d)),x.b?"hand":"",edit?`data-f="b"`:""):""}</tr>`;
  }
  const nl=[];for(let d=1;d<=dim(ny,nm);d++){const dd=pad(d),t=plain(dayEv(N[dd],NC[dd],"s"));if(t)nl.push([d,t])}
  const memo=plain(memoOf(E.memo,"s")).trim();
@@ -1881,7 +1897,7 @@ async function bAnn(staff,o){
  }
  const nmz=AS==="both"?NAMES.both:NAMES[AS],ttl=o.label?o.label+"行事予定表"+(staff?"（職員用）":""):(staff?"年間行事計画表（職員用）":"年間行事予定表");
  return HD(`${FY}年度　${nmz}　${ttl}`,staff?"":"")+
-  `<table><colgroup><col style="width:6mm">${ms.map((k,i)=>'<col style="width:5mm"><col>'+(i===mi-1?'<col style="width:6mm">':"")).join("")}<col style="width:6mm"></colgroup>
+  `<table style="table-layout:fixed;width:100%"><colgroup><col style="width:6mm">${ms.map((k,i)=>`<col style="width:5mm"><col style="width:${((350-12-(mi>0?6:0)-5*ms.length)/ms.length).toFixed(2)}mm">`+(i===mi-1?'<col style="width:6mm">':"")).join("")}<col style="width:6mm"></colgroup>
   <thead><tr>${TH("日")}${ms.map((k,i)=>TH(+k.slice(5)+"月",'colspan="2"')+(i===mi-1?TH("日"):"")).join("")}${TH("日")}</tr></thead><tbody>${r}</tbody></table>`;
 }
 async function bList(){
@@ -2146,7 +2162,12 @@ function dayToCommon(el){
 let histC=[],histSch="",histT=0,histI={};
 const USEDK="evUsed";
 function usedMap(){try{return JSON.parse(localStorage.getItem(USEDK)||"{}")}catch(e){return{}}}
+/* 入力された行事名は全員共通で保存（予定を消しても候補に残る） */
+const NMP=ROOT+"/eventNames";
+function saveNames(txt){segs(txt).forEach(s=>{const n=String(s).trim().slice(0,60);if(!n||/[〈〉]/.test(n))return;
+ try{Promise.resolve(rawSet(`${NMP}/${encodeURIComponent(n).replace(/\./g,"%2E")}`,n)).catch(e=>console.warn(e))}catch(e){console.warn(e)}})}
 function markUsed(txt){
+ saveNames(txt);
  try{
   const u=usedMap(),now=Date.now();
   segs(txt).map(s=>plain(s).trim()).filter(Boolean).forEach(s=>{u[s]=now});
@@ -2156,20 +2177,21 @@ function markUsed(txt){
 }
 async function loadHist(){
  if(histSch===school&&Date.now()-histT<30000){renderHist();return}
- const[A,C]=await Promise.all([dbGet(`${ROOT}/${school}`),dbGet(`${ROOT}/common`)]);
+ const[A,C,B,N]=await Promise.all([dbGet(`${ROOT}/${school}`),dbGet(`${ROOT}/common`),dbGet(`${ROOT}/${school==="mid"?"elem":"mid"}`),dbGetRaw(NMP).catch(()=>null)]);
  const cnt={},ks={},ns={},histI2={};
  const scan=M=>Object.entries(M||{}).forEach(([k,days])=>{
   if(!/^\d{4}-\d\d$/.test(k))return;
   const[yy,mm]=k.split("-").map(Number);
   Object.values(days||{}).forEach(r=>{if(!r||typeof r!=="object")return;segs(r.e).forEach(t=>{cnt[t]=(cnt[t]||0)+1;const p=plain(t).trim();if(p){const o=histI2[p]||(histI2[p]={n:0,ms:new Set()});o.n++;o.ms.add(yy*12+mm)}});if(r.k)ks[r.k]=1;if(r.n)ns[r.n]=1});
  });
- scan(A);scan(C);
+ scan(A);scan(C);scan(B);
+ [...Object.values(N||{}),...Object.values(RQS).map(r=>r&&r.title)].forEach(t=>{const p=String(t||"").trim();if(p&&!histI2[p]){histI2[p]={n:1,ms:new Set()};cnt[p]=cnt[p]||1}});
  histC=Object.entries(cnt).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"ja")).map(x=>x[0]);
  histI=histI2;histSch=school;histT=Date.now();
  $("#dl-k").innerHTML=Object.keys(ks).map(t=>`<option value="${esc(t)}">`).join("");
  $("#dl-n").innerHTML=Object.keys(ns).map(t=>`<option value="${esc(t)}">`).join("");
  renderHist();
- [$("#ed-in"),$("#add-e")].forEach(el=>{if(document.activeElement===el&&el.runSug)el.runSug()});
+ [$("#ed-in"),$("#add-e"),$("#rq-t")].forEach(el=>{if(document.activeElement===el&&el.runSug)el.runSug()});
 }
 function renderHist(){
  const q=$("#ed-hq").value.trim(),a=histC.filter(t=>!q||t.includes(q)).slice(0,60);
@@ -2185,7 +2207,7 @@ function sugList(frag,tm,limit){
   let dist=1e9;i.ms.forEach(x=>{dist=Math.min(dist,Math.abs(x-tm))});
   return{t,u:u[t]||0,dist,pre:q&&nz(t).startsWith(q)?0:1,n:i.n};
  });
- arr.sort((a,b)=>(b.u-a.u)||(a.pre-b.pre)||(a.dist-b.dist)||(b.n-a.n)||a.t.localeCompare(b.t,"ja"));
+ arr.sort((a,b)=>(a.pre-b.pre)||(b.u-a.u)||(a.dist-b.dist)||(b.n-a.n)||a.t.localeCompare(b.t,"ja"));
  return arr.filter(x=>x.t!==frag.trim()).slice(0,limit);
 }
 function attachSug(el,box,tmFn){
@@ -2211,6 +2233,8 @@ const nowMonthNum=()=>{const d=new Date();return d.getFullYear()*12+d.getMonth()
 attachSug($("#ed-in"),$("#ed-sug"),()=>{const[y,m]=(edYm||ym).split("-").map(Number);return y*12+m});
 attachSug($("#add-e"),$("#add-sug"),()=>{const v=$("#add-d").value;return v?(+v.slice(0,4))*12+(+v.slice(5,7)):nowMonthNum()});
 $("#add-e").addEventListener("focus",loadHist);
+attachSug($("#rq-t"),$("#rq-sug"),()=>{const v=$("#rq-d").value;return v?(+v.slice(0,4))*12+(+v.slice(5,7)):nowMonthNum()});
+$("#rq-t").addEventListener("focus",loadHist);
 
 /* ---- 閲覧（印刷プレビューと同じ表示。月ごと／学期ごと／年間。予定のない日も全部出す） ---- */
 let vMode="m",vAud="s",vym=ym,vfy=fy,vTok=0;
@@ -2350,8 +2374,26 @@ const rqList=()=>Object.entries(RQS).map(([id,v])=>({id,...v})).sort((a,b)=>(a.a
 const rqDate=d=>d?`${+d.slice(5,7)}月${+d.slice(8,10)}日（${WD[new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)).getDay()]}）`:"日にち未入力";
 const rqText=r=>String(r.title||"")+((r.period||r.place)?"("+[r.period,r.place].filter(Boolean).join("・")+")":"");
 const RQSCH={elem:"小学校",mid:"中学校",both:"小中どちらも"};
-const rqPending=()=>rqList().filter(r=>!r.done&&r.src!=="imp");
+const isOldImp=r=>!!r&&r.src==="imp"&&r.date<="2026-12-31";
+const rqPending=()=>rqList().filter(r=>!r.done&&!r.seen&&r.src!=="imp");
 let rqMode="ev";
+/* 学校にある場所（増やす・減らすときはこの一覧を直す） */
+const PLACES=["体育館","運動場","音楽室","図工室","理科室","家庭科室","技術室","コンピュータ室","図書室","視聴覚室","多目的室","ランチルーム","会議室","職員室","校長室","保健室","相談室","各教室","中庭","プール","校外"];
+$("#rq-w").innerHTML='<option value="">選んでください（なければそのまま）</option>'+PLACES.map(p=>`<option>${p}</option>`).join("")+'<option value="*">その他（自分で入力）</option>';
+$("#rq-w").onchange=()=>{$("#rq-wo").hidden=$("#rq-w").value!=="*"};
+const rqPlace=()=>($("#rq-w").value==="*"?$("#rq-wo").value:$("#rq-w").value).trim();
+function rqSetPlace(p){p=p||"";const o=p&&!PLACES.includes(p);$("#rq-w").value=o?"*":p;$("#rq-wo").value=o?p:"";$("#rq-wo").hidden=!o}
+/* 自分の申請の編集 */
+let rqEdit=null;
+function rqEditOpen(id){
+ const r=RQS[id];if(!r||r.done||r.seen)return;
+ openReq();rqEdit=id;const ab=r.kind==="ab",v=(k,x)=>$(k).value=x||"";
+ rqTitle(ab);rqSetMode(ab?"ab":"ev");
+ if(ab){v("#ab-d",r.date);v("#ab-k",r.cat);v("#ab-s",r.st);v("#ab-e",r.en);v("#ab-p",r.period);v("#ab-n",r.note);$("#ab-all").checked=!!r.allday;abAllChg()}
+ else{v("#rq-d",r.date);v("#rq-t",r.title);v("#rq-p",r.period);v("#rq-s",r.sch);v("#rq-n",r.note);rqSetPlace(r.place)}
+ $("#rqm .dmh h4").textContent="✏️ 申請した内容を編集";$("#rqm .rbox>p.hint").textContent="直したら「修正して送る」を押してください。";
+ $("#rqm .rtype").hidden=true;$("#rq-ok").textContent="修正して送る";
+}
 function rqSetMode(m){
  rqMode=m;$("#rq-m-ev").classList.toggle("on",m==="ev");$("#rq-m-ab").classList.toggle("on",m==="ab");
  $("#rq-ev").hidden=m!=="ev";$("#rq-ab-box").hidden=m!=="ab";
@@ -2364,11 +2406,13 @@ function rqSub(){
   if(isAdmin()&&rqSeen!==null&&n>rqSeen)toast("📥 新しい依頼が届きました");
   rqSeen=n;refreshWho();if(EMBED){if(EMB_READY)embRender();return}
   if(!$("#inbm").hidden)drawInbox();if(!$("#rqm").hidden)drawMine();drawMine($("#na-mine"),true);if(tab==="ab")renderAb();if(tab==="doc")renderDocList();
+   try{if(tab==="view")renderView();else if(tab==="in")fill()}catch(e){console.warn(e)}
  });
 }
 function openReq(){
  if(!ME()){$("#namebox").hidden=false;return}
  ["#rq-d","#rq-t","#rq-p","#rq-w","#rq-n","#ab-d","#ab-s","#ab-e","#ab-p","#ab-n"].forEach(id=>$(id).value="");$("#rq-s").value="";$("#ab-k").selectedIndex=0;$("#ab-all").checked=false;abAllChg();
+ rqEdit=null;rqSetPlace("");$("#rq-sug").hidden=true;$("#rqm .rtype").hidden=false;$("#rq-ok").textContent="管理者に送る";
  rqTitle(false);rqSetMode("ev");
  $("#rqm").hidden=false;drawMine();$("#rq-d").focus();
 }
@@ -2380,11 +2424,12 @@ function rqTitle(tk){
 let rqTk=false;
 function openTk(){
  if(!ME()){openReg();return}
+ if(!profOk()){toast("先に、あなたの情報を入れてください");return}
  openReq();rqTitle(true);rqSetMode("ab");$("#ab-d").focus();
 }
 function abAllChg(){const on=$("#ab-all").checked;$("#ab-times").style.opacity=on?".4":"1";$("#ab-s").disabled=on;$("#ab-e").disabled=on;if(on){$("#ab-s").value="";$("#ab-e").value=""}}
 async function sendReq(){
- if(EMBED&&isAdmin()&&rqMode==="ev")return eDirectAdd();
+ if(!rqEdit&&EMBED&&isAdmin()&&rqMode==="ev")return eDirectAdd();
  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);let rec;
  if(rqMode==="ab"){
   const d=$("#ab-d").value;
@@ -2397,21 +2442,29 @@ async function sendReq(){
   if(!d){toast("日にちを入れてください");$("#rq-d").focus();return}
   if(!t){toast("行事名を入れてください");$("#rq-t").focus();return}
   if(!$("#rq-s").value){toast("対象（小学校・中学校・両方）を選んでください");$("#rq-s").focus();return}
-  rec={at:Date.now(),by:ME(),date:d,title:t,period:$("#rq-p").value.trim(),place:$("#rq-w").value.trim(),sch:$("#rq-s").value,note:$("#rq-n").value.trim()};
+  rec={at:Date.now(),by:ME(),date:d,title:t,period:$("#rq-p").value.trim(),place:rqPlace(),sch:$("#rq-s").value,note:$("#rq-n").value.trim()};
  }
- try{await rawSet(`${RQP}/${id}`,rec);toast("管理者に送りました");
+ if(rec.title)saveNames(rec.title);
+ if(rqEdit){
+  try{const p=`${RQP}/${rqEdit}`,cur=await dbGetRaw(p);
+   if(!cur||cur.done||cur.seen){toast("管理者が確認済みか、取り消されたため編集できません");return}
+   await rawSet(p,{...cur,...rec,at:cur.at,by:cur.by,edited:Date.now()});rqEdit=null;$("#rqm").hidden=true;toast("修正して送りました")}
+  catch(e){toast("修正できませんでした："+(e&&e.message||e))}
+  return}
+ try{await rawSet(`${RQP}/${id}`,rec);toast("管理者に送りました");rqSetPlace("");
   ["#rq-d","#rq-t","#rq-p","#rq-w","#rq-n","#ab-d","#ab-s","#ab-e","#ab-p","#ab-n"].forEach(i=>$(i).value="");$("#ab-all").checked=false;abAllChg();drawMine();$("#rqm .rbox").scrollTop=$("#rqm .rbox").scrollHeight}
  catch(e){toast("送れませんでした："+(e&&e.message||e))}
 }
 function drawMine(el=$("#rq-mine"),evOnly=false){
  /* 送る画面では、時間割変更の希望のときだけ一覧を出す（行事は「行事を入れる」タブで見る） */
  if(el.id==="rq-mine"&&!rqTk){el.innerHTML="";return}
- const mine=rqList().filter(r=>r.by===ME()&&(evOnly?r.kind!=="ab":r.kind==="ab"&&!r.doc)).sort((a,b)=>(b.at||0)-(a.at||0));
+ const mine=rqList().filter(r=>r.by===ME()&&!isOldImp(r)&&(evOnly?r.kind!=="ab":r.kind==="ab"&&!r.doc)).sort((a,b)=>(b.at||0)-(a.at||0));
  el.innerHTML=mine.length?`<label style="display:block;margin-top:18px;font-weight:bold">${evOnly?"自分が申請した行事":"自分が送ったもの"}（新しい順）</label>`+mine.map(r=>{
-  const st=r.done?'<span class="st ok">管理者が確認済み</span>':'<span class="st">確認待ち</span>';
+  const st=r.done||r.seen?'<span class="st ok">管理者が確認済み</span>':'<span class="st">確認待ち</span>';
   const head=r.kind==="ab"?esc(r.cat||"")+"　"+esc(rqDate(r.date)):esc(r.title||"")+'<div class="rm">'+esc(rqDate(r.date))+'</div>';
   const det=r.kind==="ab"?'<div class="rm">'+[rqAbTime(r),r.period?"授業を入れない時限："+esc(r.period):"",r.note?esc(r.note):""].filter(Boolean).join("　")+'</div>':"";
-  return `<div class="rc"><b>${head}</b>${st}${det}${r.done?"":`<div class="rr"><button type="button" data-c="${esc(r.id)}">取り消す</button></div>`}</div>`}).join(""):'<p class="hint" style="margin-top:14px">まだ送ったものはありません。</p>';
+  return `<div class="rc"><b>${head}</b>${st}${det}${r.done||r.seen?"":`<div class="rr"><button type="button" data-e="${esc(r.id)}">編集する</button> <button type="button" data-c="${esc(r.id)}">取り消す</button></div>`}</div>`}).join(""):'<p class="hint" style="margin-top:14px">まだ送ったものはありません。</p>';
+ el.querySelectorAll("button[data-e]").forEach(b=>b.onclick=()=>rqEditOpen(b.dataset.e));
  el.querySelectorAll("button[data-c]").forEach(b=>b.onclick=async()=>{if(!confirm("これを取り消しますか？"))return;try{await rawSet(`${RQP}/${b.dataset.c}`,null)}catch(e){toast("取り消せませんでした："+(e&&e.message||e))}});
 }
 async function rqDone(r){const{id,...v}=r;try{await rawSet(`${RQP}/${id}`,{...v,done:Date.now()})}catch(e){toast("更新できませんでした："+(e&&e.message||e));return false}return true}
@@ -2419,10 +2472,10 @@ let inbK="ev";
 function drawInbox(){
  const L=rqPending().filter(r=>(r.kind==="ab")===(inbK==="tt")),el=$("#inb-list");
  $("#inbm h4").textContent=inbK==="tt"?"🔄 時間割変更の依頼（出張・年休など）":"📝 行事追加の依頼";
- $("#inbm .hint").textContent=inbK==="tt"?"出張・年休などの届けです。時間割を変更したら「変更した（確認済み）」を押してください。確認済みにしても、上の「出張・年休」タブに月ごとに残り、送った先生も履歴で見られます。":"先生から届いた行事の追加依頼です。「予定に追加する」で予定表に入ります。";
+ $("#inbm .hint").textContent=inbK==="tt"?"出張・年休などの届けです。内容を見たら「確認した」を押してください。この画面からは消えますが、届出の一覧は「未確認」のままです。出張伺いは、確認すると月予定の出張の欄にも出ます。":"先生から届いた行事の追加依頼です。「予定に追加する」で予定表に入ります。";
  el.innerHTML=L.length?L.map(r=>r.kind==="ab"?`<div class="rc" data-id="${esc(r.id)}"><div class="rm">${esc(r.by||"名前なし")}さん　${esc(rqDate(r.date))}</div>
 <div style="margin-top:4px"><b>🚌 ${esc(r.cat||"")}</b>　${esc(rqAbTime(r))}</div>${r.period?`<div class="rm" style="margin-top:4px">授業を入れない時限：${esc(r.period)}</div>`:""}${r.note?`<div class="rm" style="margin-top:4px">メモ：${esc(r.note)}</div>`:""}
-<div class="rr"><button type="button" class="pri" data-a="ok">変更した（確認済み）</button><button type="button" data-a="del">削除</button></div></div>`
+<div class="rr"><button type="button" class="pri" data-a="ok">確認した</button><button type="button" data-a="del">削除</button></div></div>`
  :`<div class="rc" data-id="${esc(r.id)}"><div class="rm">${esc(r.by||"名前なし")}さん　${esc(rqDate(r.date))}${r.sch?"　希望："+esc(RQSCH[r.sch]||""):""}</div>
 <div class="rm" style="margin-top:4px">${[r.period?"何時間目："+esc(r.period):"",r.place?"場所："+esc(r.place):""].filter(Boolean).join("　")}</div>${r.note?`<div class="rm" style="margin-top:4px">連絡事項：${esc(r.note)}</div>`:""}
 <label style="margin:8px 0 2px">予定に入れる文（直してもOK）</label><input class="ri-t" value="${esc(rqText(r))}">
@@ -2431,7 +2484,7 @@ function drawInbox(){
   const r=RQS[c.dataset.id];if(!r)return;const rr={id:c.dataset.id,...r};
   const ad=c.querySelector('[data-a="add"]'),ok=c.querySelector('[data-a="ok"]');
   if(ad)ad.onclick=()=>approveReq(rr,c.querySelector(".ri-t").value);
-  if(ok)ok.onclick=async()=>{if(await rqDone(rr))toast("確認済みにしました")};
+  if(ok)ok.onclick=async()=>{const{id,...v}=rr;try{await rawSet(`${RQP}/${id}`,{...v,seen:Date.now()});toast("確認しました")}catch(e){toast("更新できませんでした："+(e&&e.message||e))}};
   c.querySelector('[data-a="del"]').onclick=async()=>{if(!confirm("この依頼を削除しますか？（出張・年休タブと、送った先生の履歴からも消えます）"))return;try{await rawSet(`${RQP}/${rr.id}`,null)}catch(e){toast("削除できませんでした："+(e&&e.message||e))}};
  });
 }
@@ -2446,9 +2499,9 @@ function renderAb(){
  if(abFy===null){const n=new Date(),m=n.getMonth()+1;abFy=m>=4?n.getFullYear():n.getFullYear()-1;abM=m}
  if(abDay){abFy=abFyOf(abDay);abM=+abDay.slice(5,7)}
  const all=rqList().filter(r=>r.kind==="ab"&&r.date&&abFyOf(r.date)===abFy);
- const cnt={},pen={};all.forEach(r=>{const m=+r.date.slice(5,7);cnt[m]=(cnt[m]||0)+1;if(!r.done)pen[m]=(pen[m]||0)+1});
+ const cnt={},pen={};all.forEach(r=>{const m=+r.date.slice(5,7);cnt[m]=(cnt[m]||0)+1;if(!r.done&&!isOldImp(r))pen[m]=(pen[m]||0)+1});
  const kindOf=r=>AB_KINDS.includes(r.cat)?r.cat:"その他";
- const month=all.filter(r=>+r.date.slice(5,7)===abM&&(!abDay||r.date===abDay)&&(!abOnly||!r.done));
+ const month=all.filter(r=>+r.date.slice(5,7)===abM&&(!abDay||r.date===abDay)&&(!abOnly||(!r.done&&!isOldImp(r))));
  $("#ab-top").innerHTML=`<button id="ab-prev" type="button">◀</button><b style="font-size:18px">${abFy}年度</b><button id="ab-next" type="button">▶</button><label style="margin-left:14px;cursor:pointer"><input type="checkbox" id="ab-only" ${abOnly?"checked":""} style="width:18px;height:18px;vertical-align:-3px"> 未確認だけ表示</label><span style="margin-left:14px;white-space:nowrap"><b>日付で探す：</b><input type="date" id="ab-day" value="${abDay}" style="padding:6px;font-size:15px"> <button id="ab-today" type="button">本日</button>${abDay?` <button id="ab-dclr" type="button">✕ 解除</button>`:""}</span>`;
  $("#ab-mon").innerHTML=AB_MONTHS.map(m=>`<button type="button" data-m="${m}" class="${m===abM?"on":""}">${m}月${pen[m]?`<span class="nb">${pen[m]}</span>`:""}</button>`).join("");
  $("#ab-prev").onclick=()=>{abDay="";abFy--;renderAb()};$("#ab-next").onclick=()=>{abDay="";abFy++;renderAb()};
@@ -2470,12 +2523,12 @@ function renderAb(){
   prev=g;
   const none=String(r.note||"").startsWith("【時間割変更なし】"),note=none?r.note.replace("【時間割変更なし】","").trim():r.note||"";
   const time=r.allday?"終日":(r.st||r.en)?`${r.st||""}〜${r.en||""}`:"—";
-  body+=`<tr data-id="${esc(r.id)}" class="${first?"abd":""}${r.done?" done":""}"><td>${esc(abDate(r.date))}</td><td>${esc(r.by||"")}</td><td><span class="abc c${AB_KINDS.indexOf(k)}">${esc(r.cat||"その他")}</span></td><td>${esc(time)}</td><td class="pr">${none?'<span class="no">変更なし</span>':esc(r.period||"—")}</td><td class="l">${esc(note)}</td><td><button type="button" data-a="tg" class="${r.done?"ok":"ng"}">${r.done?"済み":"未確認"}</button></td><td><button type="button" data-a="del">削除</button></td></tr>`;
+  body+=`<tr data-id="${esc(r.id)}" class="${first?"abd":""}${r.done?" done":""}"><td>${esc(abDate(r.date))}</td><td>${esc(r.by||"")}</td><td><span class="abc c${AB_KINDS.indexOf(k)}">${esc(r.cat||"その他")}</span></td><td>${esc(time)}</td><td class="pr">${none?'<span class="no">変更なし</span>':esc(r.period||"—")}</td><td class="l">${esc(note)}</td><td>${isOldImp(r)?"—":`<button type="button" data-a="tg" class="${r.done?"ok":"ng"}">${r.done?"済み":"未確認"}</button>`}</td><td><button type="button" data-a="del">削除</button></td></tr>`;
  });
  tb.innerHTML='<thead><tr><th>日付</th><th>名前</th><th>区分</th><th>時間</th><th>授業を入れない時限</th><th>メモ</th><th>反映状況</th><th></th></tr></thead><tbody>'+(body||`<tr><td colspan="8" style="padding:22px;color:var(--mut)">${month.length?"選んだ区分の連絡はありません。":abDay?"この日の連絡は、ありません。":"この月の連絡は、まだありません。"}</td></tr>`)+'</tbody>';
  tb.querySelectorAll("tr[data-id]").forEach(tr=>{
   const r=RQS[tr.dataset.id];if(!r)return;const rr={id:tr.dataset.id,...r};
-  tr.querySelector('[data-a="tg"]').onclick=async()=>{
+  (tr.querySelector('[data-a="tg"]')||{}).onclick=async()=>{
    if(rr.done){if(!confirm("「未確認」に戻しますか？"))return;const{id,done,...v}=rr;try{await rawSet(`${RQP}/${id}`,v)}catch(e){toast("更新できませんでした："+(e&&e.message||e))}}
    else await rqDone(rr)};
   tr.querySelector('[data-a="del"]').onclick=async()=>{if(!confirm(`${rr.by||""}さんの ${abDate(rr.date)} ${rr.cat||""} を削除しますか？（送った先生の履歴からも消えます）`))return;try{await rawSet(`${RQP}/${rr.id}`,null)}catch(e){toast("削除できませんでした："+(e&&e.message||e))}};
@@ -2520,11 +2573,13 @@ function renderDoc(){
  if(tab!=="doc")return;
  const nm=!!ME();$("#dc-noname").hidden=nm;$("#dc-main").hidden=!nm;
  if(!nm)return;
- docSub();renderProf();renderDocList();
+ docSub();renderProf();renderDocList();docTabs();
 }
+const profOk=()=>!!(MYPROF.full&&MYPROF.job&&MYPROF.school&&MYPROF.grade);
 function renderProf(){
  const el=$("#dc-prof");if(!el||!ME()||tab!=="doc")return;
- const ok=!!MYPROF.full&&!!MYPROF.job;
+ const ok=profOk();
+ $("#dc-main .dgrid").hidden=!ok;$("#dc-list").hidden=!ok||reqTab==="tk";
  if(ok&&!profEdit){
   el.innerHTML=`<div class="dcard"><b>👤 ${esc(MYPROF.full)}</b>　${esc(MYPROF.job||"")}　／　${esc(MYPROF.school||DEFSCH)}　／　職務の級：<b>${esc(MYPROF.grade||"未選択")}</b>　<span class="hint">AI検索：${MYPROF.gmkey?"使えます":"未設定"}</span>　<button id="dp-edit" class="hbtn" type="button">変更</button></div>`;
   $("#dp-edit").onclick=()=>{profEdit=true;profG=MYPROF.grade||"";renderProf()};return;
@@ -2561,6 +2616,8 @@ function renderProf(){
   const full=$("#dp-full").value.trim();if(!full){toast("氏名をフルネームで入れてください");$("#dp-full").focus();return}
   const js=$("#dp-job").value,job=js==="その他"?$("#dp-job2").value.trim():js;
   if(!job){toast("職を入れてください");return}
+   if(!$("#dp-school").value.trim()){toast("学校名を入れてください");$("#dp-school").focus();return}
+   if(!profG){toast("職務の級（A・B・C）を選んでください");return}
   const nd=$("#dp-nkd").value.trim(),nh=$("#dp-nkh").value.trim();
    if((nd!==""&&!(+nd>=0))||(nh!==""&&!(+nh>=0))){toast("年休の残りは、0以上の数字で入れてください");return}
    const np={...MYPROF,full,job,school:$("#dp-school").value.trim()||DEFSCH,grade:profG||"",nkMode:$("#dp-nkm").value};
@@ -2583,7 +2640,7 @@ function dcSummary(D){
 }
 function dcStatus(id){
  const L=Object.values(RQS||{}).filter(v=>v&&v.doc===id);
- if(!L.length)return "—";return L.every(v=>v.done)?'<span class="st ok">管理者が確認済み</span>':'<span class="st">確認待ち</span>';
+ if(!L.length)return "—";return L.every(v=>v.done||v.seen)?'<span class="st ok">管理者が確認済み</span>':'<span class="st">確認待ち</span>';
 }
 function inKind(d,k){return k==="sp"?(d.t==="sp"||(d.t==="st"&&!(d.link&&MYDOCS[d.link]))):d.t===k}
 function renderDocList(){
@@ -2683,7 +2740,7 @@ function dForm(t){
   <div><label>職務の級（旅費級）</label><div class="rowck">${dRD("grade","A","A")}${dRD("grade","B","B")}${dRD("grade","C","C")}</div></div>
   <h5 class="sec">旅行期間</h5>
   <div class="r3"><div>${dF("d1","はじめの日（必須）","date")}</div><div>${dF("d2","おわりの日（同じ日なら空）","date")}</div><div>${dF("nights","泊数","number","","min=\"0\"")}</div></div>
-  <h5 class="sec">旅行方法</h5>
+  <h5 class="sec">旅行方法（必須）</h5>
   <div class="mrow">${dRD("method","1","1　公共交通機関")}<div class="rowck">${dCK("pt_kin","近鉄")}${dCK("pt_jr","JR")}${dCK("pt_bus","奈良交通バス")}${dCK("pt_sub","地下鉄")}${dCK("pt_oth","その他")}</div>${dF("pt_othtxt","その他の名前")}<div class="r3"><div>${dF("sta1","駅（乗る）")}</div><div>${dF("sta2","駅（降りる）")}</div><div>${dF("via","経由")}</div></div></div>
   <div class="mrow">${dRD("method","2","2　登録済私有自動車")}${dF("comp","同乗者氏名")}</div>
   <div class="mrow">${dRD("method","3","3　登録済私有自動車同乗")}${dF("drv","運転者氏名")}</div>
@@ -2882,7 +2939,7 @@ function saveDraft(){
 function clearDraft(){try{if(dEd&&dEd.dk)localStorage.removeItem(dEd.dk);if(dEd)localStorage.removeItem(ddkey(dEd.t,dEd.id));localStorage.removeItem(ddkey(dEd.t,null))}catch(e){}}
 function openDoc(t,id,preset){
  if(!ME()){$("#namebox").hidden=false;return}
- if(!MYPROF.full||!MYPROF.job){toast("先に、あなたの情報（氏名・職）を入れてください");profEdit=true;renderProf();return}
+ if(!profOk()){toast("先に、あなたの情報（氏名・職・学校名・職務の級）を入れてください");profEdit=true;renderProf();return}
  const D=id?{...MYDOCS[id]}:(preset?{...docDefaults(t),...preset}:docDefaults(t));
  dEd={id:id||null,t,at:D.at||0,dk:ddkey(t,id)};
  const box=$("#docm .rbox");
@@ -2930,6 +2987,7 @@ async function dSave(thenPrint){
   if(!D.d1){toast("旅行期間のはじめの日を入れてください");return}
   if(![0,1,2].some(i=>D["r"+i+"_task"]||D["r"+i+"_place"])){toast("用務か用務先を、1つ以上入れてください");return}
   if(D.d2&&D.d2<D.d1){toast("おわりの日が、はじめの日より前になっています");return}
+   if(!D.method){toast("旅行方法（1〜5）を選んでください");document.querySelector('#docm [data-k="method"]')?.scrollIntoView({block:"center"});return}
  }else if(t==="nk"){
   if(!D.d1){toast("はじめの日を入れてください");return}
   if(D.d2&&D.d2<D.d1){toast("おわりの日が、はじめの日より前になっています");return}
@@ -3024,8 +3082,10 @@ function abRecs(id,D){
   note=[0,1,2].map(i=>D["r"+i+"_place"]||D["r"+i+"_task"]).filter(Boolean).join("、");
  }else if(D.t==="fr"){note=frRows(D).map(r=>(r.task||"")+(r.ok==="h"?"（"+(r.poh||0)+"時間"+(r.pom?r.pom+"分":"")+"）":"")).filter(Boolean).join("、")||"週休日の振替"}else if(D.t==="sp"){note=[D.hours?D.hours+"時間":"",D.reason||""].filter(Boolean).join("\u3000")}else{note=[D.t==="nk"&&D.hours?D.hours+"時間":"",D.note||""].filter(Boolean).join("　")}
  if(D.ab_none&&!D.ab_period)note=["【時間割変更なし】",note].filter(Boolean).join(" ");
+ const sn=String(D.school||MYPROF.school||""),ksc=/中学/.test(sn)?"mid":/小学/.test(sn)?"elem":"";
+ const ttl=D.t==="tr"?[0,1,2].map(i=>{const t=D["r"+i+"_task"]||"",p=D["r"+i+"_place"]||"";return t&&p?`${t}〔${p}〕`:t||p}).filter(Boolean).join("、"):"";
  const period=D.ab_period||"",allday=!st&&!en&&!period,out={};
- abDates(D).forEach(d=>{out[`doc_${id}_${d.replace(/-/g,"")}`]={by:ME(),kind:"ab",date:d,cat,allday,st,en,period,note,doc:id,docT:D.t}});
+ abDates(D).forEach(d=>{out[`doc_${id}_${d.replace(/-/g,"")}`]={by:ME(),kind:"ab",date:d,cat,allday,st,en,period,note,doc:id,docT:D.t,ksc,ttl}});
  return out;
 }
 async function syncAb(id,D){
@@ -3033,7 +3093,7 @@ async function syncAb(id,D){
  Object.entries(RQS||{}).forEach(([k,v])=>{if(v&&v.doc===id&&!want[k])ps.push(rawSet(`${RQP}/${k}`,null))});
  Object.entries(want).forEach(([k,r])=>{
   const o=(RQS||{})[k];
-  if(o&&["date","cat","st","en","period","note"].every(f=>(o[f]||"")===(r[f]||""))&&!!o.allday===!!r.allday)return;
+  if(o&&["date","cat","st","en","period","note","ttl","ksc"].every(f=>(o[f]||"")===(r[f]||""))&&!!o.allday===!!r.allday)return;
   ps.push(rawSet(`${RQP}/${k}`,{...r,at:o&&o.at?o.at:Date.now()}));
  });
  await Promise.all(ps);
@@ -3513,7 +3573,7 @@ function eDayInfo(ds){
  if(!dk)return o;
  o.common=segs(((dk.c||{})[dd]||{}).e);
  SCH2.forEach(sc=>{const x=((dk[KEY[sc]])||{})[dd]||{},ef=effD(sc,k,dd);
-  o.s[sc]={ev:segs(x.e),p:ef.p,off:offP(ef.p),G:gradesOf(sc).map(g=>[g,effT(TT[sc],x,g,ef)]),n:x.n||"",kn:x.k||""}});
+  o.s[sc]={ev:segs(x.e),p:ef.p,off:offP(ef.p),G:gradesOf(sc).map(g=>[g,effT(TT[sc],x,g,ef)]),n:x.n||"",kn:[appTrips(sc,ds),x.k].filter(Boolean).join("　")}});
  return o;
 }
 const eScs=()=>EMB_SCH==="both"?SCH2:[EMB_SCH];
@@ -3581,13 +3641,13 @@ function eNavHtml(){
 async function eDirectAdd(){
  const dv=$("#rq-d").value,t0=$("#rq-t").value.trim(),sc=$("#rq-s").value;
  if(!dv){toast("日にちを入れてください");return}if(!t0){toast("行事名を入れてください");return}if(!sc){toast("対象（小学校・中学校・両方）を選んでください");return}
- const t=rqText({title:t0,period:$("#rq-p").value.trim(),place:$("#rq-w").value.trim()}),k=dv.slice(0,7),d=dv.slice(8,10);let ok;
+ const t=rqText({title:t0,period:$("#rq-p").value.trim(),place:rqPlace()}),k=dv.slice(0,7),d=dv.slice(8,10);let ok;
  try{
   if(sc==="both"){const oc=((await dbGet(`${ROOT}/common/${k}/${d}`))||{}).e;ok=await setCommon(k,d,oc?oc+SEP+t:t)}
   else{const path=`${ROOT}/${sc}/${k}/${d}`,rec=(await dbGet(path))||{},w=new Date(+k.slice(0,4),+k.slice(5,7)-1,+d).getDay(),pp=rec.p!==undefined?rec.p:defPS(sc,w);ok=await dbSet(path,{...rec,p:pp,e:rec.e?rec.e+SEP+t:t})}
  }catch(e){toast("追加できませんでした："+(e&&e.message||e));return}
  if(ok===false)return;
- $("#rqm").hidden=true;toast("予定に追加しました");
+ saveNames(t0);$("#rqm").hidden=true;toast("予定に追加しました");
 }
 function eAdmUi(){$("#e-adm").textContent=isAdmin()?"🔑 管理者（解除）":"🔑 管理者";$("#e-qk").hidden=!isAdmin()}
 /* ==== 管理者が、急な年休・特休・代休・出張をその場で入れる（先生の届出と同じ形で保存するので、アプリの「出張・年休」一覧にも残る） ==== */
