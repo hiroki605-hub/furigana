@@ -648,18 +648,20 @@ body.emb{background:#fff;font-size:16px}
 </nav>
 <main>
  <div id="gymview" hidden>
-<div id="gymbar"><button type="button" id="gym-prev">◀ 前の月</button><input type="month" id="gym-m"><button type="button" id="gym-next">次の月 ▶</button><button type="button" id="gym-print">印刷する</button></div>
+<div id="gymbar"><button type="button" id="gym-prev">◀ 前の月</button><input type="month" id="gym-m"><button type="button" id="gym-next">次の月 ▶</button><button type="button" id="gym-print">この月を印刷</button></div>
+<fieldset id="gym-multi"><legend>まとめて印刷（<span id="gym-fy"></span>）</legend><div id="gym-months"></div><button type="button" id="gym-psel">選んだ月を印刷</button><button type="button" id="gym-pall">すべての月（4月〜3月）を印刷</button></fieldset>
 <p id="gym-help"></p><div id="gym-sheet"></div></div>
 <style>#gymbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}#gymbar>*{font:inherit;padding:8px 12px}
 .gs{background:#fff;color:#000;max-width:800px;padding:8px}.gs h2{text-align:center;margin:4px 0 10px;font-weight:normal}
 .gs table{width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:14px}.gs td{border:1px solid #000;text-align:center;padding:0}
 .gs .d{height:40px;font-size:clamp(9px,2.4vw,13px)}.gs .v{height:110px;font-size:22px}.gs .h{background:#999}
-.gs td button{width:100%;height:110px;border:0;background:none;color:#000;font:inherit;cursor:pointer}.gs td.m button{background:#fff3b0}
+.gs td button{width:100%;height:110px;border:0;background:none;color:#000;font:inherit;cursor:pointer}.gs td.m{background:#ffe45c}.gs td.m::after{content:"手直し";display:block;font-size:11px;color:#a00}.gs td.m button{height:92px}
+#gym-multi{max-width:800px;box-sizing:border-box;margin:0 0 8px}#gym-months{display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:8px}#gym-multi button{font:inherit;padding:8px 12px;margin-right:8px}
 .gs .n{white-space:pre-wrap;line-height:1.5}.gs .r{color:#d00}.gs textarea{width:100%;box-sizing:border-box;font:inherit}
 .gs table td{width:8.3333%!important;min-width:0!important;max-width:none!important;padding:0!important;box-sizing:border-box;white-space:nowrap;overflow:hidden}
 #gymprt{display:none}@media print{body.gymp>:not(#gymprt){display:none!important}body.gymp{background:#fff!important;margin:0;padding:0}
 body.gymp>#gymprt#gymprt{display:block!important}
-#gymprt .gs{padding:0 1mm}#gymprt .gs h2{font-size:20pt;margin:0 0 3mm}#gymprt .gs table{margin-bottom:3mm}
+#gymprt .gs{padding:0 1mm}#gymprt .gs:not(:last-child){break-after:page}#gymprt .gs h2{font-size:20pt;margin:0 0 3mm}#gymprt .gs table{margin-bottom:3mm}
 #gymprt .gs tr>td.d{height:11mm!important;font-size:11pt}#gymprt .gs tr>td.v{height:27mm!important;font-size:22pt}
 #gymprt .gs .n{font-size:10pt;line-height:1.4}#gymprt .gs{max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
 <div id="seedbar" hidden><b>2026年度の年間行事計画（PDF）を取り込めます</b><div>小学校・中学校・共通の行事と、休みの日がまとめて入ります。</div><button id="seedb2">取り込む</button><button id="seedx">あとで</button></div>
@@ -3556,11 +3558,11 @@ if(useFb){ready.then(()=>db.ref("schoolAdmin/hash").on("value",sn=>{ADMH=sn.val(
 /* ==== 昼休み体育館使用表 ==== */
 const GYMRULE="・使った道具は、必ず元に戻す。\n・舞台や２階へは、上らない。\n・跳び箱へは乗らない。\n・危ない遊びはしない。\n・違う遊びをする時は、距離を保って活動すること。\n※以上のことを守れない場合は、使用を中止することもありますので、ルールを守って使用しましょう。";
 let gymData={},gymOff=null,gymSeq=0;
-/* ○＝小・中の全学年が5時間か6時間授業（短縮なし）。水曜・土日・祝日・休みは× */
+/* ○＝小学部の全学年が5時間か6時間授業（短縮なし。中学部の時間割は見ない）。水曜・土日・祝日・休みは× */
 function gymAuto(src,y,m,d){
  const w=new Date(y,m-1,d).getDay();if(w===0||w===6||w===3)return"×";
- const get=mkGet(src.elem),k=y+"-"+pad(m),dd=pad(d);
- for(const sch of SCH2){
+ const k=y+"-"+pad(m),dd=pad(d);
+ for(const sch of["elem"]){
   const g=mkGet(src[sch]),ev=(g(y,m,d)||[]).map(plainT);
   if(ev.some(t=>RX_HOLI.test(t)||/短縮/.test(t)))return"×";
   const x=((src[sch][k]||{}).r||{})[dd]||{},ef=eff(sch,x,w,autoInfo(sch,y,m,d,g));
@@ -3570,14 +3572,18 @@ function gymAuto(src,y,m,d){
  return"○";
 }
 async function gymRender(){
- if(!gymOff)gymOff=dbOn(`${ROOT}/gym`,v=>{gymData=v||{};if(tab==="gym")gymRender()});
+ if(!gymOff){gymOff=true;dbOn(`${ROOT}/gym`,v=>{gymData=v||{};if(tab==="gym")gymRender()})}
  const inp=$("#gym-m");if(!inp.value){const t=new Date();inp.value=t.getFullYear()+"-"+pad(t.getMonth()+1)}
- const k=inp.value,[y,m]=k.split("-").map(Number),seq=++gymSeq,pk=prevYm(k),src={elem:{},mid:{}};
+ const k=inp.value,seq=++gymSeq,sheet=await gymSheet(k);
+ if(seq!==gymSeq)return;
+ gymShow(k,sheet);
+}
+async function gymSheet(k){
+ const [y,m]=k.split("-").map(Number),pk=prevYm(k),src={elem:{},mid:{}};
  for(const q of[pk,k]){
   const[c,e,md]=await Promise.all(["common","elem","mid"].map(n=>dbGetRaw(`${ROOT}/${n}/${q}`)));
   src.elem[q]={c:c||{},r:e||{}};src.mid[q]={c:c||{},r:md||{}};
  }
- if(seq!==gymSeq)return;
  const adm=isAdmin()&&!VIEWONLY,man=gymData[k]||{},note=gymData.notes||{},last=new Date(y,m,0).getDate();
  let h=`<div class="gs"><h2>${m}月　昼休み体育館使用表</h2>`;
  for(let a=1;a<=last;a+=12){
@@ -3586,15 +3592,20 @@ async function gymRender(){
    if(d>last){top+='<td class="d h"></td>';bot+='<td class="v h"></td>';continue}
    const w=new Date(y,m-1,d).getDay(),dd=pad(d),we=w===0||w===6?" h":"",v=man[dd]||(we?"":gymAuto(src,y,m,d));
    top+=`<td class="d${we}">${m}/${d}<br>(${WD[w]})</td>`;
-   bot+=`<td class="v${we}${adm&&man[dd]?" m":""}">${adm?`<button type="button" data-d="${dd}" aria-label="${m}月${d}日">${v}</button>`:v}</td>`;
+   bot+=`<td class="v${we}${man[dd]?" m":""}">${adm?`<button type="button" data-d="${dd}" aria-label="${m}月${d}日">${v}</button>`:v}</td>`;
   }
   h+=`<table><tr>${top}</tr><tr>${bot}</tr></table>`;
  }
  const r=note.r!==undefined?note.r:GYMRULE,b=note.b||"";
  h+=`<div class="n r">${esc(r)}</div><div class="n">${esc(b)}</div></div>`;
+ return h;
+}
+function gymShow(k,h){
+ const adm=isAdmin()&&!VIEWONLY,man=gymData[k]||{},note=gymData.notes||{},r=note.r!==undefined?note.r:GYMRULE,b=note.b||"";
+ gymMonths(k);
  $("#gym-sheet").innerHTML=h;
  if(adm)$("#gym-sheet").insertAdjacentHTML("beforeend",`<details><summary>注意書きを直す</summary><p>赤字の注意</p><textarea id="gym-r" rows="7">${esc(r)}</textarea><p>下の連絡（先生方へ）</p><textarea id="gym-b" rows="3">${esc(b)}</textarea><button type="button" id="gym-save">注意書きを保存する</button></details>`);
- $("#gym-help").textContent=adm?"行事予定から自動で作ります。マスを押すと「○ → × → 自動」の順に切り替わります（黄色は手で直した日）。":"閲覧と印刷ができます。";
+ $("#gym-help").textContent=adm?"行事予定から自動で作ります。マスを押すと「○ → × → 自動」の順に切り替わります（黄色の「手直し」は手で直した日。印刷には出ません）。":"閲覧と印刷ができます。黄色の「手直し」は手で直した日です。";
  $("#gym-sheet").onclick=async e=>{
   const t=e.target.closest("button");if(!t||!isAdmin())return;
   if(t.id==="gym-save")await dbSet(`${ROOT}/gym/notes`,{r:$("#gym-r").value,b:$("#gym-b").value});
@@ -3605,15 +3616,26 @@ async function gymRender(){
 $("#gym-m").onchange=()=>gymRender();
 $("#gym-prev").onclick=()=>{$("#gym-m").value=prevYm($("#gym-m").value);gymRender()};
 $("#gym-next").onclick=()=>{$("#gym-m").value=nextYm($("#gym-m").value);gymRender()};
-$("#gym-print").onclick=()=>{
- const src=$("#gym-sheet .gs");if(!src)return;
- const box=document.createElement("div");box.id="gymprt";const c=src.cloneNode(true);
- c.querySelectorAll("button").forEach(b=>b.replaceWith(b.textContent));c.querySelectorAll(".m").forEach(x=>x.classList.remove("m"));box.append(c);
+/* 年度（4月〜3月）の月を選んでまとめて印刷 */
+function gymMonths(k){
+ const [y,m]=k.split("-").map(Number),f=m>=4?y:y-1,el=$("#gym-months");if(el.dataset.f==f)return;el.dataset.f=f;
+ el.innerHTML=[4,5,6,7,8,9,10,11,12,1,2,3].map(n=>`<label><input type="checkbox" value="${n>=4?f:f+1}-${pad(n)}">${n}月</label>`).join("");
+ $("#gym-fy").textContent=f+"年度";
+}
+async function gymPrint(ks){
+ if(!ks.length){toast("印刷する月を選んでください");return}
+ const box=document.createElement("div");box.id="gymprt";
+ for(const k of ks)box.insertAdjacentHTML("beforeend",await gymSheet(k));
+ box.querySelectorAll("button").forEach(b=>b.replaceWith(b.textContent));box.querySelectorAll(".m").forEach(x=>x.classList.remove("m"));
  const st=document.createElement("style");st.textContent="@page{size:A4 landscape;margin:8mm}";
  document.body.append(box,st);document.body.classList.add("gymp");
  addEventListener("afterprint",()=>{box.remove();st.remove();document.body.classList.remove("gymp")},{once:true});
  print();
-};
+}
+const gymBoxes=()=>[...document.querySelectorAll("#gym-months input")];
+$("#gym-print").onclick=()=>gymPrint([$("#gym-m").value]);
+$("#gym-psel").onclick=()=>gymPrint(gymBoxes().filter(c=>c.checked).map(c=>c.value));
+$("#gym-pall").onclick=()=>gymPrint(gymBoxes().map(c=>c.value));
 </script>
 </body>
 </html>
