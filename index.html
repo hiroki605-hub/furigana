@@ -658,7 +658,10 @@ body.emb{background:#fff;font-size:16px}
 .gs .n{white-space:pre-wrap;line-height:1.5}.gs .r{color:#d00}.gs textarea{width:100%;box-sizing:border-box;font:inherit}
 .gs table td{width:8.3333%!important;min-width:0!important;max-width:none!important;padding:0!important;box-sizing:border-box;white-space:nowrap;overflow:hidden}
 #gymprt{display:none}@media print{body.gymp>:not(#gymprt){display:none!important}body.gymp{background:#fff!important;margin:0;padding:0}
-body.gymp #gymprt{display:block!important}#gymprt .gs{max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
+body.gymp>#gymprt#gymprt{display:block!important}
+#gymprt .gs{padding:0 1mm}#gymprt .gs h2{font-size:20pt;margin:0 0 3mm}#gymprt .gs table{margin-bottom:3mm}
+#gymprt .gs tr>td.d{height:11mm!important;font-size:11pt}#gymprt .gs tr>td.v{height:27mm!important;font-size:22pt}
+#gymprt .gs .n{font-size:10pt;line-height:1.4}#gymprt .gs{max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
 <div id="seedbar" hidden><b>2026年度の年間行事計画（PDF）を取り込めます</b><div>小学校・中学校・共通の行事と、休みの日がまとめて入ります。</div><button id="seedb2">取り込む</button><button id="seedx">あとで</button></div>
  <div id="subin" hidden></div>
   <div id="nonadm" hidden><div class="nacard"><h3>行事を追加したいときは、管理者に送ってください</h3><p>日にち・行事名などを入れて送ると、管理者に届きます。管理者が確認して、予定に反映します。自分が送ったものは、あとからいつでも見られます。<br>出張・年休・特休・代休は、上の「出張・休暇などの届出」タブで書類を作ってください。</p><button id="na-req" class="hbtn" type="button" style="font-size:17px;padding:12px 22px">📝 行事を追加する（管理者へ送る）</button><p class="hint">いまの予定は、上の「予定表を見る」からいつでも確認できます。</p></div><div id="na-mine"></div></div>
@@ -3606,7 +3609,7 @@ $("#gym-print").onclick=()=>{
  const src=$("#gym-sheet .gs");if(!src)return;
  const box=document.createElement("div");box.id="gymprt";const c=src.cloneNode(true);
  c.querySelectorAll("button").forEach(b=>b.replaceWith(b.textContent));c.querySelectorAll(".m").forEach(x=>x.classList.remove("m"));box.append(c);
- const st=document.createElement("style");st.textContent="@page{size:A4 portrait;margin:10mm}";
+ const st=document.createElement("style");st.textContent="@page{size:A4 landscape;margin:8mm}";
  document.body.append(box,st);document.body.classList.add("gymp");
  addEventListener("afterprint",()=>{box.remove();st.remove();document.body.classList.remove("gymp")},{once:true});
  print();
