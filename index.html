@@ -141,9 +141,11 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
 .page .box{border:.4mm solid #000;margin-top:2mm;padding:1.2mm 2.5mm}
 .page .box ul{columns:2;list-style:none;margin:1mm 0 0;padding:0}.page .box li{break-inside:avoid;margin:.3mm 0}
 .page .box li.dl{display:flex;gap:1.5mm;align-items:baseline}
-.page .box li.dl>.bd{flex:none;white-space:nowrap}
-.page .box li.dl>.be{flex:1;min-width:0}
-.page .box li.dl .ie{display:inline-block;vertical-align:top;max-width:100%}
+.page .box li.dl>.bxd{flex:none;white-space:nowrap;font-weight:bold;color:#000;background:#fff;border:.35mm solid #000;border-radius:1mm;padding:0 1.2mm;min-width:5.6em;box-sizing:border-box;text-align:center;line-height:1.35}
+.page .box li.dl>.bxe{flex:1;min-width:0;overflow:hidden}
+.page .box li.dl .bxi{display:flex;flex-wrap:wrap;margin-left:-1em}
+.page .box li.dl .bxs{position:relative;padding-left:1em}
+.page .box li.dl .bxs+.bxs::before{content:"／";position:absolute;left:0;top:0;width:1em;text-align:center}
 .page .bk{border:.3mm solid #666;margin-top:1.5mm;padding:1mm 2mm;white-space:pre-wrap}
 .page .ft{margin-top:1.5mm}
 .tbx{position:absolute;min-width:10mm;border:1px dashed #889}
@@ -349,6 +351,8 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
 .page .bk.vedit{border-style:dashed;background:#fffdf0}
 .page .bk.vedit textarea{display:block;width:100%;font:inherit;color:inherit;border:0;background:transparent;resize:none;overflow:hidden;padding:.5mm 0;margin:0;min-height:8mm;field-sizing:content;outline:none;white-space:pre-wrap}
 .page .bk.vedit textarea:focus{background:#fff}
+.page .bk.vedit .vcols{display:flex;gap:4mm;align-items:flex-start;margin-top:1mm}
+.page .bk.vedit .vcols textarea{flex:1 1 0;width:auto;min-width:0;border:1px dashed #d8cfa0;border-radius:2mm;padding:.8mm 1.5mm}
 #pstick{padding:2px 0 4px;border-bottom:1px solid var(--line);box-shadow:0 3px 5px -4px rgba(0,0,0,.3)}
 #pstick .prow{margin:5px 0}
 
@@ -1764,16 +1768,22 @@ function rangeItems(y,m,list){
  const wd=d=>WD[new Date(y,m-1,d).getDay()];
  return out.map(x=>`${x.f}日(${wd(x.f)})${x.to>x.f?`〜${x.to}日(${wd(x.to)})`:""}　${esc(x.t)}`);
 }
+const DATE_HEAD=/^\d+日\([^)]*\)/;
+/* 日付のない行は、直前の日の続きの予定として、その日にまとめる */
+const mergeCont=a=>{const out=[];a.forEach(x=>{if(out.length&&!DATE_HEAD.test(x)&&DATE_HEAD.test(out[out.length-1]))out[out.length-1]+="／"+x;else out.push(x)});return out};
+/* 同じ日の予定は、1つずつのかたまりにする。同じ行に並ぶときだけ「／」が入り、折り返したときは「／」なしで、上の予定の頭にそろう。 */
 const boxLine=i=>{
  const m=/^(\d+日\([^)]*\)(?:〜\d+日\([^)]*\))?)　([\s\S]+)$/.exec(i);if(!m)return `<li>${i}</li>`;
- const parts=[];let dep=0,cur="";   /* 「／」で予定を分ける。ただし（ ）や［ ］の中の「／」では分けない */
- for(const ch of m[2]){if("（(［[〈".includes(ch))dep++;else if("）)］]〉".includes(ch))dep=Math.max(0,dep-1);cur+=ch;if(ch==="／"&&!dep){parts.push(cur);cur=""}}
- if(cur)parts.push(cur);
- return `<li class="dl"><span class="bd">${m[1]}</span><span class="be">${parts.map(p=>`<span class="ie">${p}</span>`).join("")}</span></li>`};
+ const parts=[];let dep=0,cur="";   /* 「／」か改行で予定を分ける。ただし（ ）や［ ］の中の「／」では分けない */
+ for(const ch of m[2]){if("（(［[〈".includes(ch))dep++;else if("）)］]〉".includes(ch))dep=Math.max(0,dep-1);
+  if(!dep&&(ch==="／"||ch==="\n")){if(cur.trim())parts.push(cur.trim());cur="";continue}cur+=ch}
+ if(cur.trim())parts.push(cur.trim());
+ return `<li class="dl"><span class="bxd">${m[1]}</span><span class="bxe"><span class="bxi">${parts.map(p=>`<span class="bxs">${p}</span>`).join("")}</span></span></li>`};
 const boxHtml=(ny,nm,items,o)=>{o=o||{};const head=`<b>《${ny}年 ${nm}月の主な行事》</b>`,has=typeof o.ov==="string"&&o.ov.trim();
  const lines=has?o.ov.split("\n").map(x=>x.trim()).filter(Boolean).map(esc):items;
- if(o.edit)return `<div class="box bk vedit" style="${S("foot")}">${head}<textarea id="vnm" data-p="${o.path}" rows="${Math.max(3,lines.length)}" placeholder="（1行に1つ。ここを直すとこの枠だけ変わります。全部消すと自動に戻ります）">${lines.join("\n")}</textarea></div>`;
- return `<div class="box" style="${S("foot")}">${head}<ul>${lines.length?lines.map(boxLine).join(""):"<li>（まだ入力がありません）</li>"}</ul></div>`};
+ if(o.edit){const h=Math.ceil(lines.length/2),a=lines.slice(0,h),b=lines.slice(h);
+  return `<div class="box bk vedit" style="${S("foot")}">${head}<div class="vcols" data-p="${o.path}"><textarea data-vn="1" rows="${Math.max(3,a.length)}" placeholder="（1行に1つ。左の列から並びます。全部消すと自動に戻ります）">${a.join("\n")}</textarea><textarea data-vn="1" rows="${Math.max(3,a.length)}" placeholder="（右の列）">${b.join("\n")}</textarea></div></div>`}
+ return `<div class="box" style="${S("foot")}">${head}<ul>${lines.length?mergeCont(lines).map(boxLine).join(""):"<li>（まだ入力がありません）</li>"}</ul></div>`};
 const tagOf=(t,l,both)=>both&&t&&!/年|部|\(小\)|\(中\)|（小）|（中）/.test(t)?t+"［"+l+"］":t;
 
 async function bStaffM(ymP=$("#pm").value,verArg,edit){
@@ -2257,13 +2267,15 @@ $("#vpvs").addEventListener("click",e=>{
  openDayFor(el.dataset.d,el.dataset.k);
 });
 let vmt;
+const vnVal=t=>{const w=t.closest(".vcols");return [...w.querySelectorAll("textarea")].map(x=>x.value).join("\n").split("\n").map(x=>x.trim()).filter(Boolean).join("\n")};
 $("#vpvs").addEventListener("input",e=>{
- const t=e.target;if(t.id==="vnm"){clearTimeout(vmt);vmt=setTimeout(()=>dbSet(t.dataset.p,t.value.trim()||null),500);return}
+ const t=e.target;if(t.dataset&&t.dataset.vn){const p=t.closest(".vcols").dataset.p,v=vnVal(t);clearTimeout(vmt);vmt=setTimeout(()=>dbSet(p,v||null),500);return}
  if(t.id!=="vmemo")return;
  clearTimeout(vmt);vmt=setTimeout(()=>dbSet(`${ROOT}/${t.dataset.s}/${t.dataset.k}/memo`,t.value||null),500);
 });
 $("#vpvs").addEventListener("focusout",async e=>{
- const t=e.target;if(t.id==="vnm"){clearTimeout(vmt);await dbSet(t.dataset.p,t.value.trim()||null);if(tab==="view")renderView();return}
+ const t=e.target;if(t.dataset&&t.dataset.vn){const p=t.closest(".vcols").dataset.p,v=vnVal(t),nx=e.relatedTarget;clearTimeout(vmt);await dbSet(p,v||null);if(nx&&nx.dataset&&nx.dataset.vn)return;   /* 左右の列を行き来するときは描き直さない（カーソルが消えないように） */
+  if(tab==="view")renderView();return}
  if(t.id!=="vmemo")return;
  clearTimeout(vmt);const v=t.value,p=`${ROOT}/${t.dataset.s}/${t.dataset.k}/memo`;
  await dbSet(p,v||null);if(tab==="view")renderView();
