@@ -1771,16 +1771,23 @@ function rangeItems(y,m,list){
 const DATE_HEAD=/^\d+日\([^)]*\)/;
 /* 日付のない行は、直前の日の続きの予定として、その日にまとめる */
 const mergeCont=a=>{const out=[];a.forEach(x=>{if(out.length&&!DATE_HEAD.test(x)&&DATE_HEAD.test(out[out.length-1]))out[out.length-1]+="／"+x;else out.push(x)});return out};
+/* 「／」か改行で予定を分ける。ただし（ ）や［ ］の中の「／」では分けない */
+const evParts=t=>{const parts=[];let dep=0,cur="";
+ for(const ch of t){if("（(［[〈".includes(ch))dep++;else if("）)］]〉".includes(ch))dep=Math.max(0,dep-1);
+  if(!dep&&(ch==="／"||ch==="\n")){if(cur.trim())parts.push(cur.trim());cur="";continue}cur+=ch}
+ if(cur.trim())parts.push(cur.trim());return parts};
+/* 次の月の枠には、祝日・休日の名前だけの予定は出さない（学校閉庁日は残す） */
+const RX_HNAME=/^(?:元日|元旦|成人の日|建国記念の日|建国記念日|天皇誕生日|春分の日|昭和の日|憲法記念日|みどりの日|こどもの日|海の日|山の日|敬老の日|秋分の日|スポーツの日|体育の日|文化の日|勤労感謝の日|国民の休日|振替休(?:業日|日)|祝日)$/;
+const LINE_RE=/^(\d+日\([^)]*\)(?:〜\d+日\([^)]*\))?)　([\s\S]+)$/;
+const dropHoli=i=>{const m=LINE_RE.exec(i);if(!m)return RX_HNAME.test(String(i).trim())?"":i;
+ const k=evParts(m[2]).filter(p=>!RX_HNAME.test(p));return k.length?m[1]+"　"+k.join("／"):""};
 /* 同じ日の予定は、1つずつのかたまりにする。同じ行に並ぶときだけ「／」が入り、折り返したときは「／」なしで、上の予定の頭にそろう。 */
 const boxLine=i=>{
- const m=/^(\d+日\([^)]*\)(?:〜\d+日\([^)]*\))?)　([\s\S]+)$/.exec(i);if(!m)return `<li>${i}</li>`;
- const parts=[];let dep=0,cur="";   /* 「／」か改行で予定を分ける。ただし（ ）や［ ］の中の「／」では分けない */
- for(const ch of m[2]){if("（(［[〈".includes(ch))dep++;else if("）)］]〉".includes(ch))dep=Math.max(0,dep-1);
-  if(!dep&&(ch==="／"||ch==="\n")){if(cur.trim())parts.push(cur.trim());cur="";continue}cur+=ch}
- if(cur.trim())parts.push(cur.trim());
+ const m=LINE_RE.exec(i);if(!m)return `<li>${i}</li>`;
+ const parts=evParts(m[2]);
  return `<li class="dl"><span class="bxd">${m[1]}</span><span class="bxe"><span class="bxi">${parts.map(p=>`<span class="bxs">${p}</span>`).join("")}</span></span></li>`};
 const boxHtml=(ny,nm,items,o)=>{o=o||{};const head=`<b>《${ny}年 ${nm}月の主な行事》</b>`,has=typeof o.ov==="string"&&o.ov.trim();
- const lines=has?o.ov.split("\n").map(x=>x.trim()).filter(Boolean).map(esc):items;
+ const lines=(has?o.ov.split("\n").map(x=>x.trim()).filter(Boolean).map(esc):items).map(dropHoli).filter(Boolean);
  if(o.edit){const h=Math.ceil(lines.length/2),a=lines.slice(0,h),b=lines.slice(h);
   return `<div class="box bk vedit" style="${S("foot")}">${head}<div class="vcols" data-p="${o.path}"><textarea data-vn="1" rows="${Math.max(3,a.length)}" placeholder="（1行に1つ。左の列から並びます。全部消すと自動に戻ります）">${a.join("\n")}</textarea><textarea data-vn="1" rows="${Math.max(3,a.length)}" placeholder="（右の列）">${b.join("\n")}</textarea></div></div>`}
  return `<div class="box" style="${S("foot")}">${head}<ul>${lines.length?mergeCont(lines).map(boxLine).join(""):"<li>（まだ入力がありません）</li>"}</ul></div>`};
