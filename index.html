@@ -658,6 +658,24 @@ body.emb{background:#fff;font-size:16px}
 #qkm .qr button{margin-left:auto;font:inherit;font-size:13px;padding:3px 10px;border:1px solid #c0392b;border-radius:999px;background:#fff;color:#c0392b;cursor:pointer}
 #qkm .e-none{color:#8896a8;font-size:14px;padding:4px 0}
 @media(max-width:560px){#eview .e-tabs button{font-size:13px;padding:11px 2px}#eview .e-date{font-size:22px}#eview .mvc2{min-width:110px}}
+.hgrp{display:inline-flex;align-items:center;gap:6px;padding:3px 8px 3px 10px;border-radius:10px}
+.hgrp>small{font-size:11px;font-weight:bold;white-space:nowrap}
+.hgrp.mine{background:#eaf4ef;border:1px dashed #5b8f7b}.hgrp.mine>small{color:#2f6f5e}
+.hgrp.inbox{background:#fdeceb;border:1px solid #e3a69e}.hgrp.inbox>small{color:#a3281c}
+#tabs .sub.adm{border-color:#c0392b;color:#a3281c}#tabs .sub.adm.on{background:#c0392b;color:#fff}
+#tabs .sub.mine{border-style:dashed}
+body.rk #tabs,body.rk main>:not(#kyoview){display:none!important}
+#kyoview .kyc{max-width:520px;margin:40px auto;background:#fff;border:2px solid var(--ac);border-radius:16px;padding:28px;text-align:center}
+#kyoview h2{margin:0}.kyn{font-size:84px;font-weight:bold;line-height:1;margin:14px 0;color:#7a8a84}.kyn.hot{color:#c0392b}
+.dcwrap{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;margin:8px 0}
+.dccal{flex:0 1 640px;min-width:300px}.dcside{flex:1 1 280px;min-width:260px}
+.dcside .dcd{margin:4px 0 10px;font-size:18px}
+.dcc{background:#fff;border:1px solid var(--line);border-left:6px solid var(--ac);border-radius:10px;padding:10px 14px;margin:0 0 10px}
+.dcc .dch{font-weight:bold;font-size:16px;margin-bottom:4px}
+.dcc dl{margin:6px 0 0;display:grid;grid-template-columns:5.5em 1fr;gap:3px 8px;font-size:16px}
+.dcc dt{color:var(--mut);font-size:14px}.dcc dd{margin:0;font-weight:bold}
+#dc-list [data-day]:not(:disabled):hover{box-shadow:0 2px 8px rgba(0,0,0,.25);transform:translateY(-1px)}
+#dctip{position:fixed;z-index:10000;max-width:320px;background:#2b3a35;color:#fff;border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.6;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none}
 </style>
 <style id="pgcss"></style>
 </head>
@@ -667,7 +685,7 @@ body.emb{background:#fff;font-size:16px}
 <header>
  <h1>行事予定 共有ツール</h1>
  <div class="tabs" style="display:none"><button id="t-elem" class="on">小学校</button><button id="t-mid">中学校</button></div>
- <span id="who"></span><button id="reqbtn" class="hbtn" type="button" hidden>📝 行事を追加（管理者へ）</button><button id="admbtn" class="hbtn" type="button" hidden>🔑 管理者</button><button id="inbtn" class="hbtn" type="button" hidden>📝 行事追加（0）</button><button id="inbtn2" class="hbtn" type="button" hidden>🔄 時間割変更（0）</button><button id="inbtn3" class="hbtn" type="button" hidden>🚌 出張申請（0）</button><button id="inbtn4" class="hbtn" type="button" hidden>🌴 年休・特休・代休申請（0）</button>
+ <span id="who"></span><span class="hgrp mine" id="hg-mine" hidden><small>✍ 自分用</small><button id="reqbtn" class="hbtn" type="button" hidden>📝 行事を追加</button></span><span class="hgrp inbox" id="hg-inbox" hidden><small>📥 みんなから届いたもの</small><button id="inbtn" class="hbtn" type="button" hidden>📝 行事追加の依頼（0）</button><button id="inbtn2" class="hbtn" type="button" hidden>🔄 時間割変更の希望（0）</button></span><button id="rolebtn" class="hbtn" type="button" hidden>🎭 役割</button><button id="admbtn" class="hbtn" type="button" hidden>🔑 開発者</button>
  <span id="st"></span>
 </header>
 <nav id="tabs">
@@ -678,9 +696,10 @@ body.emb{background:#fff;font-size:16px}
   <button class="ur" id="undo" title="元に戻す（Ctrl+Z）">↶ 戻る</button><button class="ur" id="redo" title="やり直す（Ctrl+Y）">↷ 進む</button>
  </div>
  <div class="trow trow2" id="sub-ev"><button class="sub on" data-tab="in">行事を入れる</button><button class="sub" data-tab="view">予定表を見る</button><button class="sub" data-tab="print">印刷・保存</button></div>
- <div class="trow trow2" id="sub-tr" hidden><button class="sub" data-tab="doc">出張・休暇・代休などの届出</button><button class="sub" data-tab="ab" id="abtab" hidden>届出の一覧・確認（管理者）</button><button class="sub" data-tab="dy" id="dytab" hidden>学校日誌・来校予定（管理者）</button></div>
+ <div class="trow trow2" id="sub-tr" hidden><button class="sub mine" data-tab="doc">✍ 自分の出張・年休を入れる</button><button class="sub adm" data-tab="ab" id="abtab">📥 みんなの届出一覧（確認用）</button><button class="sub adm" data-tab="dy" id="dytab">📓 学校日誌・来校予定</button></div>
 </nav>
 <main>
+ <div id="kyoview" hidden><div class="kyc"><h2>🔄 時間割変更の希望</h2><div id="kyo-n" class="kyn">0</div><p id="kyo-t" class="hint"></p><button id="kyo-b" class="bigbtn pr" type="button">確認した（数字を消す）</button></div></div>
  <div id="gymview" hidden>
 <div id="gymbar"><button type="button" id="gym-prev">◀ 前の月</button><input type="month" id="gym-m"><button type="button" id="gym-next">次の月 ▶</button><button type="button" id="gym-print">この月を印刷</button></div>
 <fieldset id="gym-multi"><legend>まとめて印刷（<span id="gym-fy"></span>）</legend><div id="gym-months"></div><button type="button" id="gym-psel">選んだ月を印刷</button><button type="button" id="gym-pall">すべての月（4月〜3月）を印刷</button></fieldset>
@@ -805,6 +824,9 @@ body.gymp>#gymprt#gymprt{display:block!important}
    <div id="adm-in" hidden><input id="adm-p2" type="password" placeholder="管理者の合言葉"> <button class="bigbtn" id="adm-login" type="button">管理者になる</button></div>
    <div><button class="bigbtn" id="adm-out" type="button" hidden>管理者をやめる</button></div>
   </div>
+  <div class="admonly" style="margin:10px 0 14px"><b>👥 役割の合言葉（開発者だけが決められます）</b><p class="hint">管理職・教務の先生が、ヘッダーの「🎭 役割」から登録するときの合言葉です。変えると、登録済みの人は入り直しになります。</p>
+   <div style="margin:4px 0"><input id="rl-p-mgr" type="password" placeholder="管理職の合言葉（4文字以上）"> <button class="bigbtn" id="rl-set-mgr" type="button">管理職の合言葉を決める</button></div>
+   <div style="margin:4px 0"><input id="rl-p-kyo" type="password" placeholder="教務の合言葉（4文字以上）"> <button class="bigbtn" id="rl-set-kyo" type="button">教務の合言葉を決める</button></div></div>
   <div class="admonly">
   <h3>下校時刻の基準（いま選んでいる学校の分）</h3>
   <div id="tset"></div>
@@ -1041,6 +1063,9 @@ const lsGet=k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}},lsSe
 let ADMH="";
 const ME=()=>lsGet("who");
 const isAdmin=()=>!useFb||(!!ADMH&&lsGet("adm")===ADMH);
+/* ---- 役割：dev＝開発者（いままでの管理者・全部の画面）／mgr＝管理職／kyo＝教務／staff＝一般の先生 ---- */
+let ROLEH={};
+const myRole=()=>{if(isAdmin())return "dev";const r=lsGet("role");return((r==="mgr"||r==="kyo")&&ROLEH[r]&&lsGet("roleh")===ROLEH[r])?r:"staff"};
 async function sha(t){const b=new TextEncoder().encode("gyoji:"+t);if(window.crypto&&crypto.subtle){const h=await crypto.subtle.digest("SHA-256",b);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}let h=5381;for(const c of t)h=((h<<5)+h+c.charCodeAt(0))>>>0;return"w"+h.toString(16)}
 const hk=t=>{let h=5381;for(const c of String(t).trim())h=((h<<5)+h+c.charCodeAt(0))>>>0;return h.toString(36)};
 let toastT;function toast(m){const e=document.querySelector("#toast");if(!e){alert(m);return}e.textContent=m;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,6000)}
@@ -1570,19 +1595,23 @@ function annSub(){
 /* 他の先生向けの「見るだけ」表示：index.html?view=1 （Googleサイトへの埋め込み・リンク用）  ?view=1&aud=p で保護者用、&sch=mid で中学校 */
 const QS=new URLSearchParams(location.search),VIEWONLY=QS.get("view")==="1",EMBED=QS.get("view")==="today";var EMB_READY=false;
 let tab="in",sub="l",lastLock=null;
+const TABVIS={dev:["in","view","print","doc","ab","dy","gym","set"],staff:["in","view","doc"],mgr:["ab","dy"],kyo:[]};
+const ROLEBYPASS=()=>VIEWONLY||EMBED||QS.get("view")==="gym";
+const tabOk=t=>ROLEBYPASS()||(TABVIS[myRole()]||[]).includes(t);
+const firstTab=()=>(TABVIS[myRole()]||[])[0]||"in";
 const GUIDE={
  "dy":"管理者用：来校予定を入れると、埋め込みの「本日の連絡」に出ます。学校日誌は、日付を選ぶと自動で入り、直して印刷・PDF保存できます。",
  "in:m":"日付の行をタップすると入力画面が開きます。行事は1か所に入力して、文を選んで「振り分ける」と、小学校・中学校・共通に分けて反映できます。前後の日へ ◀ ▶ で続けて入れられます。",
  "in:l":"文字を直接書き換えたり、日付を選んで行事を追加できます。上のボタンで、年間・1〜3学期の範囲を切り替えます。「行事名で絞り込み」に文字（例：職員会議）を入れると、その文字が入った行事だけが出て、まとめて置き換えもできます。",
  "view":"入力した予定を、印刷プレビューと同じ形で確認する画面です。月ごと・学期ごと・年間を切り替えられます。行をクリックするとその日を直せます（職員用の月の表は、下の【備考】も直接書けます）。",
- "doc":"出張伺い・年休届・夏季特別休暇願の作成と、時間割変更の依頼ができます。保存すると管理者の「出張・年休」の一覧にも自動で届くので、別の画面で入れ直す必要はありません。自分が出した書類は、月ごとに見られます。",
+ "doc":"出張伺い・年休届・夏季特別休暇願の作成と、時間割変更の依頼ができます。保存すると、出張はすぐ月予定に出ます（変更したときもすぐ直ります）。別の画面で入れ直す必要はありません。自分が出した書類は、月ごとに見られます。",
   "ab":"先生から届いた出張・年休・特休などを、月ごとに確認する画面です。時間割を変更したら、右の「未確認」を押して「済み」にします。",
   "print":"出したいものを選んで、印刷またはPDF保存します。",
  "set":"下校時刻の基準・最終下校時刻・年間行事の取り込みなどの設定です。"};
 const TGRP={in:"ev",view:"ev",print:"ev",doc:"tr",ab:"tr",dy:"tr"},lastTab={ev:"in",tr:"doc"};
 function setTab(t,m){
  const prevTab=tab;if(t)tab=t;if(m)sub=m;
- if((tab==="ab"||tab==="dy")&&!isAdmin())tab="in";
+ if(!tabOk(tab))tab=firstTab();
  const tg=TGRP[tab];if(tg)lastTab[tg]=tab;
  document.querySelectorAll("#tabs button[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
  document.querySelectorAll("#tabs .grp").forEach(b=>b.classList.toggle("on",b.dataset.grp===tg));
@@ -1803,10 +1832,10 @@ const boxHtml=(ny,nm,items,o)=>{o=o||{};const head=`<b>《${ny}年 ${nm}月の�
  return `<div class="box" style="${S("foot")}">${head}<ul>${lines.length?mergeCont(lines).map(boxLine).join(""):"<li>（まだ入力がありません）</li>"}</ul></div>`};
 const tagOf=(t,l,both)=>both&&t&&!/年|部|\(小\)|\(中\)|（小）|（中）/.test(t)?t+"［"+l+"］":t;
 
-/* アプリで出した出張伺いは、管理者が確認すると月予定に出る（元の予定データは書き換えない） */
+/* アプリで出した出張伺いは、保存した時点で月予定に出る。内容を変えて保存し直すと、すぐ直る（元の予定データは書き換えない） */
 function appTrips(sc,date){
  try{const g={};rqList().forEach(r=>{
-  if(r.kind!=="ab"||r.cat!=="出張"||!r.doc||r.date!==date||!((r.seen||r.done)>=Date.parse("2026-12-17"))||(r.ksc&&r.ksc!==sc))return;
+  if(r.kind!=="ab"||r.cat!=="出張"||!r.doc||r.date!==date||!(((r.at||0)>=Date.parse("2026-12-17"))||((r.seen||r.done)>=Date.parse("2026-12-17")))||(r.ksc&&r.ksc!==sc))return;
   const k=(r.st?r.st.replace(/^0/,"")+" ":"")+(r.ttl||r.note||"出張").replace("【時間割変更なし】","").trim();(g[k]=g[k]||[]).push(r.by)});
   return Object.entries(g).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,n])=>`${k}（${[...new Set(n)].join("・")}）`).join(SEP)}
  catch(e){return ""}
@@ -2374,7 +2403,7 @@ const inbWait=(r,k)=>{
  if(k==="ev")return r.kind!=="ab"&&!r.done;
  if(r.kind!=="ab")return false;
  if(k==="tk")return (!r.doc||!!r.period)&&!r.seenTk&&!r.seen&&(!!r.doc||!r.done);
- return !!r.doc&&(r.cat==="出張")===(k==="tr")&&!r.done&&!r.seen;
+ return false;   /* 出張・年休は提出と同時に反映されるので、確認待ちにしない */
 };
 const rqPending=()=>rqList().filter(r=>["ev","tk","tr","kyu"].some(k=>inbWait(r,k)));
 let rqMode="ev";
@@ -2404,7 +2433,7 @@ function rqSub(){
  if(rqOff)rqOff();
  rqOff=dbOn(RQP,v=>{
   RQS=v||{};const n=rqPending().length;
-  if(isAdmin()&&rqSeen!==null&&n>rqSeen)toast("📥 新しい依頼が届きました");
+  if((isAdmin()||myRole()==="kyo")&&rqSeen!==null&&n>rqSeen)toast("📥 新しい依頼が届きました");
   rqSeen=n;refreshWho();if(EMBED){if(EMB_READY)embRender();return}
   if(!$("#inbm").hidden)drawInbox();if(!$("#rqm").hidden)drawMine();drawMine($("#na-mine"),true);if(tab==="ab")renderAb();if(tab==="doc")renderDocList();
    try{if(tab==="view")renderView();else if(tab==="in")fill()}catch(e){console.warn(e)}
@@ -2526,7 +2555,7 @@ function renderAb(){
   const time=r.allday?"終日":(r.st||r.en)?`${r.st||""}〜${r.en||""}`:"—";
   body+=`<tr data-id="${esc(r.id)}" class="${first?"abd":""}${r.done?" done":""}"><td>${esc(abDate(r.date))}</td><td>${esc(r.by||"")}</td><td><span class="abc c${AB_KINDS.indexOf(k)}">${esc(r.cat||"その他")}</span></td><td>${esc(time)}</td><td class="pr">${none?'<span class="no">変更なし</span>':esc(r.period||"—")}</td><td class="l">${esc(note)}</td><td>${isOldImp(r)?"—":`<button type="button" data-a="tg" class="${r.done?"ok":"ng"}">${r.done?"済み":"未確認"}</button>`}</td><td><button type="button" data-a="del">削除</button></td></tr>`;
  });
- tb.innerHTML='<thead><tr><th>日付</th><th>名前</th><th>区分</th><th>時間</th><th>授業を入れない時限</th><th>メモ</th><th>反映状況</th><th></th></tr></thead><tbody>'+(body||`<tr><td colspan="8" style="padding:22px;color:var(--mut)">${month.length?"選んだ区分の連絡はありません。":abDay?"この日の連絡は、ありません。":"この月の連絡は、まだありません。"}</td></tr>`)+'</tbody>';
+ tb.innerHTML='<thead><tr><th>日付</th><th>名前</th><th>区分</th><th>時間</th><th>授業を入れない時限</th><th>メモ</th><th>時間割の反映</th><th></th></tr></thead><tbody>'+(body||`<tr><td colspan="8" style="padding:22px;color:var(--mut)">${month.length?"選んだ区分の連絡はありません。":abDay?"この日の連絡は、ありません。":"この月の連絡は、まだありません。"}</td></tr>`)+'</tbody>';
  tb.querySelectorAll("tr[data-id]").forEach(tr=>{
   const r=RQS[tr.dataset.id];if(!r)return;const rr={id:tr.dataset.id,...r};
   (tr.querySelector('[data-a="tg"]')||{}).onclick=async()=>{
@@ -2639,9 +2668,30 @@ function dcSummary(D){
  if(D.t==="fr"){const md=d=>{const o=dfz(d);return o?o.m+"/"+o.d:"？"};return frRows(D).map(r=>`${r.task||"振替"}（${md(r.pre)}${r.pk==="h"?" "+r.prh+"h":""}→${md(r.post)}${r.ok==="h"?" "+(r.poh||0)+"h"+(r.pom?r.pom+"分":""):""}）`).join("、")}
  return dKaDates(D).length+"日分";
 }
+function dcInfo(D,day){
+ const cat={tr:"出張",nk:"年休",ka:"特休（夏季）",sp:"特休",fr:"代休（振替）",st:"申立書"}[D.t]||DOCT[D.t]||"届出";
+ let rows;
+ if(D.t==="tr")rows=[0,1,2].map(i=>({f:D["r"+i+"_from"]||"",t:D["r"+i+"_to"]||"",p:D["r"+i+"_place"]||"",k:D["r"+i+"_task"]||""})).filter(r=>r.f||r.t||r.p||r.k).map(r=>({where:r.p||r.k||"（行き先は未入力）",time:r.f?r.f.replace(/^0/,"")+"から":(r.t?r.t.replace(/^0/,"")+"まで":"終日")}));
+ else rows=[{where:"",time:D.hours?D.hours+"時間":"終日"}];
+ if(!rows.length)rows=[{where:"（行き先は未入力）",time:"終日"}];
+ return{cat,ic:DOCI[D.t]||"",rows};
+}
+const dcTip=(L,T,k)=>`<b>${esc(dfj(k))}</b>`+L.map(d=>{const i=dcInfo(d,k);return `<div>${i.ic} ${esc(i.cat)}｜${i.rows.map(r=>[r.where,r.time].filter(Boolean).map(esc).join("・")).join("／")}</div>`}).join("")+T.map(r=>`<div>🔁 時間割変更｜${esc(r.period||rqAbTime(r)||"")}</div>`).join("");
+const dcSide=(R,T,day)=>!day?`<p class="hint">色のついた日にマウスを乗せると、内容がポップアップで出ます。押すと、ここに詳しく出ます。</p>`:`<h4 class="dcd">${esc(dfj(day))}</h4>`+R.map(d=>{const i=dcInfo(d,day);return `<div class="dcc"><div class="dch">${i.ic} ${esc(i.cat)}</div>`+i.rows.map(r=>`<dl><dt>いつ</dt><dd>${esc(dfj(day))}</dd>${r.where?`<dt>どこで</dt><dd>${esc(r.where)}</dd>`:""}<dt>${d.t==="tr"?"何時から":"時間"}</dt><dd>${esc(r.time)}</dd></dl>`).join("")+`</div>`}).join("")+T.map(r=>`<div class="dcc"><div class="dch">🔁 時間割変更の希望：${esc(r.cat||"")}</div><dl><dt>授業を入れない時限</dt><dd>${esc([rqAbTime(r),r.period].filter(Boolean).join("　")||"—")}</dd></dl></div>`).join("");
+function dcTipInit(el){
+ if(el._tip)return;el._tip=1;
+ let tip=document.querySelector("#dctip");if(!tip){tip=document.createElement("div");tip.id="dctip";tip.hidden=true;document.body.appendChild(tip)}
+ const mv=e=>{const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+16,y=e.clientY+16;if(x+w>innerWidth-8)x=e.clientX-w-16;if(y+h>innerHeight-8)y=e.clientY-h-16;tip.style.left=Math.max(4,x)+"px";tip.style.top=Math.max(4,y)+"px"};
+ el.addEventListener("mouseover",e=>{const b=e.target.closest("[data-tip]");if(!b)return;tip.innerHTML=b.dataset.tip;tip.hidden=false;mv(e)});
+ el.addEventListener("mousemove",e=>{if(!tip.hidden)mv(e)});
+ el.addEventListener("mouseout",e=>{if(e.target.closest("[data-tip]"))tip.hidden=true});
+ el.addEventListener("click",()=>{tip.hidden=true});
+}
 function dcStatus(id){
  const L=Object.values(RQS||{}).filter(v=>v&&v.doc===id);
- if(!L.length)return "—";return L.every(v=>v.done||v.seen)?'<span class="st ok">管理者が確認済み</span>':'<span class="st">確認待ち</span>';
+ if(!L.length)return "—";
+ const base=L[0].cat==="出張"?"提出済み（月予定に反映）":"提出済み",P=L.filter(v=>v.period),w=P.some(v=>!(v.done||v.seen||v.seenTk));
+ return `<span class="st ok">${base}</span>`+(P.length?` <span class="st${w?"":" ok"}">時間割変更：${w?"確認待ち":"確認済み"}</span>`:"");
 }
 function inKind(d,k){return k==="sp"?(d.t==="sp"||(d.t==="st"&&!(d.link&&MYDOCS[d.link]))):d.t===k}
 let docDay=null;
@@ -2658,19 +2708,17 @@ function renderDocList(){
  if(docDay&&!docDay.startsWith(pre))docDay=null;
  let cal=WD.map(w=>`<div style="text-align:center;font-size:13px">${w}</div>`).join("")+"<div></div>".repeat(new Date(Y,docM-1,1).getDay());
  for(let d=1;d<=dim(Y,docM);d++){const k=pre+pad(d),L=on[k]||[],T=tkOn[k]||[],has=L.length||T.length;
-  cal+=`<button type="button" data-day="${k}"${has?"":" disabled"} style="font:inherit;min-height:58px;border-radius:8px;padding:2px;cursor:${has?"pointer":"default"};border:${k===docDay?"3px solid var(--ac)":"1px solid var(--line)"};background:${has?"#fff3b8":"#fff"};color:#222">${d}<br>${[...new Set(L.map(x=>DOCI[x.t]))].join("")}${T.length?"🔁":""}</button>`}
+  cal+=`<button type="button" data-day="${k}"${has?"":" disabled"}${has?` data-tip="${esc(dcTip(L,T,k))}"`:""} style="font:inherit;min-height:58px;border-radius:8px;padding:2px;cursor:${has?"pointer":"default"};border:${k===docDay?"3px solid var(--ac)":"1px solid var(--line)"};background:${has?"#fff3b8":"#fff"};color:#222">${d}<br>${[...new Set(L.map(x=>DOCI[x.t]))].join("")}${T.length?"🔁":""}</button>`}
  const R=docDay?(on[docDay]||[]):[],T=docDay?(tkOn[docDay]||[]):[];
  const allSel=R.length&&R.every(d=>docSel.has(d.id));
  el.innerHTML=`<h3 style="margin:22px 0 6px">自分が出した書類</h3>
  <div class="dnav"><div class="abbar"><button id="dc-p" type="button">◀</button><b style="font-size:18px">${docFy}年度</b><button id="dc-n" type="button">▶</button></div>
  <div class="abbar dmon">${AB_MONTHS.map(m=>`<button type="button" data-m="${m}" class="${m===docM?"on":""}">${m}月${cnt[m]?`<span class="nb" style="background:#2f6f5e">${cnt[m]}</span>`:""}</button>`).join("")}</div></div>
- <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:640px;margin:8px 0">${cal}</div>
- <p class="hint">${docDay?esc(dfj(docDay))+"の申請":"色のついた日を押すと、申請した内容が出ます。"}</p>
- ${T.map(r=>`<div class="rc"><b>🔁 時間割変更の希望：${esc(r.cat||"")}</b>　${esc([rqAbTime(r),r.period,r.note].filter(Boolean).join("　"))}　${r.done||r.seen||r.seenTk?"管理者が確認済み":"確認待ち"}</div>`).join("")}
+  <div class="dcwrap"><div class="dccal"><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0">${cal}</div></div><aside class="dcside">${dcSide(R,T,docDay)}</aside></div>
   ${R.length?"":"<!--"}<div class="dselbar"><label class="ck"><input type="checkbox" id="dc-all"${allSel?" checked":""}${R.length?"":" disabled"}> 全部選ぶ</label><button type="button" id="dc-pall" class="pri"${docSel.size?"":" disabled"}>🖨 選んだ${docSel.size}件をまとめて印刷</button>${docSel.size?'<button type="button" id="dc-clr">選択をやめる</button>':""}</div>${R.length?"":"-->"}
-  ${R.length?`<div style="overflow-x:auto"><table class="abt"><thead><tr><th></th><th>日付</th><th>内容</th><th>提出日</th><th>管理者の確認</th><th>操作</th></tr></thead><tbody>${R.map(d=>{const lk=d.t==="sp"?spStOf(d.id):null;const pill=d.t==="sp"?(lk?'<span class="pill">📎 申立書つき</span>':(stNeed(d.reason)?'<span class="pill warn">申立書がまだです</span>':"")):"";return `<tr data-id="${esc(d.id)}"><td><input type="checkbox" class="dsel1" data-id="${esc(d.id)}"${docSel.has(d.id)?" checked":""}></td><td>${esc(dfj(docDate(d)))}${d.t==="ka"?"〜":(d.d2&&d.d2!==d.d1?"〜":"")}</td><td class="l">${esc(dcSummary(d))}${pill}</td><td>${esc(dfj(d.sub))}</td><td>${dcStatus(d.id)}</td><td class="act"><button type="button" class="b1" data-a="open">開く・変更</button>${d.t==="sp"&&!lk?'<button type="button" class="b3" data-a="mkst">📎 申立書</button>':""}<button type="button" data-a="print">🖨 印刷</button><button type="button" class="ico" data-a="copy" title="複製" aria-label="複製">⧉</button><button type="button" class="ico" data-a="del" title="削除" aria-label="削除">🗑</button></td></tr>`}).join("")}</tbody></table></div>`:""}`;
+  ${R.length?`<div style="overflow-x:auto"><table class="abt"><thead><tr><th></th><th>日付</th><th>内容</th><th>提出日</th><th>状態</th><th>操作</th></tr></thead><tbody>${R.map(d=>{const lk=d.t==="sp"?spStOf(d.id):null;const pill=d.t==="sp"?(lk?'<span class="pill">📎 申立書つき</span>':(stNeed(d.reason)?'<span class="pill warn">申立書がまだです</span>':"")):"";return `<tr data-id="${esc(d.id)}"><td><input type="checkbox" class="dsel1" data-id="${esc(d.id)}"${docSel.has(d.id)?" checked":""}></td><td>${esc(dfj(docDate(d)))}${d.t==="ka"?"〜":(d.d2&&d.d2!==d.d1?"〜":"")}</td><td class="l">${esc(dcSummary(d))}${pill}</td><td>${esc(dfj(d.sub))}</td><td>${dcStatus(d.id)}</td><td class="act"><button type="button" class="b1" data-a="open">開く・変更</button>${d.t==="sp"&&!lk?'<button type="button" class="b3" data-a="mkst">📎 申立書</button>':""}<button type="button" data-a="print">🖨 印刷</button><button type="button" class="ico" data-a="copy" title="複製" aria-label="複製">⧉</button><button type="button" class="ico" data-a="del" title="削除" aria-label="削除">🗑</button></td></tr>`}).join("")}</tbody></table></div>`:""}`;
  $("#dc-p").onclick=()=>{docFy--;renderDocList()};$("#dc-n").onclick=()=>{docFy++;renderDocList()};
- el.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{docDay=b.dataset.day;renderDocList()});
+ dcTipInit(el);el.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{docDay=b.dataset.day;renderDocList()});
  el.querySelectorAll(".dsel1").forEach(c=>c.onchange=()=>{c.checked?docSel.add(c.dataset.id):docSel.delete(c.dataset.id);renderDocList()});
  const ca=$("#dc-all");if(ca)ca.onchange=()=>{R.forEach(d=>ca.checked?docSel.add(d.id):docSel.delete(d.id));renderDocList()};
  const cp=$("#dc-pall");if(cp)cp.onclick=()=>dPrintMany([...docSel]);
@@ -3044,7 +3092,7 @@ async function dSave(thenPrint){
  try{const hp=Array.isArray(MYPROF.hidePl)?MYPROF.hidePl:[],ps=[0,1,2].map(i=>String(rec["r"+i+"_place"]||"").trim()).filter(Boolean);if(hp.some(x=>ps.includes(x)))await rawSet(`${ROOT}/profiles/${pkey()}`,{...MYPROF,hidePl:hp.filter(x=>!ps.includes(x))})}catch(e){}
  const d=docDate(rec);if(d){docFy=dFyOf(d);docM=+d.slice(5,7)}docKind=t==="st"?"sp":t;
  renderDocList();
- toast(t==="st"?"保存しました。特別休暇願とセットで印刷できます":"保存しました。管理者の「出張・年休」の一覧にも届いています");
+ toast(t==="st"?"保存しました。特別休暇願とセットで印刷できます":t==="tr"?"保存しました。月予定にもすぐ反映されます":"保存しました。届出の一覧にも届いています");
  const needSt=t==="sp"&&stNeed(rec.reason)&&!spStOf(id)&&(!old||!stNeed(old.reason)||window._stWant===id);
  let mkSt=false;
  if(ask){
@@ -3292,8 +3340,52 @@ async function approveReq(r,text){
 }
 $("#rq-m-ev").onclick=()=>rqSetMode("ev");$("#rq-m-ab").onclick=()=>rqSetMode("ab");$("#ab-all").onchange=abAllChg;
 $("#reqbtn").onclick=openReq;$("#na-req").onclick=openReq;$("#rq-ok").onclick=sendReq;$("#rq-cancel").onclick=$("#rq-x").onclick=()=>$("#rqm").hidden=true;
-$("#inbtn").onclick=()=>{inbK="ev";drawInbox();$("#inbm").hidden=false};[["#inbtn2","tk"],["#inbtn3","tr"],["#inbtn4","kyu"]].forEach(([id,k])=>$(id).onclick=()=>{inbK=k;drawInbox();$("#inbm").hidden=false});$("#inb-close").onclick=$("#inb-x").onclick=()=>$("#inbm").hidden=true;
-$("#admbtn").onclick=()=>{setTab("set");setTimeout(()=>{const e=$("#adm-state");if(e)e.scrollIntoView({block:"center"})},60)};
+$("#inbtn").onclick=()=>{inbK="ev";drawInbox();$("#inbm").hidden=false};$("#inbtn2").onclick=tkOpen;$("#kyo-b").onclick=tkOpen;$("#rolebtn").onclick=openRole;$("#inb-close").onclick=$("#inb-x").onclick=()=>$("#inbm").hidden=true;
+$("#admbtn").onclick=async()=>{const p=prompt("開発者の合言葉を入れてください");if(!p)return;const h=await sha(p);if(h&&h===ADMH){lsSet("adm",h);refreshWho();toast("開発者になりました")}else toast("合言葉が違います")};
+/* ---- 役割ごとの画面 ---- */
+async function tkOpen(){
+ const L=rqList().filter(r=>inbWait(r,"tk"));
+ if(!L.length){toast("🔄 時間割変更の希望は、いまきていません");return}
+ toast(`🔄 時間割変更の希望が ${L.length}件きています（確認したので、数字を消しました）`);
+ try{await Promise.all(L.map(r=>{const{id,...v}=r;return rawSet(`${RQP}/${id}`,{...v,seenTk:Date.now()})}))}catch(e){toast("更新できませんでした："+(e&&e.message||e))}
+}
+function applyRole(){
+ if(ROLEBYPASS())return;
+ const r=myRole(),dev=r==="dev",st=r==="staff",nm=ME();
+ document.body.classList.toggle("rk",r==="kyo");
+ document.querySelectorAll("#tabs button[data-tab]").forEach(b=>b.hidden=!tabOk(b.dataset.tab));
+ $("#undo").hidden=!dev;$("#redo").hidden=!dev;
+ const gEv=$('#tabs .grp[data-grp="ev"]'),gTr=$('#tabs .grp[data-grp="tr"]');
+ gEv.hidden=!(tabOk("in")||tabOk("view"));gTr.hidden=!(tabOk("doc")||tabOk("ab")||tabOk("dy"));
+ gEv.textContent=dev?"行事・予定表":"行事予定（申請・閲覧）";
+ gTr.textContent=dev?"出張・年休":st?"自分の出張・年休":"届出・学校日誌";
+ if(r!=="kyo"&&!tabOk(tab))setTab();
+ if(!tabOk(lastTab.tr))lastTab.tr=st||dev?"doc":"ab";
+ $("#reqbtn").hidden=!nm||!(dev||st);$("#reqbtn").textContent=dev?"✍ 自分で行事を追加":"📝 行事を追加（申請）";
+ $("#inbtn").hidden=!dev;$("#inbtn2").hidden=!(dev||r==="kyo");
+ $("#hg-mine").hidden=$("#reqbtn").hidden;$("#hg-inbox").hidden=$("#inbtn").hidden&&$("#inbtn2").hidden;
+ $("#rolebtn").hidden=!(useFb&&nm&&!dev);$("#rolebtn").textContent="🎭 役割："+({mgr:"管理職",kyo:"教務"}[r]||"一般");
+ $("#admbtn").hidden=!(useFb&&nm&&!dev);
+ $("#kyoview").hidden=r!=="kyo";
+ if(r==="kyo"){const n=rqList().filter(x=>inbWait(x,"tk")).length;$("#kyo-n").textContent=n;$("#kyo-n").classList.toggle("hot",n>0);$("#kyo-t").textContent=n?`${n}件の希望がきています。確認したら、下のボタンで数字を消せます。`:"いま、新しい希望はありません。";$("#kyo-b").hidden=!n}
+}
+function openRole(){
+ if(!ME()){$("#namebox").hidden=false;return}
+ const m=document.createElement("div");m.className="rqm";m.style.zIndex=90;
+ m.innerHTML=`<div class="rbox" role="dialog" aria-modal="true" style="max-width:440px"><h4 style="font-size:20px;margin:0 0 10px">🎭 役割を登録</h4><p class="hint">役割によって、見える画面が変わります。管理職・教務は、開発者が決めた合言葉が必要です。</p>
+ <select id="rl-s" style="font:inherit;font-size:17px;padding:8px;width:100%;margin:6px 0"><option value="staff">一般の先生（行事の申請・自分の出張／年休）</option><option value="mgr">管理職（学校日誌・届出の一覧）</option><option value="kyo">教務（時間割変更の希望の件数）</option></select>
+ <input id="rl-p" type="password" placeholder="合言葉（管理職・教務のとき）" style="font:inherit;font-size:17px;padding:8px;width:100%;box-sizing:border-box;margin:6px 0">
+ <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="bigbtn pr" id="rl-ok">登録する</button><button type="button" class="bigbtn" id="rl-x">やめる</button></div></div>`;
+ document.body.appendChild(m);const cur=lsGet("role");if(cur==="mgr"||cur==="kyo")m.querySelector("#rl-s").value=cur;
+ m.querySelector("#rl-x").onclick=()=>m.remove();
+ m.querySelector("#rl-ok").onclick=async()=>{
+  const k=m.querySelector("#rl-s").value;
+  if(k==="staff"){lsSet("role","staff");lsSet("roleh","")}
+  else{const h=await sha(m.querySelector("#rl-p").value);if(!ROLEH[k]){toast("この役割の合言葉は、まだ決まっていません（開発者に聞いてください）");return}if(h!==ROLEH[k]){toast("合言葉が違います");return}lsSet("role",k);lsSet("roleh",h)}
+  m.remove();refreshWho();setTab(firstTab());toast("役割を登録しました");
+ };
+}
+["mgr","kyo"].forEach(k=>{const b=$("#rl-set-"+k);if(b)b.onclick=async()=>{const v=$("#rl-p-"+k).value;if(v.length<4){toast("合言葉は4文字以上にしてください");return}if(!isAdmin())return;try{await rawSet(`${ROOT}/meta/roleHash/${k}`,await sha(v));$("#rl-p-"+k).value="";toast("決めました")}catch(e){toast("決められませんでした："+(e&&e.message||e))}}});
 /* ---- 名前・管理者の画面 ---- */
 function refreshWho(){if(tab==="gym")gymRender();
  const adm=isAdmin(),nm=ME();
@@ -3301,12 +3393,12 @@ function refreshWho(){if(tab==="gym")gymRender();
  document.querySelector('[data-tab="view"]').textContent=adm?"予定表を見る・直す":"予定表を見る";
  if(useFb&&lastLock!==null&&lastLock!==!adm&&tab==="in")setTab();
  if(tab==="doc")renderDoc();
- if(EMBED)eAdmUi();$("#abtab").hidden=!adm;$("#dytab").hidden=!adm;if(!adm&&(tab==="ab"||tab==="dy"))setTab("in");
- $("#reqbtn").hidden=!nm;$("#admbtn").hidden=!(useFb&&nm&&!adm);
- [["#inbtn","ev","📝 行事追加"],["#inbtn2","tk","🔄 時間割変更"],["#inbtn3","tr","🚌 出張申請"],["#inbtn4","kyu","🌴 年休・特休・代休申請"]].forEach(([id,k,label])=>{const n=rqList().filter(r=>inbWait(r,k)).length,b=$(id);b.hidden=!adm;b.textContent=`${label}（${n}）`;b.classList.toggle("hot",n>0)});
+ if(EMBED)eAdmUi();
+ 
+ [["#inbtn","ev","📝 行事追加の依頼"],["#inbtn2","tk","🔄 時間割変更の希望"]].forEach(([id,k,label])=>{const n=rqList().filter(r=>inbWait(r,k)).length,b=$(id);b.textContent=`${label}（${n}）`;b.classList.toggle("hot",n>0)});
  if(!$("#inbm").hidden)drawInbox();
- $("#who").textContent=useFb?(nm?"👤 "+nm+(adm?"（管理者）":""):"👤 名前未設定"):"";
- document.querySelectorAll(".admonly").forEach(e=>e.hidden=!adm);
+ $("#who").textContent=useFb?(nm?"👤 "+nm+(adm?"（開発者）":({mgr:"（管理職）",kyo:"（教務）"}[myRole()]||"")):"👤 名前未設定"):"";
+ document.querySelectorAll(".admonly").forEach(e=>e.hidden=!adm);applyRole();
  if(document.activeElement!==$("#u-name"))$("#u-name").value=nm;
  $("#adm-state").textContent=!useFb?"（テストモード：すべての操作ができます）":adm?"✔ 管理者になっています":"管理者ではありません（行事や出張等は「📝 行事を追加（管理者へ）」から送れます）";
  $("#adm-new").hidden=!useFb||!!ADMH;$("#adm-in").hidden=!useFb||!ADMH||adm;$("#adm-out").hidden=!useFb||!adm;
@@ -3796,7 +3888,7 @@ if(EMBED){
 }else setTab("in","l");
 setTabH();
 refreshWho();
-if(useFb){ready.then(()=>db.ref("schoolAdmin/hash").on("value",sn=>{ADMH=sn.val()||"";refreshWho()},()=>{}));if(!VIEWONLY&&!EMBED&&QS.get("view")!=="gym"&&(!ME()||lsGet("reg")!==pkey()))dbGet(`${ROOT}/profiles`).then(v=>{STAFF=v;openReg()})}
+if(useFb){ready.then(()=>db.ref(`${ROOT}/meta/roleHash`).on("value",sn=>{ROLEH=sn.val()||{};refreshWho()},()=>{}));ready.then(()=>db.ref("schoolAdmin/hash").on("value",sn=>{ADMH=sn.val()||"";refreshWho()},()=>{}));if(!VIEWONLY&&!EMBED&&QS.get("view")!=="gym"&&(!ME()||lsGet("reg")!==pkey()))dbGet(`${ROOT}/profiles`).then(v=>{STAFF=v;openReg()})}
 
 /* ==== 昼休み体育館使用表 ==== */
 const GYMRULE="・使った道具は、必ず元に戻す。\n・舞台や２階へは、上らない。\n・跳び箱へは乗らない。\n・危ない遊びはしない。\n・違う遊びをする時は、距離を保って活動すること。\n※以上のことを守れない場合は、使用を中止することもありますので、ルールを守って使用しましょう。";
