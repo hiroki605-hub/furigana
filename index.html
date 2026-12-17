@@ -639,7 +639,7 @@ body.emb{background:#fff;font-size:16px}
 <nav id="tabs">
  <div class="trow">
   <button class="grp on" data-grp="ev">行事・予定表</button>
-  <button class="grp" data-grp="tr">出張・年休</button><button data-tab="gym">体育館</button>
+  <button class="grp" data-grp="tr">出張・年休</button><button data-tab="gym">体育館使用表</button>
   <button class="gset" data-tab="set">設定</button>
   <button class="ur" id="undo" title="元に戻す（Ctrl+Z）">↶ 戻る</button><button class="ur" id="redo" title="やり直す（Ctrl+Y）">↷ 進む</button>
  </div>
@@ -656,6 +656,7 @@ body.emb{background:#fff;font-size:16px}
 .gs .d{height:40px;font-size:clamp(9px,2.4vw,13px)}.gs .v{height:110px;font-size:22px}.gs .h{background:#999}
 .gs td button{width:100%;height:110px;border:0;background:none;color:#000;font:inherit;cursor:pointer}.gs td.m button{background:#fff3b0}
 .gs .n{white-space:pre-wrap;line-height:1.5}.gs .r{color:#d00}.gs textarea{width:100%;box-sizing:border-box;font:inherit}
+.gs table td{width:8.3333%!important;min-width:0!important;max-width:none!important;padding:0!important;box-sizing:border-box;white-space:nowrap;overflow:hidden}
 #gymprt{display:none}@media print{body.gymp>:not(#gymprt){display:none!important}body.gymp{background:#fff!important;margin:0;padding:0}
 body.gymp #gymprt{display:block!important}#gymprt .gs{max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
 <div id="seedbar" hidden><b>2026年度の年間行事計画（PDF）を取り込めます</b><div>小学校・中学校・共通の行事と、休みの日がまとめて入ります。</div><button id="seedb2">取り込む</button><button id="seedx">あとで</button></div>
@@ -3575,7 +3576,7 @@ async function gymRender(){
  }
  if(seq!==gymSeq)return;
  const adm=isAdmin()&&!VIEWONLY,man=gymData[k]||{},note=gymData.notes||{},last=new Date(y,m,0).getDate();
- let h=`<div class="gs"><h2>${m}月　昼休み体育館使用日</h2>`;
+ let h=`<div class="gs"><h2>${m}月　昼休み体育館使用表</h2>`;
  for(let a=1;a<=last;a+=12){
   let top="",bot="";
   for(let d=a;d<a+12;d++){
