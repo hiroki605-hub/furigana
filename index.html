@@ -3578,19 +3578,32 @@ async function gymRender(){
  if(seq!==gymSeq)return;
  gymShow(k,sheet);
 }
+/* グレーにする日：祝日と、終業式（修了式）の翌日〜始業式の前日 */
+function gymGray(src,k){
+ const get=mkGet(src.elem),set=new Set(),[y,m]=k.split("-").map(Number);let vac=false;
+ for(let t=new Date(y,m-3,1),end=new Date(y,m,0);t<=end;t.setDate(t.getDate()+1)){
+  const ev=(get(t.getFullYear(),t.getMonth()+1,t.getDate())||[]).map(plainT).filter(x=>!/準備|練習|リハ/.test(x));
+  /* 4月の始業式が予定に未登録の年は、春休みを3/31までにする（4月全体がグレーになるのを防ぐ） */
+  if(t.getMonth()===3&&t.getDate()===1&&![...Array(30)].some((_,i)=>(get(t.getFullYear(),4,i+1)||[]).some(x=>/始業式|入学式/.test(plainT(x)))))vac=false;
+  const st=ev.some(x=>/始業式|入学式/.test(x));if(st)vac=false;
+  if(t.getMonth()===m-1&&(vac||ev.some(x=>RX_HOLI.test(x)||/元旦/.test(x))))set.add(pad(t.getDate()));
+  if(!st&&ev.some(x=>/終業式|修了式/.test(x)))vac=true;
+ }
+ return set;
+}
 async function gymSheet(k){
  const [y,m]=k.split("-").map(Number),pk=prevYm(k),src={elem:{},mid:{}};
- for(const q of[pk,k]){
+ for(const q of[prevYm(pk),pk,k]){
   const[c,e,md]=await Promise.all(["common","elem","mid"].map(n=>dbGetRaw(`${ROOT}/${n}/${q}`)));
   src.elem[q]={c:c||{},r:e||{}};src.mid[q]={c:c||{},r:md||{}};
  }
- const adm=isAdmin()&&!VIEWONLY,man=gymData[k]||{},note=gymData.notes||{},last=new Date(y,m,0).getDate();
+ const gray=gymGray(src,k),adm=isAdmin()&&!VIEWONLY,man=gymData[k]||{},note=gymData.notes||{},last=new Date(y,m,0).getDate();
  let h=`<div class="gs"><h2>${m}月　昼休み体育館使用表</h2>`;
  for(let a=1;a<=last;a+=12){
   let top="",bot="";
   for(let d=a;d<a+12;d++){
    if(d>last){top+='<td class="d h"></td>';bot+='<td class="v h"></td>';continue}
-   const w=new Date(y,m-1,d).getDay(),dd=pad(d),we=w===0||w===6?" h":"",v=man[dd]||(we?"":gymAuto(src,y,m,d));
+   const w=new Date(y,m-1,d).getDay(),dd=pad(d),we=w===0||w===6||gray.has(dd)?" h":"",v=man[dd]||(we?"":gymAuto(src,y,m,d));
    top+=`<td class="d${we}">${m}/${d}<br>(${WD[w]})</td>`;
    bot+=`<td class="v${we}${man[dd]?" m":""}">${adm?`<button type="button" data-d="${dd}" aria-label="${m}月${d}日">${v}</button>`:v}</td>`;
   }
