@@ -691,7 +691,7 @@ body.rk #tabs,body.rk main>:not(#kyoview){display:none!important}
 <nav id="tabs">
  <div class="trow">
   <button class="grp on" data-grp="ev">行事・予定表</button>
-  <button class="grp" data-grp="tr">出張・年休</button><button data-tab="gym">体育館使用表</button>
+  <button class="grp" data-grp="tr">出張・年休</button><button data-tab="tk" id="tktab" hidden>🔄 時間割変更（教務）</button><button data-tab="gym">体育館使用表</button>
   <button class="gset" data-tab="set">設定</button>
   <button class="ur" id="undo" title="元に戻す（Ctrl+Z）">↶ 戻る</button><button class="ur" id="redo" title="やり直す（Ctrl+Y）">↷ 進む</button>
  </div>
@@ -699,7 +699,7 @@ body.rk #tabs,body.rk main>:not(#kyoview){display:none!important}
  <div class="trow trow2" id="sub-tr" hidden><button class="sub mine" data-tab="doc">✍ 自分の出張・年休を入れる</button><button class="sub adm" data-tab="ab" id="abtab">📥 みんなの届出一覧（確認用）</button><button class="sub adm" data-tab="dy" id="dytab">📓 学校日誌・来校予定</button></div>
 </nav>
 <main>
- <div id="kyoview" hidden><div class="kyc"><h2>🔄 時間割変更の希望</h2><div id="kyo-n" class="kyn">0</div><p id="kyo-t" class="hint"></p><button id="kyo-b" class="bigbtn pr" type="button">確認した（数字を消す）</button></div></div>
+ <div id="kyoview" hidden><div id="kyo-list"></div></div>
  <div id="gymview" hidden>
 <div id="gymbar"><button type="button" id="gym-prev">◀ 前の月</button><input type="month" id="gym-m"><button type="button" id="gym-next">次の月 ▶</button><button type="button" id="gym-print">この月を印刷</button></div>
 <fieldset id="gym-multi"><legend>まとめて印刷（<span id="gym-fy"></span>）</legend><div id="gym-months"></div><button type="button" id="gym-psel">選んだ月を印刷</button><button type="button" id="gym-pall">すべての月（4月〜3月）を印刷</button></fieldset>
@@ -826,7 +826,8 @@ body.gymp>#gymprt#gymprt{display:block!important}
   </div>
   <div class="admonly" style="margin:10px 0 14px"><b>👥 役割の合言葉（開発者だけが決められます）</b><p class="hint">管理職・教務の先生が、ヘッダーの「🎭 役割」から登録するときの合言葉です。変えると、登録済みの人は入り直しになります。</p>
    <div style="margin:4px 0"><input id="rl-p-mgr" type="password" placeholder="管理職の合言葉（4文字以上）"> <button class="bigbtn" id="rl-set-mgr" type="button">管理職の合言葉を決める</button></div>
-   <div style="margin:4px 0"><input id="rl-p-kyo" type="password" placeholder="教務の合言葉（4文字以上）"> <button class="bigbtn" id="rl-set-kyo" type="button">教務の合言葉を決める</button></div></div>
+   <div style="margin:4px 0"><input id="rl-p-kyo" type="password" placeholder="教務の合言葉（4文字以上）"> <button class="bigbtn" id="rl-set-kyo" type="button">教務の合言葉を決める</button></div>
+   <div style="margin:4px 0"><input id="rl-p-health" type="password" placeholder="健康づくり部の合言葉（4文字以上）"> <button class="bigbtn" id="rl-set-health" type="button">健康づくり部の合言葉を決める</button></div></div>
   <div class="admonly">
   <h3>下校時刻の基準（いま選んでいる学校の分）</h3>
   <div id="tset"></div>
@@ -1065,7 +1066,8 @@ const ME=()=>lsGet("who");
 const isAdmin=()=>!useFb||(!!ADMH&&lsGet("adm")===ADMH);
 /* ---- 役割：dev＝開発者（いままでの管理者・全部の画面）／mgr＝管理職／kyo＝教務／staff＝一般の先生 ---- */
 let ROLEH={};
-const myRole=()=>{if(isAdmin())return "dev";const r=lsGet("role");return((r==="mgr"||r==="kyo")&&ROLEH[r]&&lsGet("roleh")===ROLEH[r])?r:"staff"};
+const canEdit=()=>{const r=myRole();return r==="dev"||r==="mgr"||r==="kyo"};
+const myRole=()=>{if(isAdmin())return "dev";const r=lsGet("role");return((r==="mgr"||r==="kyo"||r==="health")&&ROLEH[r]&&lsGet("roleh")===ROLEH[r])?r:"staff"};
 async function sha(t){const b=new TextEncoder().encode("gyoji:"+t);if(window.crypto&&crypto.subtle){const h=await crypto.subtle.digest("SHA-256",b);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}let h=5381;for(const c of t)h=((h<<5)+h+c.charCodeAt(0))>>>0;return"w"+h.toString(16)}
 const hk=t=>{let h=5381;for(const c of String(t).trim())h=((h<<5)+h+c.charCodeAt(0))>>>0;return h.toString(36)};
 let toastT;function toast(m){const e=document.querySelector("#toast");if(!e){alert(m);return}e.textContent=m;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,6000)}
@@ -1074,7 +1076,7 @@ const sMinus=(a,b)=>{const c=b.slice();return a.filter(x=>{const i=c.indexOf(x);
 const stripRec=(r,sch,k,dd)=>{r={...(r||{})};delete r.own;delete r.e;if(sch!=="common"){const[y,m]=k.split("-").map(Number);if(r.p===defPS(sch,new Date(y,m-1,+dd).getDay()))delete r.p}return r};
 async function guardW(p,prev,next){
  if(!useFb)return{ok:true,val:next};
- const adm=isAdmin(),mm=p.match(RX_EVP);
+ const adm=canEdit(),mm=p.match(RX_EVP);
  if(!mm){if(adm)return{ok:true,val:next};toast("この操作（設定・備考・表の書式など）は管理者だけができます");return{ok:false}}
  const[,sch,k,dd]=mm,ov=prev||{},nv=next||{};
  const os=segs(ov.e),ns=segs(nv.e),rem=sMinus(os,ns),add=sMinus(ns,os);
@@ -1102,7 +1104,7 @@ async function dbSet(p,v){
 async function doUndo(){const a=UNDO.pop();if(!a)return;const g=[a];if(a.g)while(UNDO.length&&UNDO[UNDO.length-1].g===a.g)g.push(UNDO.pop());for(const x of g)await gSet(x.p,x.prev);g.forEach(x=>REDO.push(x));updUR()}
 async function doRedo(){const a=REDO.pop();if(!a)return;const g=[a];if(a.g)while(REDO.length&&REDO[REDO.length-1].g===a.g)g.push(REDO.pop());for(const x of g)await gSet(x.p,x.next);g.forEach(x=>UNDO.push(x));updUR()}
 function dbMulti(u){
- if(useFb){if(!isAdmin()){toast("一括登録は管理者だけができます");return Promise.resolve()}return ready.then(()=>db.ref().update(u))}
+ if(useFb){if(!canEdit()){toast("一括登録は管理者だけができます");return Promise.resolve()}return ready.then(()=>db.ref().update(u))}
  Object.entries(u).forEach(([p,v])=>{const ks=p.split("/"),last=ks.pop();let o=store;ks.forEach(k=>o=o[k]=o[k]||{});o[last]=v});
  localStorage.setItem("sc",JSON.stringify(store));lsubs.forEach(s=>s.cb(walk(s.p)||{}));
 }
@@ -1595,7 +1597,7 @@ function annSub(){
 /* 他の先生向けの「見るだけ」表示：index.html?view=1 （Googleサイトへの埋め込み・リンク用）  ?view=1&aud=p で保護者用、&sch=mid で中学校 */
 const QS=new URLSearchParams(location.search),VIEWONLY=QS.get("view")==="1",EMBED=QS.get("view")==="today";var EMB_READY=false;
 let tab="in",sub="l",lastLock=null;
-const TABVIS={dev:["in","view","print","doc","ab","dy","gym","set"],staff:["in","view","doc"],mgr:["ab","dy"],kyo:[]};
+const TABVIS={dev:["in","view","print","doc","ab","dy","gym","set"],staff:["in","view","doc"],mgr:["in","view","doc","ab","dy"],kyo:["in","view","doc","tk"],health:["in","view","doc","gym"]};
 const ROLEBYPASS=()=>VIEWONLY||EMBED||QS.get("view")==="gym";
 const tabOk=t=>ROLEBYPASS()||(TABVIS[myRole()]||[]).includes(t);
 const firstTab=()=>(TABVIS[myRole()]||[])[0]||"in";
@@ -1606,7 +1608,7 @@ const GUIDE={
  "view":"入力した予定を、印刷プレビューと同じ形で確認する画面です。月ごと・学期ごと・年間を切り替えられます。行をクリックするとその日を直せます（職員用の月の表は、下の【備考】も直接書けます）。",
  "doc":"出張伺い・年休届・夏季特別休暇願の作成と、時間割変更の依頼ができます。保存すると、出張はすぐ月予定に出ます（変更したときもすぐ直ります）。別の画面で入れ直す必要はありません。自分が出した書類は、月ごとに見られます。",
   "ab":"先生から届いた出張・年休・特休などを、月ごとに確認する画面です。時間割を変更したら、右の「未確認」を押して「済み」にします。",
-  "print":"出したいものを選んで、印刷またはPDF保存します。",
+  "print":"出したいものを選んで、印刷またはPDF保存します。","tk":"先生から届いた時間割変更の希望です。誰が・いつ・何時間目かを見て、確認したら「確認した」を押してください。",
  "set":"下校時刻の基準・最終下校時刻・年間行事の取り込みなどの設定です。"};
 const TGRP={in:"ev",view:"ev",print:"ev",doc:"tr",ab:"tr",dy:"tr"},lastTab={ev:"in",tr:"doc"};
 function setTab(t,m){
@@ -1617,10 +1619,10 @@ function setTab(t,m){
  document.querySelectorAll("#tabs .grp").forEach(b=>b.classList.toggle("on",b.dataset.grp===tg));
  $("#sub-ev").hidden=tg!=="ev";$("#sub-tr").hidden=tg!=="tr";
  document.querySelectorAll("#subin button").forEach(b=>b.classList.toggle("on",b.dataset.m===sub));
- const lock=useFb&&!isAdmin();lastLock=lock;   /* 管理者以外は「入力」タブで直接入れられない（依頼のみ） */
+ const lock=useFb&&!canEdit();lastLock=lock;   /* 管理者以外は「入力」タブで直接入れられない（依頼のみ） */
  const inM=tab==="in"&&sub==="m"&&!lock,aV=tab==="in"&&sub==="l"&&!lock;
  annEdit=aV;$("#nonadm").hidden=!(tab==="in"&&lock);
- $("#subin").hidden=true;$("#mview").hidden=!inM;$("#aview").hidden=!aV;$("#pview").hidden=tab!=="print";$("#vview").hidden=tab!=="view";$("#sview").hidden=tab!=="set";$("#abview").hidden=tab!=="ab";$("#dyview").hidden=tab!=="dy";$("#gymview").hidden=tab!=="gym";if(tab==="gym")gymRender();$("#docview").hidden=tab!=="doc";
+ $("#subin").hidden=true;$("#mview").hidden=!inM;$("#aview").hidden=!aV;$("#pview").hidden=tab!=="print";$("#vview").hidden=tab!=="view";$("#sview").hidden=tab!=="set";$("#abview").hidden=tab!=="ab";$("#dyview").hidden=tab!=="dy";$("#gymview").hidden=tab!=="gym";if(tab==="gym")gymRender();$("#docview").hidden=tab!=="doc";$("#kyoview").hidden=tab!=="tk";
  $(".addwrap").hidden=!annEdit;
  $("#guide").textContent=(tab==="in"&&lock)?"":GUIDE[tab==="in"?"in:"+sub:tab];
  if(aV)annSub();else{asubs.forEach(f=>f());asubs=[]}
@@ -1636,7 +1638,7 @@ function setTab(t,m){
   showPo()});
  if(tab==="view")sf(renderView);
  if(tab==="ab")sf(renderAb);if(tab==="dy")sf(dyRender);
- if(tab==="doc")sf(renderDoc);
+ if(tab==="doc")sf(renderDoc);if(tab==="tk")sf(renderTk);
  try{setTabH()}catch(e){}
  sizeM();
 }
@@ -2260,7 +2262,7 @@ $("#rq-t").addEventListener("focus",loadHist);
 
 /* ---- 閲覧（印刷プレビューと同じ表示。月ごと／学期ごと／年間。予定のない日も全部出す） ---- */
 let vMode="m",vAud="s",vym=ym,vfy=fy,vTok=0;
-const VEDIT=()=>!VIEWONLY&&isAdmin();
+const VEDIT=()=>!VIEWONLY&&canEdit();
 function fitEl(pg,k0){const pc=pg.querySelector(".pc");let k=k0||1;pg.style.setProperty("--k",k);fitRk(pg);while(pc.scrollHeight>pc.clientHeight+1&&k>0.35){k-=0.02;pg.style.setProperty("--k",k.toFixed(2))}}
 function scaleView(){
  const pg=$("#vpg");if(!pg)return;
@@ -2403,6 +2405,7 @@ const inbWait=(r,k)=>{
  if(k==="ev")return r.kind!=="ab"&&!r.done;
  if(r.kind!=="ab")return false;
  if(k==="tk")return (!r.doc||!!r.period)&&!r.seenTk&&!r.seen&&(!!r.doc||!r.done);
+ if(k==="tkd")return (!r.doc||!!r.period)&&!r.seenAdm&&!r.seen&&(!!r.doc||!r.done);
  return false;   /* 出張・年休は提出と同時に反映されるので、確認待ちにしない */
 };
 const rqPending=()=>rqList().filter(r=>["ev","tk","tr","kyu"].some(k=>inbWait(r,k)));
@@ -2435,7 +2438,7 @@ function rqSub(){
   RQS=v||{};const n=rqPending().length;
   if((isAdmin()||myRole()==="kyo")&&rqSeen!==null&&n>rqSeen)toast("📥 新しい依頼が届きました");
   rqSeen=n;refreshWho();if(EMBED){if(EMB_READY)embRender();return}
-  if(!$("#inbm").hidden)drawInbox();if(!$("#rqm").hidden)drawMine();drawMine($("#na-mine"),true);if(tab==="ab")renderAb();if(tab==="doc")renderDocList();
+  if(!$("#inbm").hidden)drawInbox();if(!$("#rqm").hidden)drawMine();drawMine($("#na-mine"),true);if(tab==="ab")renderAb();if(tab==="doc")renderDocList();if(tab==="tk")renderTk();
    try{if(tab==="view")renderView();else if(tab==="in")fill()}catch(e){console.warn(e)}
  });
 }
@@ -3340,40 +3343,50 @@ async function approveReq(r,text){
 }
 $("#rq-m-ev").onclick=()=>rqSetMode("ev");$("#rq-m-ab").onclick=()=>rqSetMode("ab");$("#ab-all").onchange=abAllChg;
 $("#reqbtn").onclick=openReq;$("#na-req").onclick=openReq;$("#rq-ok").onclick=sendReq;$("#rq-cancel").onclick=$("#rq-x").onclick=()=>$("#rqm").hidden=true;
-$("#inbtn").onclick=()=>{inbK="ev";drawInbox();$("#inbm").hidden=false};$("#inbtn2").onclick=tkOpen;$("#kyo-b").onclick=tkOpen;$("#rolebtn").onclick=openRole;$("#inb-close").onclick=$("#inb-x").onclick=()=>$("#inbm").hidden=true;
+$("#inbtn").onclick=()=>{inbK="ev";drawInbox();$("#inbm").hidden=false};$("#inbtn2").onclick=()=>myRole()==="kyo"?setTab("tk"):tkOpen();$("#rolebtn").onclick=openRole;$("#inb-close").onclick=$("#inb-x").onclick=()=>$("#inbm").hidden=true;
 $("#admbtn").onclick=async()=>{const p=prompt("開発者の合言葉を入れてください");if(!p)return;const h=await sha(p);if(h&&h===ADMH){lsSet("adm",h);refreshWho();toast("開発者になりました")}else toast("合言葉が違います")};
 /* ---- 役割ごとの画面 ---- */
-async function tkOpen(){
- const L=rqList().filter(r=>inbWait(r,"tk"));
+async function tkOpen(){   /* 開発者：件数だけ見て、数字を消す */
+ const L=rqList().filter(r=>inbWait(r,"tkd"));
  if(!L.length){toast("🔄 時間割変更の希望は、いまきていません");return}
  toast(`🔄 時間割変更の希望が ${L.length}件きています（確認したので、数字を消しました）`);
- try{await Promise.all(L.map(r=>{const{id,...v}=r;return rawSet(`${RQP}/${id}`,{...v,seenTk:Date.now()})}))}catch(e){toast("更新できませんでした："+(e&&e.message||e))}
+ try{await Promise.all(L.map(r=>{const{id,...v}=r;return rawSet(`${RQP}/${id}`,{...v,seenAdm:Date.now()})}))}catch(e){toast("更新できませんでした："+(e&&e.message||e))}
+}
+async function kyoOk(L){try{await Promise.all(L.map(r=>{const{id,...v}=r;return rawSet(`${RQP}/${id}`,{...v,seenTk:Date.now()})}));toast("確認しました")}catch(e){toast("更新できませんでした："+(e&&e.message||e))}}
+function renderTk(){   /* 教務：誰が・いつ・何時間目かの一覧 */
+ const el=$("#kyo-list");if(!el||tab!=="tk")return;
+ const all=rqList().filter(r=>r.kind==="ab"&&r.src!=="imp"&&(!r.doc||!!r.period)&&r.date);
+ const wait=all.filter(r=>inbWait(r,"tk")).sort((a,b)=>a.date.localeCompare(b.date)),done=all.filter(r=>!inbWait(r,"tk")).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,40);
+ const card=(r,c)=>`<div class="rc" data-id="${esc(r.id)}"${c?' style="opacity:.7"':""}><div class="rm"><b>${esc(r.by||"名前なし")}さん</b>　${esc(rqDate(r.date))}</div><div style="margin-top:4px"><b>${esc(r.cat||"")}</b>　${esc(rqAbTime(r))}</div>${r.period?`<div style="margin-top:4px">授業を入れない時限：<b>${esc(r.period)}</b></div>`:""}${r.note?`<div class="rm" style="margin-top:4px">メモ：${esc(String(r.note).replace("【時間割変更なし】","").trim())}</div>`:""}${c?"":`<div class="rr"><button type="button" class="pri" data-a="ok">確認した</button></div>`}</div>`;
+ el.innerHTML=`<h3 style="margin:8px 0">🔄 時間割変更の希望　<span style="color:${wait.length?"#c0392b":"#7a8a84"}">未確認 ${wait.length}件</span>${wait.length>1?' <button type="button" class="bigbtn" id="kyo-all" style="margin-left:10px">全部確認した</button>':""}</h3>`
+  +(wait.length?wait.map(r=>card(r,0)).join(""):'<p class="hint">いま、新しい希望はありません。</p>')
+  +(done.length?`<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:bold">確認済み（新しい日付順・最大40件）</summary>${done.map(r=>card(r,1)).join("")}</details>`:"");
+ el.querySelectorAll(".rc").forEach(c=>{const r=RQS[c.dataset.id],b=c.querySelector('[data-a="ok"]');if(r&&b)b.onclick=()=>kyoOk([{id:c.dataset.id,...r}])});
+ const ba=$("#kyo-all");if(ba)ba.onclick=()=>kyoOk(wait);
 }
 function applyRole(){
  if(ROLEBYPASS())return;
- const r=myRole(),dev=r==="dev",st=r==="staff",nm=ME();
- document.body.classList.toggle("rk",r==="kyo");
+ const r=myRole(),dev=r==="dev",st=r==="staff"||r==="health",nm=ME();
  document.querySelectorAll("#tabs button[data-tab]").forEach(b=>b.hidden=!tabOk(b.dataset.tab));
  $("#undo").hidden=!dev;$("#redo").hidden=!dev;
  const gEv=$('#tabs .grp[data-grp="ev"]'),gTr=$('#tabs .grp[data-grp="tr"]');
  gEv.hidden=!(tabOk("in")||tabOk("view"));gTr.hidden=!(tabOk("doc")||tabOk("ab")||tabOk("dy"));
- gEv.textContent=dev?"行事・予定表":"行事予定（申請・閲覧）";
- gTr.textContent=dev?"出張・年休":st?"自分の出張・年休":"届出・学校日誌";
- if(r!=="kyo"&&!tabOk(tab))setTab();
- if(!tabOk(lastTab.tr))lastTab.tr=st||dev?"doc":"ab";
+ gEv.textContent=st?"行事予定（申請・閲覧）":"行事・予定表";
+ gTr.textContent=dev?"出張・年休":r==="mgr"?"出張・年休・日誌":"自分の出張・年休";
+ if(!tabOk(tab))setTab();
+ if(!tabOk(lastTab.tr))lastTab.tr="doc";
  $("#reqbtn").hidden=!nm||!(dev||st);$("#reqbtn").textContent=dev?"✍ 自分で行事を追加":"📝 行事を追加（申請）";
  $("#inbtn").hidden=!dev;$("#inbtn2").hidden=!(dev||r==="kyo");
  $("#hg-mine").hidden=$("#reqbtn").hidden;$("#hg-inbox").hidden=$("#inbtn").hidden&&$("#inbtn2").hidden;
- $("#rolebtn").hidden=!(useFb&&nm&&!dev);$("#rolebtn").textContent="🎭 役割："+({mgr:"管理職",kyo:"教務"}[r]||"一般");
+ $("#rolebtn").hidden=!(useFb&&nm&&!dev);$("#rolebtn").textContent="🎭 役割："+({mgr:"管理職",kyo:"教務",health:"健康づくり部"}[r]||"一般");
  $("#admbtn").hidden=!(useFb&&nm&&!dev);
- $("#kyoview").hidden=r!=="kyo";
- if(r==="kyo"){const n=rqList().filter(x=>inbWait(x,"tk")).length;$("#kyo-n").textContent=n;$("#kyo-n").classList.toggle("hot",n>0);$("#kyo-t").textContent=n?`${n}件の希望がきています。確認したら、下のボタンで数字を消せます。`:"いま、新しい希望はありません。";$("#kyo-b").hidden=!n}
+ if(tab==="tk")renderTk();
 }
 function openRole(){
  if(!ME()){$("#namebox").hidden=false;return}
  const m=document.createElement("div");m.className="rqm";m.style.zIndex=90;
  m.innerHTML=`<div class="rbox" role="dialog" aria-modal="true" style="max-width:440px"><h4 style="font-size:20px;margin:0 0 10px">🎭 役割を登録</h4><p class="hint">役割によって、見える画面が変わります。管理職・教務は、開発者が決めた合言葉が必要です。</p>
- <select id="rl-s" style="font:inherit;font-size:17px;padding:8px;width:100%;margin:6px 0"><option value="staff">一般の先生（行事の申請・自分の出張／年休）</option><option value="mgr">管理職（学校日誌・届出の一覧）</option><option value="kyo">教務（時間割変更の希望の件数）</option></select>
+ <select id="rl-s" style="font:inherit;font-size:17px;padding:8px;width:100%;margin:6px 0"><option value="staff">一般の先生（行事の申請・自分の出張／年休）</option><option value="mgr">管理職（予定表の編集・届出の一覧・学校日誌）</option><option value="kyo">教務（予定表の編集・時間割変更の希望）</option><option value="health">健康づくり部（一般の先生の画面＋体育館使用表）</option></select>
  <input id="rl-p" type="password" placeholder="合言葉（管理職・教務のとき）" style="font:inherit;font-size:17px;padding:8px;width:100%;box-sizing:border-box;margin:6px 0">
  <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="bigbtn pr" id="rl-ok">登録する</button><button type="button" class="bigbtn" id="rl-x">やめる</button></div></div>`;
  document.body.appendChild(m);const cur=lsGet("role");if(cur==="mgr"||cur==="kyo")m.querySelector("#rl-s").value=cur;
@@ -3385,19 +3398,19 @@ function openRole(){
   m.remove();refreshWho();setTab(firstTab());toast("役割を登録しました");
  };
 }
-["mgr","kyo"].forEach(k=>{const b=$("#rl-set-"+k);if(b)b.onclick=async()=>{const v=$("#rl-p-"+k).value;if(v.length<4){toast("合言葉は4文字以上にしてください");return}if(!isAdmin())return;try{await rawSet(`${ROOT}/meta/roleHash/${k}`,await sha(v));$("#rl-p-"+k).value="";toast("決めました")}catch(e){toast("決められませんでした："+(e&&e.message||e))}}});
+["mgr","kyo","health"].forEach(k=>{const b=$("#rl-set-"+k);if(b)b.onclick=async()=>{const v=$("#rl-p-"+k).value;if(v.length<4){toast("合言葉は4文字以上にしてください");return}if(!isAdmin())return;try{await rawSet(`${ROOT}/meta/roleHash/${k}`,await sha(v));$("#rl-p-"+k).value="";toast("決めました")}catch(e){toast("決められませんでした："+(e&&e.message||e))}}});
 /* ---- 名前・管理者の画面 ---- */
 function refreshWho(){if(tab==="gym")gymRender();
  const adm=isAdmin(),nm=ME();
  drawMine($("#na-mine"),true);
- document.querySelector('[data-tab="view"]').textContent=adm?"予定表を見る・直す":"予定表を見る";
- if(useFb&&lastLock!==null&&lastLock!==!adm&&tab==="in")setTab();
+ document.querySelector('[data-tab="view"]').textContent=canEdit()?"予定表を見る・直す":"予定表を見る";
+ if(useFb&&lastLock!==null&&lastLock!==!canEdit()&&tab==="in")setTab();
  if(tab==="doc")renderDoc();
  if(EMBED)eAdmUi();
  
- [["#inbtn","ev","📝 行事追加の依頼"],["#inbtn2","tk","🔄 時間割変更の希望"]].forEach(([id,k,label])=>{const n=rqList().filter(r=>inbWait(r,k)).length,b=$(id);b.textContent=`${label}（${n}）`;b.classList.toggle("hot",n>0)});
+ [["#inbtn","ev","📝 行事追加の依頼"],["#inbtn2",myRole()==="kyo"?"tk":"tkd","🔄 時間割変更の希望"]].forEach(([id,k,label])=>{const n=rqList().filter(r=>inbWait(r,k)).length,b=$(id);b.textContent=`${label}（${n}）`;b.classList.toggle("hot",n>0)});
  if(!$("#inbm").hidden)drawInbox();
- $("#who").textContent=useFb?(nm?"👤 "+nm+(adm?"（開発者）":({mgr:"（管理職）",kyo:"（教務）"}[myRole()]||"")):"👤 名前未設定"):"";
+ $("#who").textContent=useFb?(nm?"👤 "+nm+(adm?"（開発者）":({mgr:"（管理職）",kyo:"（教務）",health:"（健康づくり部）"}[myRole()]||"")):"👤 名前未設定"):"";
  document.querySelectorAll(".admonly").forEach(e=>e.hidden=!adm);applyRole();
  if(document.activeElement!==$("#u-name"))$("#u-name").value=nm;
  $("#adm-state").textContent=!useFb?"（テストモード：すべての操作ができます）":adm?"✔ 管理者になっています":"管理者ではありません（行事や出張等は「📝 行事を追加（管理者へ）」から送れます）";
