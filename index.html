@@ -659,6 +659,7 @@ body.emb{background:#fff;font-size:16px}
 #gym-multi{max-width:800px;box-sizing:border-box;margin:0 0 8px}#gym-months{display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:8px}#gym-multi button{font:inherit;padding:8px 12px;margin-right:8px}
 .gs .n{white-space:pre-wrap;line-height:1.5}.gs .r{color:#d00}.gs textarea{width:100%;box-sizing:border-box;font:inherit}
 .gs table td{width:8.3333%!important;min-width:0!important;max-width:none!important;padding:0!important;box-sizing:border-box;white-space:nowrap;overflow:hidden}
+body.gymv>:not(main):not(#gymprt):not(#toast),body.gymv main>:not(#gymview){display:none!important}
 #gymprt{display:none}@media print{body.gymp>:not(#gymprt){display:none!important}body.gymp{background:#fff!important;margin:0;padding:0}
 body.gymp>#gymprt#gymprt{display:block!important}
 #gymprt .gs{padding:0 1mm}#gymprt .gs:not(:last-child){break-after:page}#gymprt .gs h2{font-size:20pt;margin:0 0 3mm}#gymprt .gs table{margin-bottom:3mm}
@@ -3553,7 +3554,7 @@ if(EMBED){
 }else setTab("in","l");
 setTabH();
 refreshWho();
-if(useFb){ready.then(()=>db.ref("schoolAdmin/hash").on("value",sn=>{ADMH=sn.val()||"";refreshWho()},()=>{}));if(!VIEWONLY&&!EMBED&&(!ME()||lsGet("reg")!==pkey()))dbGet(`${ROOT}/profiles`).then(v=>{STAFF=v;openReg()})}
+if(useFb){ready.then(()=>db.ref("schoolAdmin/hash").on("value",sn=>{ADMH=sn.val()||"";refreshWho()},()=>{}));if(!VIEWONLY&&!EMBED&&QS.get("view")!=="gym"&&(!ME()||lsGet("reg")!==pkey()))dbGet(`${ROOT}/profiles`).then(v=>{STAFF=v;openReg()})}
 
 /* ==== 昼休み体育館使用表 ==== */
 const GYMRULE="・使った道具は、必ず元に戻す。\n・舞台や２階へは、上らない。\n・跳び箱へは乗らない。\n・危ない遊びはしない。\n・違う遊びをする時は、距離を保って活動すること。\n※以上のことを守れない場合は、使用を中止することもありますので、ルールを守って使用しましょう。";
@@ -3597,7 +3598,7 @@ async function gymSheet(k){
   const[c,e,md]=await Promise.all(["common","elem","mid"].map(n=>dbGetRaw(`${ROOT}/${n}/${q}`)));
   src.elem[q]={c:c||{},r:e||{}};src.mid[q]={c:c||{},r:md||{}};
  }
- const gray=gymGray(src,k),adm=isAdmin()&&!VIEWONLY,man=gymData[k]||{},note=gymData.notes||{},last=new Date(y,m,0).getDate();
+ const gray=gymGray(src,k),adm=isAdmin()&&!VIEWONLY&&QS.get("view")!=="gym",man=gymData[k]||{},note=gymData.notes||{},last=new Date(y,m,0).getDate();
  let h=`<div class="gs"><h2>${m}月　昼休み体育館使用表</h2>`;
  for(let a=1;a<=last;a+=12){
   let top="",bot="";
@@ -3614,14 +3615,21 @@ async function gymSheet(k){
  return h;
 }
 function gymShow(k,h){
- const adm=isAdmin()&&!VIEWONLY,man=gymData[k]||{},note=gymData.notes||{},r=note.r!==undefined?note.r:GYMRULE,b=note.b||"";
+ const m=+k.slice(5),adm=isAdmin()&&!VIEWONLY&&QS.get("view")!=="gym",man=gymData[k]||{},note=gymData.notes||{},r=note.r!==undefined?note.r:GYMRULE,b=note.b||"";
  gymMonths(k);
  $("#gym-sheet").innerHTML=h;
  if(adm)$("#gym-sheet").insertAdjacentHTML("beforeend",`<details><summary>注意書きを直す</summary><p>赤字の注意</p><textarea id="gym-r" rows="7">${esc(r)}</textarea><p>下の連絡（先生方へ）</p><textarea id="gym-b" rows="3">${esc(b)}</textarea><button type="button" id="gym-save">注意書きを保存する</button></details>`);
+ if(adm)$("#gym-sheet").insertAdjacentHTML("afterbegin",`<p><button type="button" id="gym-reset">この月の手直しをすべて元に戻す</button> <button type="button" id="gym-resetall">全部の月の手直しを元に戻す</button></p>`);
  $("#gym-help").textContent=adm?"行事予定から自動で作ります。マスを押すと「○ → × → 自動」の順に切り替わります（黄色の「手直し」は手で直した日。印刷には出ません）。":"閲覧と印刷ができます。黄色の「手直し」は手で直した日です。";
  $("#gym-sheet").onclick=async e=>{
   const t=e.target.closest("button");if(!t||!isAdmin())return;
-  if(t.id==="gym-save")await dbSet(`${ROOT}/gym/notes`,{r:$("#gym-r").value,b:$("#gym-b").value});
+  if(t.id==="gym-reset"||t.id==="gym-resetall"){
+   const ks=(t.id==="gym-reset"?[k]:Object.keys(gymData).filter(x=>/^\d{4}-\d{2}$/.test(x))).filter(x=>gymData[x]&&Object.keys(gymData[x]).length);
+   if(!ks.length){toast("手直しした日はありません");return}
+   if(!confirm((t.id==="gym-reset"?m+"月":"全部の月")+"の手直しを消して、自動の○×に戻します。よろしいですか？"))return;
+   for(const x of ks)await dbSet(`${ROOT}/gym/${x}`,null);
+   toast("自動の○×に戻しました");
+  }else if(t.id==="gym-save")await dbSet(`${ROOT}/gym/notes`,{r:$("#gym-r").value,b:$("#gym-b").value});
   else{const dd=t.dataset.d,c=man[dd];await dbSet(`${ROOT}/gym/${k}/${dd}`,!c?"○":c==="○"?"×":null)}
   gymRender();
  };
@@ -3649,6 +3657,12 @@ const gymBoxes=()=>[...document.querySelectorAll("#gym-months input")];
 $("#gym-print").onclick=()=>gymPrint([$("#gym-m").value]);
 $("#gym-psel").onclick=()=>gymPrint(gymBoxes().filter(c=>c.checked).map(c=>c.value));
 $("#gym-pall").onclick=()=>gymPrint(gymBoxes().map(c=>c.value));
+/* ?view=gym ：Googleサイトなどへの埋め込み用（体育館使用表の閲覧・印刷だけ） */
+if(QS.get("view")==="gym"){
+ document.body.classList.add("gymv");setTab("gym");
+ $("#gymbar").insertAdjacentHTML("beforeend",`<a href="${esc(location.href)}" target="_blank" rel="noopener">新しいタブで開く</a>`);
+ setInterval(()=>{if(!document.hidden)gymRender()},300000);
+}
 </script>
 </body>
 </html>
