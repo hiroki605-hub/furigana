@@ -352,7 +352,14 @@ body.vo #tabs,body.vo #who,body.vo #reqbtn,body.vo #admbtn,body.vo #inbtn,body.v
 .page .bk.vedit textarea{display:block;width:100%;font:inherit;color:inherit;border:0;background:transparent;resize:none;overflow:hidden;padding:.5mm 0;margin:0;min-height:8mm;field-sizing:content;outline:none;white-space:pre-wrap}
 .page .bk.vedit textarea:focus{background:#fff}
 .page .bk.vedit .vcols{display:flex;gap:4mm;align-items:flex-start;margin-top:1mm}
-.page .bk.vedit .vcols textarea{flex:1 1 0;width:auto;min-width:0;border:1px dashed #d8cfa0;border-radius:2mm;padding:.8mm 1.5mm}
+.page .bk.vedit .vcol{flex:1 1 0;min-width:0;border:1px dashed #d8cfa0;border-radius:2mm;padding:.8mm 1.5mm;min-height:8mm}
+.page .bk.vedit .vr{display:flex;gap:1.5mm;align-items:flex-start;margin:.3mm 0}
+.page .bk.vedit .vr .vd{flex:none;font:inherit;font-weight:bold;color:#000;background:#fff;border:.35mm solid #000;border-radius:1mm;padding:0 1mm;min-width:6.2em;max-width:12em;box-sizing:border-box;text-align:center;field-sizing:content;line-height:1.35}
+.page .bk.vedit .vr .vt{flex:1 1 0;width:auto;min-width:0;padding:.2mm .5mm;line-height:1.35}
+.page .bk.vedit .vr .vx{flex:none;font:inherit;font-size:.8em;border:0;background:transparent;color:#999;cursor:pointer;padding:0 .3em}
+.page .bk.vedit .vr .vx:hover{color:#c0392b}
+.page .bk.vedit .vadd{font:inherit;font-size:.85em;margin-top:1mm;padding:.5mm 2mm;border:1px dashed #999;border-radius:2mm;background:#fff;cursor:pointer}
+@media print{.page .bk.vedit .vx,.page .bk.vedit .vadd{display:none}}
 #pstick{padding:2px 0 4px;border-bottom:1px solid var(--line);box-shadow:0 3px 5px -4px rgba(0,0,0,.3)}
 #pstick .prow{margin:5px 0}
 
@@ -1768,6 +1775,8 @@ function rangeItems(y,m,list){
  const wd=d=>WD[new Date(y,m-1,d).getDay()];
  return out.map(x=>`${x.f}日(${wd(x.f)})${x.to>x.f?`〜${x.to}日(${wd(x.to)})`:""}　${esc(x.t)}`);
 }
+const vrow=i=>{const m=LINE_RE.exec(i),d=m?m[1]:"",t=m?m[2]:i;
+ return `<div class="vr"><input class="vd" data-vn="1" value="${d}" placeholder="日付"><textarea class="vt" data-vn="1" rows="1" placeholder="予定（同じ日の予定は「／」でつなぎます）">${t}</textarea><button type="button" class="vx" data-vn="1" title="この行を消す">✕</button></div>`};
 const DATE_HEAD=/^\d+日\([^)]*\)/;
 /* 日付のない行は、直前の日の続きの予定として、その日にまとめる */
 const mergeCont=a=>{const out=[];a.forEach(x=>{if(out.length&&!DATE_HEAD.test(x)&&DATE_HEAD.test(out[out.length-1]))out[out.length-1]+="／"+x;else out.push(x)});return out};
@@ -1788,8 +1797,8 @@ const boxLine=i=>{
  return `<li class="dl"><span class="bxd">${m[1]}</span><span class="bxe"><span class="bxi">${parts.map(p=>`<span class="bxs">${p}</span>`).join("")}</span></span></li>`};
 const boxHtml=(ny,nm,items,o)=>{o=o||{};const head=`<b>《${ny}年 ${nm}月の主な行事》</b>`,has=typeof o.ov==="string"&&o.ov.trim();
  const lines=(has?o.ov.split("\n").map(x=>x.trim()).filter(Boolean).map(esc):items).map(dropHoli).filter(Boolean);
- if(o.edit){const h=Math.ceil(lines.length/2),a=lines.slice(0,h),b=lines.slice(h);
-  return `<div class="box bk vedit" style="${S("foot")}">${head}<div class="vcols" data-p="${o.path}"><textarea data-vn="1" rows="${Math.max(3,a.length)}" placeholder="（1行に1つ。左の列から並びます。全部消すと自動に戻ります）">${a.join("\n")}</textarea><textarea data-vn="1" rows="${Math.max(3,a.length)}" placeholder="（右の列）">${b.join("\n")}</textarea></div></div>`}
+ if(o.edit){const rows=mergeCont(lines),h=Math.ceil(rows.length/2),col=r=>`<div class="vcol">${r.map(vrow).join("")}</div>`;
+   return `<div class="box bk vedit" style="${S("foot")}">${head}<div class="vcols" data-p="${o.path}">${col(rows.slice(0,h))}${col(rows.slice(h))}</div><button type="button" class="vadd" data-vn="1">＋ 行を足す</button></div>`}
  return `<div class="box" style="${S("foot")}">${head}<ul>${lines.length?mergeCont(lines).map(boxLine).join(""):"<li>（まだ入力がありません）</li>"}</ul></div>`};
 const tagOf=(t,l,both)=>both&&t&&!/年|部|\(小\)|\(中\)|（小）|（中）/.test(t)?t+"［"+l+"］":t;
 
@@ -2274,14 +2283,22 @@ $("#vpvs").addEventListener("click",e=>{
  openDayFor(el.dataset.d,el.dataset.k);
 });
 let vmt;
-const vnVal=t=>{const w=t.closest(".vcols");return [...w.querySelectorAll("textarea")].map(x=>x.value).join("\n").split("\n").map(x=>x.trim()).filter(Boolean).join("\n")};
+const vnW=t=>t.classList&&t.classList.contains("vcols")?t:t.closest(".vcols")||t.closest(".box").querySelector(".vcols");
+const vnVal=t=>[...vnW(t).querySelectorAll(".vr")].map(r=>{const d=r.querySelector(".vd").value.trim(),x=r.querySelector(".vt").value.split("\n").map(z=>z.trim()).filter(Boolean).join("／");return x?(d?d+"　"+x:x):""}).filter(Boolean).join("\n");
+/* 「＋行を足す」「✕」 */
+$("#vpvs").addEventListener("click",e=>{
+ const x=e.target.closest(".vx"),ad=e.target.closest(".vadd");
+ if(x){const w=x.closest(".vcols"),p=w.dataset.p;x.closest(".vr").remove();clearTimeout(vmt);dbSet(p,vnVal(w)||null);return}
+ if(ad){const cols=ad.closest(".box").querySelectorAll(".vcol"),c=cols[cols.length-1];c.insertAdjacentHTML("beforeend",vrow(""));c.querySelector(".vr:last-child .vd").focus()}
+});
+$("#vpvs").addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classList.contains("vt")){t.style.height="auto";t.style.height=t.scrollHeight+"px"}});   /* 入力欄の高さを文字に合わせる */
 $("#vpvs").addEventListener("input",e=>{
- const t=e.target;if(t.dataset&&t.dataset.vn){const p=t.closest(".vcols").dataset.p,v=vnVal(t);clearTimeout(vmt);vmt=setTimeout(()=>dbSet(p,v||null),500);return}
+ const t=e.target;if(t.dataset&&t.dataset.vn){const p=vnW(t).dataset.p,v=vnVal(t);clearTimeout(vmt);vmt=setTimeout(()=>dbSet(p,v||null),500);return}
  if(t.id!=="vmemo")return;
  clearTimeout(vmt);vmt=setTimeout(()=>dbSet(`${ROOT}/${t.dataset.s}/${t.dataset.k}/memo`,t.value||null),500);
 });
 $("#vpvs").addEventListener("focusout",async e=>{
- const t=e.target;if(t.dataset&&t.dataset.vn){const p=t.closest(".vcols").dataset.p,v=vnVal(t),nx=e.relatedTarget;clearTimeout(vmt);await dbSet(p,v||null);if(nx&&nx.dataset&&nx.dataset.vn)return;   /* 左右の列を行き来するときは描き直さない（カーソルが消えないように） */
+ const t=e.target;if(t.dataset&&t.dataset.vn){const p=vnW(t).dataset.p,v=vnVal(t),nx=e.relatedTarget;clearTimeout(vmt);await dbSet(p,v||null);if(nx&&nx.dataset&&nx.dataset.vn)return;   /* 左右の列を行き来するときは描き直さない（カーソルが消えないように） */
   if(tab==="view")renderView();return}
  if(t.id!=="vmemo")return;
  clearTimeout(vmt);const v=t.value,p=`${ROOT}/${t.dataset.s}/${t.dataset.k}/memo`;
