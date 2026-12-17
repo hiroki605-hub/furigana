@@ -660,6 +660,9 @@ body.emb{background:#fff;font-size:16px}
 .gs .n{white-space:pre-wrap;line-height:1.5}.gs .r{color:#d00}.gs textarea{width:100%;box-sizing:border-box;font:inherit}
 .gs table td{width:8.3333%!important;min-width:0!important;max-width:none!important;padding:0!important;box-sizing:border-box;white-space:nowrap;overflow:hidden}
 body.gymv>:not(main):not(#gymprt):not(#toast),body.gymv main>:not(#gymview){display:none!important}
+#vpvs td[data-f]{cursor:pointer}#vpvs td.hand{background:#ffe45c!important}#vpvs td.hand::after{content:"手";font-size:8px;color:#a00;vertical-align:super}
+#vreset{margin:6px 0}#vreset button{font:inherit;padding:8px 12px;cursor:pointer}
+td.chg{font-weight:bold!important;font-style:italic!important}
 #gymprt{display:none}@media print{body.gymp>:not(#gymprt){display:none!important}body.gymp{background:#fff!important;margin:0;padding:0}
 body.gymp>#gymprt#gymprt{display:block!important}
 #gymprt .gs{padding:0 1mm}#gymprt .gs:not(:last-child){break-after:page}#gymprt .gs h2{font-size:20pt;margin:0 0 3mm}#gymprt .gs table{margin-bottom:3mm}
@@ -1738,7 +1741,7 @@ async function bStaffM(ymP=$("#pm").value,verArg,edit){
  RH=rowH("A4P",dim(y,m)+1,86);RHC=true;const mid=school==="mid",ver=verArg!==undefined?verArg:$("#ver").value;let r="",anyP=false;
  for(let d=1;d<=dim(y,m);d++){
   const dd=pad(d),x=E[dd]||{},w=new Date(y,m-1,d).getDay(),ef=eff(school,x,w,autoInfo(school,y,m,d,gS)),p=ef.p,mc=parentMeal(to9(school,mealSet(school,x,ef,{},mealGap(gS,y,m,d))));if(/<br>/.test(mc))anyP=true;
-  r+=`<tr data-k="${ymP}" data-d="${dd}" class="${w==0?"sun":w==6?"sat":offP(p)?"sun":""}">${TD(d)}${TD(WD[w])}${TD(esc(plain(dayEv(x,C[dd],"s")))+(x.n?`<small>${esc(x.n)}</small>`:""),"l")}${TD(kxHtml([x.kx,x.k].filter(Boolean).join("／")),"l")}${TD(mc)}${mid?TD(clubAuto(x,p,w,clubGap(gS,y,m,d))):""}</tr>`;
+  r+=`<tr data-k="${ymP}" data-d="${dd}" class="${w==0?"sun":w==6?"sat":offP(p)?"sun":""}">${TD(d)}${TD(WD[w])}${TD(esc(plain(dayEv(x,C[dd],"s")))+(x.n?`<small>${esc(x.n)}</small>`:""),"l")}${TD(kxHtml([x.kx,x.k].filter(Boolean).join("／")),"l")}${TD(mc,x.l?"hand":"",edit?`data-f="l"`:"")}${mid?TD(clubAuto(x,p,w,clubGap(gS,y,m,d)),x.b?"hand":"",edit?`data-f="b"`:""):""}</tr>`;
  }
  const nl=[];for(let d=1;d<=dim(ny,nm);d++){const dd=pad(d),t=plain(dayEv(N[dd],NC[dd],"s"));if(t)nl.push([d,t])}
  const memo=plain(memoOf(E.memo,"s")).trim();
@@ -1754,14 +1757,14 @@ async function bParentM(ymP=$("#pm").value,edit){
  const P=[`${ROOT}/elem/${ymP}`,`${ROOT}/mid/${ymP}`,`${ROOT}/common/${ymP}`,`${ROOT}/elem/${nk}`,`${ROOT}/mid/${nk}`,`${ROOT}/common/${nk}`,`${ROOT}/settings/elem`,`${ROOT}/settings/mid`,`${ROOT}/elem/${prevYm(ymP)}`,`${ROOT}/mid/${prevYm(ymP)}`,`${ROOT}/common/${prevYm(ymP)}`];
  const[E,M,C,EN,MN,CN,SE,SM,PE,PM,PC]=await Promise.all(P.map(dbGet));
  const ev=(e,mm,c,dd)=>[...segs(c[dd]&&c[dd].e).map(pubText),...segs(e[dd]&&e[dd].e).map(pubText).map(t=>tagOf(t,"小学部",true)),...segs(mm[dd]&&mm[dd].e).map(pubText).map(t=>tagOf(t,"中学部",true))].filter(Boolean).join("／");
- const runs=a=>{let h="",i=0;while(i<a.length){let j=i;while(j+1<a.length&&a[j+1]===a[i])j++;h+=TD(a[i],"",`colspan="${j-i+1}"`);i=j+1}return h};RH=rowH("A4P",dim(y,m)+1,72);RHC=true;
- const gE=mkGet({[ymP]:{r:E,c:C},[nk]:{r:EN,c:CN},[prevYm(ymP)]:{r:PE,c:PC}}),gM=mkGet({[ymP]:{r:M,c:C},[nk]:{r:MN,c:CN},[prevYm(ymP)]:{r:PM,c:PC}}),tm=(rec,ef,T,g)=>effT(T,rec,g,ef);
+ const runs=a=>{let h="",i=0;while(i<a.length){let j=i;while(j+1<a.length&&a[j+1]===a[i])j++;h+=TD(a[i].replace("\u0001",""),a[i].endsWith("\u0001")?"chg":"",`colspan="${j-i+1}"`);i=j+1}return h};RH=rowH("A4P",dim(y,m)+1,72);RHC=true;
+ const gE=mkGet({[ymP]:{r:E,c:C},[nk]:{r:EN,c:CN},[prevYm(ymP)]:{r:PE,c:PC}}),gM=mkGet({[ymP]:{r:M,c:C},[nk]:{r:MN,c:CN},[prevYm(ymP)]:{r:PM,c:PC}}),tm=(rec,ef,T,g)=>effT(T,rec,g,ef),chg=(sch,g,v,T,w)=>v&&v!==autoS(T,g,defPS(sch,w))?v+"\u0001":v;   /* いつもの曜日の下校時刻とちがう時は斜めの太字 */
  const gmeal=(re_,ee_,SE_,rm_,em_,SM_,ge_,gm_)=>[...mealSet("elem",re_,ee_,SE_,ge_),...mealSet("mid",rm_,em_,SM_,gm_)];   /* 校外学習・修学旅行・野外活動・海洋体験で「しおり」、職場体験で「生徒により異なる」学年は給食×／給食最終日の翌日〜給食開始前日・始業式〜給食開始前日も×（自動） */
  let r="";
  for(let d=1;d<=dim(y,m);d++){
   const dd=pad(d),w=new Date(y,m-1,d).getDay(),re=E[dd]||{},rm=M[dd]||{};
   const ee=eff("elem",re,w,autoInfo("elem",y,m,d,gE)),em=eff("mid",rm,w,autoInfo("mid",y,m,d,gM)),pe=ee.p,pm=em.p;
-  r+=`<tr data-k="${ymP}" data-d="${dd}" class="${w==0?"sun":w==6?"sat":(offP(pe)&&offP(pm)?"sun":"")}">${TD(d)}${TD(WD[w])}${TD(esc(ev(E,M,C,dd)),"l")}${TD(parentMeal(gmeal(re,ee,SE,rm,em,SM,mealGap(gE,y,m,d),mealGap(gM,y,m,d))))}`+runs([1,2,3,4,5,6].map(g=>tm(re,ee,SE,g)))+runs([7,8,9].map(g=>tm(rm,em,SM,g)))+"</tr>";
+  r+=`<tr data-k="${ymP}" data-d="${dd}" class="${w==0?"sun":w==6?"sat":(offP(pe)&&offP(pm)?"sun":"")}">${TD(d)}${TD(WD[w])}${TD(esc(ev(E,M,C,dd)),"l")}${TD(parentMeal(gmeal(re,ee,SE,rm,em,SM,mealGap(gE,y,m,d),mealGap(gM,y,m,d))))}`+runs([1,2,3,4,5,6].map(g=>chg("elem",g,tm(re,ee,SE,g),SE,w)))+runs([7,8,9].map(g=>chg("mid",g,tm(rm,em,SM,g),SM,w)))+"</tr>";
  }
  const nl=[];for(let d=1;d<=dim(ny,nm);d++){const t=ev(EN,MN,CN,pad(d));if(t)nl.push([d,t])}
  const G=[1,2,3,4,5,6,7,8,9],td=new Date();
@@ -2162,7 +2165,7 @@ async function renderView(){
  }catch(e){inner="<p>"+esc(e.message||e)+"</p>";pgk=pgk||"A4P"}
  if(tok!==vTok)return;
  $("#vpvs").innerHTML=`<div class="page pg${pgk}" id="vpg" style="--k:1"><div class="pc">${inner}</div></div>`;
- {const pg=$("#vpg");pg.classList.add("vfree");pg.style.setProperty("--k",k0);pg.style.setProperty("--rk",1)}$("#vsch").hidden=!isM;scaleView();hideTip();updVHead();
+ {const pg=$("#vpg");pg.classList.add("vfree");pg.style.setProperty("--k",k0);pg.style.setProperty("--rk",1)}$("#vsch").hidden=!isM;handBar(isM);scaleView();hideTip();updVHead();
 }
 
 /* ---- マウスを乗せた日の詳細（ふきだし）。スマホではタップで出る ---- */
@@ -2205,6 +2208,7 @@ addEventListener("scroll",()=>{hideTip();reqVHead()},{passive:true});addEventLis
 $("#vpvs").addEventListener("click",e=>{
  if(e.target.closest("textarea"))return;
  if(!VEDIT())return;
+ const c=e.target.closest("td[data-f]");if(c){toggleHand(c);return}
  const el=e.target.closest("[data-d]");if(!el||!el.dataset.k)return;
  openDayFor(el.dataset.d,el.dataset.k);
 });
@@ -2227,6 +2231,30 @@ $("#vn").onclick=()=>vgo(nextYm(vym));
 $("#vyp").onclick=()=>{vfy--;renderView()};$("#vyn").onclick=()=>{vfy++;renderView()};
 $("#vref").onclick=()=>{shinroAll(true,true)};
 bindSeg("#vmode",v=>{vMode=v;renderView()});bindSeg("#vaud",v=>{vAud=v;renderView()});
+
+/* ---- 給食・部活動：押すと切り替え（手入力）。もう一度押すと自動に戻る ---- */
+async function setDay(sch,k,dd,patch){
+ const rec={...await dbGet(`${ROOT}/${sch}/${k}/${dd}`),...patch},[y,m]=k.split("-").map(Number),dp=defPS(sch,new Date(y,m-1,+dd).getDay());
+ for(const f in patch)if(rec[f]===null)delete rec[f];
+ const empty=Object.keys(rec).every(f=>f==="p"&&rec.p===dp);
+ await dbSet(`${ROOT}/${sch}/${k}/${dd}`,empty?null:{...rec,p:rec.p===undefined?dp:rec.p});
+}
+async function toggleHand(c){
+ const tr=c.closest("tr"),f=c.dataset.f,v=c.classList.contains("hand")?null:(c.textContent.trim().startsWith("○")?"x":"o");
+ await setDay(school,tr.dataset.k,tr.dataset.d,{[f]:v});renderView();
+}
+function handBar(isM){
+ let b=$("#vreset");
+ if(!b){b=document.createElement("div");b.id="vreset";b.innerHTML=`<button type="button">この月の給食・部活動の手入力をすべて戻す</button> <span>給食・部活動は押すと○×が変わります。黄色の「手」は手入力です（もう一度押すと自動に戻ります）。</span>`;$("#vsch").after(b);b.querySelector("button").onclick=resetHand}
+ b.hidden=!(isM&&vAud==="s"&&VEDIT());
+}
+async function resetHand(){
+ const sch=school,k=vym,all=await dbGet(`${ROOT}/${sch}/${k}`),ds=Object.keys(all).filter(d=>/^\d\d$/.test(d)&&all[d]&&(all[d].l||all[d].b));
+ if(!ds.length){toast("手入力した給食・部活動はありません");return}
+ if(!confirm(`${+k.slice(5)}月（${sch==="mid"?"中学校":"小学校"}）の給食・部活動の手入力${ds.length}日分を消して、自動に戻します。よろしいですか？`))return;
+ for(const d of ds)await setDay(sch,k,d,{l:null,b:null});
+ toast("自動に戻しました");renderView();
+}
 
 /* ---- 入力者の表示 ---- */
 function ownDraw(){
