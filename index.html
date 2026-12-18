@@ -677,8 +677,8 @@ body.emb{background:#fff;font-size:16px}
 #ab-tbl.nop th:nth-child(5),#ab-tbl.nop td:nth-child(5),#ab-tbl.nop th:nth-child(7),#ab-tbl.nop td:nth-child(7){display:none}
 </style>
 <style id="pgcss"></style>
-</head>
-<body>
+<style>.dcbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.dcbtn button{font:inherit;padding:8px 14px;border:1px solid #2f6f5e;border-radius:8px;background:#fff;color:#2f6f5e;cursor:pointer}.dcbtn button.main{background:#2f6f5e;color:#fff}</style>
+</head><body>
 <div id="namebox" hidden><div class="nbc"><h3 style="margin-top:0">はじめに、名前と所属を登録してください</h3><p style="font-size:14px">出張などを小学校・中学校に自動で分けるために使います。名前はフルネームで入れてください。</p><select id="nb-pick"></select><p style="font-size:13px;color:#6b7681;margin:0 0 4px">前に登録した人は、上の一覧から選ぶと、前のデータがそのまま見られます。はじめての人は、下に入れてください。</p><input id="nb-in" placeholder="姓（例：山田）" autocomplete="off"><input id="nb-mei" placeholder="名（例：花子）" autocomplete="off"><p style="font-size:17px;margin:8px 0 14px">所属：<label style="margin-right:18px"><input type="radio" name="nb-sch" value="elem" style="width:auto"> 小学校</label><label><input type="radio" name="nb-sch" value="mid" style="width:auto"> 中学校</label></p><button id="nb-ok" type="button">OK</button></div></div>
 <div id="toast" hidden></div>
 <header>
@@ -2680,7 +2680,7 @@ function dcInfo(D,day){
  return{cat,ic:DOCI[D.t]||"",rows};
 }
 const dcTip=(L,T,k)=>`<b>${esc(dfj(k))}</b>`+L.map(d=>{const i=dcInfo(d,k);return `<div>${i.ic} ${esc(i.cat)}｜${i.rows.map(r=>[r.where,r.time].filter(Boolean).map(esc).join("・")).join("／")}</div>`}).join("")+T.map(r=>`<div>🔁 時間割変更｜${esc(r.period||rqAbTime(r)||"")}</div>`).join("");
-const dcSide=(R,T,day)=>!day?`<p class="hint">色のついた日にマウスを乗せると、内容がポップアップで出ます。押すと、ここに詳しく出ます。</p>`:`<h4 class="dcd">${esc(dfj(day))}</h4>`+R.map(d=>{const i=dcInfo(d,day);return `<div class="dcc"><div class="dch">${i.ic} ${esc(i.cat)}</div>`+i.rows.map(r=>`<dl><dt>いつ</dt><dd>${esc(dfj(day))}</dd>${r.where?`<dt>どこで</dt><dd>${esc(r.where)}</dd>`:""}<dt>${d.t==="tr"?"何時から":"時間"}</dt><dd>${esc(r.time)}</dd></dl>`).join("")+`</div>`}).join("")+T.map(r=>`<div class="dcc"><div class="dch">🔁 時間割変更の希望：${esc(r.cat||"")}</div><dl><dt>授業を入れない時限</dt><dd>${esc([rqAbTime(r),r.period].filter(Boolean).join("　")||"—")}</dd></dl></div>`).join("");
+const dcSide=(R,T,day)=>!day?`<p class="hint">色のついた日にマウスを乗せると、内容がポップアップで出ます。押すと、ここに詳しく出ます。</p>`:`<h4 class="dcd">${esc(dfj(day))}</h4>`+R.map(d=>{const i=dcInfo(d,day);return `<div class="dcc" data-id="${esc(d.id)}"><div class="dch">${i.ic} ${esc(i.cat)}</div>`+i.rows.map(r=>`<dl><dt>いつ</dt><dd>${esc(dfj(day))}</dd>${r.where?`<dt>どこで</dt><dd>${esc(r.where)}</dd>`:""}<dt>${d.t==="tr"?"何時から":"時間"}</dt><dd>${esc(r.time)}</dd></dl>`).join("")+`<div class="dcbtn"><button type="button" class="main" data-a="open">開く・変更</button><button type="button" data-a="print">🖨 印刷</button>${d.t==="sp"?(spStOf(d.id)?'<button type="button" data-a="edst">📎 申立書を直す</button>':'<button type="button" data-a="mkst">📎 申立書を作る</button>'):""}</div></div>`}).join("")+T.map(r=>`<div class="dcc"><div class="dch">🔁 時間割変更の希望：${esc(r.cat||"")}</div><dl><dt>授業を入れない時限</dt><dd>${esc([rqAbTime(r),r.period].filter(Boolean).join("　")||"—")}</dd></dl></div>`).join("");
 function dcTipInit(el){
  if(el._tip)return;el._tip=1;
  let tip=document.querySelector("#dctip");if(!tip){tip=document.createElement("div");tip.id="dctip";tip.hidden=true;document.body.appendChild(tip)}
@@ -2713,28 +2713,30 @@ function renderDocList(){
  for(let d=1;d<=dim(Y,docM);d++){const k=pre+pad(d),L=on[k]||[],T=tkOn[k]||[],has=L.length||T.length;
   cal+=`<button type="button" data-day="${k}"${has?"":" disabled"}${has?` data-tip="${esc(dcTip(L,T,k))}"`:""} style="font:inherit;min-height:58px;border-radius:8px;padding:2px;cursor:${has?"pointer":"default"};border:${k===docDay?"3px solid var(--ac)":"1px solid var(--line)"};background:${has?"#fff3b8":"#fff"};color:#222">${d}<br>${[...new Set(L.map(x=>DOCI[x.t]))].join("")}${T.length?"🔁":""}</button>`}
  const R=docDay?(on[docDay]||[]):[],T=docDay?(tkOn[docDay]||[]):[];
- const allSel=R.length&&R.every(d=>docSel.has(d.id));
+ const LS=all.filter(d=>datesOf(d).some(x=>x&&dFyOf(x)===docFy)).sort((a,b)=>docDate(b).localeCompare(docDate(a)));
+  const allSel=LS.length&&LS.every(d=>docSel.has(d.id));
  el.innerHTML=`<h3 style="margin:22px 0 6px">自分が出した書類</h3>
  <div class="dnav"><div class="abbar"><button id="dc-p" type="button">◀</button><b style="font-size:18px">${docFy}年度</b><button id="dc-n" type="button">▶</button></div>
  <div class="abbar dmon">${AB_MONTHS.map(m=>`<button type="button" data-m="${m}" class="${m===docM?"on":""}">${m}月${cnt[m]?`<span class="nb" style="background:#2f6f5e">${cnt[m]}</span>`:""}</button>`).join("")}</div></div>
   <div class="dcwrap"><div class="dccal"><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0">${cal}</div></div><aside class="dcside">${dcSide(R,T,docDay)}</aside></div>
-  ${R.length?"":"<!--"}<div class="dselbar"><label class="ck"><input type="checkbox" id="dc-all"${allSel?" checked":""}${R.length?"":" disabled"}> 全部選ぶ</label><button type="button" id="dc-pall" class="pri"${docSel.size?"":" disabled"}>🖨 選んだ${docSel.size}件をまとめて印刷</button>${docSel.size?'<button type="button" id="dc-clr">選択をやめる</button>':""}</div>${R.length?"":"-->"}
-  ${R.length?`<div style="overflow-x:auto"><table class="abt"><thead><tr><th></th><th>日付</th><th>内容</th><th>提出日</th><th>状態</th><th>操作</th></tr></thead><tbody>${R.map(d=>{const lk=d.t==="sp"?spStOf(d.id):null;const pill=d.t==="sp"?(lk?'<span class="pill">📎 申立書つき</span>':(stNeed(d.reason)?'<span class="pill warn">申立書がまだです</span>':"")):"";return `<tr data-id="${esc(d.id)}"><td><input type="checkbox" class="dsel1" data-id="${esc(d.id)}"${docSel.has(d.id)?" checked":""}></td><td>${esc(dfj(docDate(d)))}${d.t==="ka"?"〜":(d.d2&&d.d2!==d.d1?"〜":"")}</td><td class="l">${esc(dcSummary(d))}${pill}</td><td>${esc(dfj(d.sub))}</td><td>${dcStatus(d.id)}</td><td class="act"><button type="button" class="b1" data-a="open">開く・変更</button>${d.t==="sp"&&!lk?'<button type="button" class="b3" data-a="mkst">📎 申立書</button>':""}${lk?'<button type="button" class="b3" data-a="edst">📎 申立書を直す</button>':""}<button type="button" data-a="print">🖨 印刷</button><button type="button" class="ico" data-a="copy" title="複製" aria-label="複製">⧉</button><button type="button" class="ico" data-a="del" title="削除" aria-label="削除">🗑</button></td></tr>`}).join("")}</tbody></table></div>`:""}`;
+  <h4 style="margin:18px 0 4px">申請した書類の一覧（${docFy}年度）</h4>
+   ${LS.length?"":"<!--"}<div class="dselbar"><label class="ck"><input type="checkbox" id="dc-all"${allSel?" checked":""}${LS.length?"":" disabled"}> 全部選ぶ</label><button type="button" id="dc-pall" class="pri"${docSel.size?"":" disabled"}>🖨 選んだ${docSel.size}件をまとめて印刷</button>${docSel.size?'<button type="button" id="dc-clr">選択をやめる</button>':""}</div>${LS.length?"":"-->"}
+  ${LS.length?`<div style="overflow-x:auto"><table class="abt"><thead><tr><th></th><th>日付</th><th>内容</th><th>提出日</th><th>状態</th><th>操作</th></tr></thead><tbody>${LS.map(d=>{const lk=d.t==="sp"?spStOf(d.id):null;const pill=d.t==="sp"?(lk?'<span class="pill">📎 申立書つき</span>':(stNeed(d.reason)?'<span class="pill warn">申立書がまだです</span>':"")):"";return `<tr data-id="${esc(d.id)}"><td><input type="checkbox" class="dsel1" data-id="${esc(d.id)}"${docSel.has(d.id)?" checked":""}></td><td>${esc(dfj(docDate(d)))}${d.t==="ka"?"〜":(d.d2&&d.d2!==d.d1?"〜":"")}</td><td class="l">${esc(dcSummary(d))}${pill}</td><td>${esc(dfj(d.sub))}</td><td>${dcStatus(d.id)}</td><td class="act"><button type="button" class="b1" data-a="open">開く・変更</button>${d.t==="sp"&&!lk?'<button type="button" class="b3" data-a="mkst">📎 申立書</button>':""}${lk?'<button type="button" class="b3" data-a="edst">📎 申立書を直す</button>':""}<button type="button" data-a="print">🖨 印刷</button><button type="button" class="ico" data-a="copy" title="複製" aria-label="複製">⧉</button><button type="button" class="ico" data-a="del" title="削除" aria-label="削除">🗑</button></td></tr>`}).join("")}</tbody></table></div>`:""}`;
  $("#dc-p").onclick=()=>{docFy--;renderDocList()};$("#dc-n").onclick=()=>{docFy++;renderDocList()};
  dcTipInit(el);el.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{docDay=b.dataset.day;renderDocList()});
  el.querySelectorAll(".dsel1").forEach(c=>c.onchange=()=>{c.checked?docSel.add(c.dataset.id):docSel.delete(c.dataset.id);renderDocList()});
- const ca=$("#dc-all");if(ca)ca.onchange=()=>{R.forEach(d=>ca.checked?docSel.add(d.id):docSel.delete(d.id));renderDocList()};
+ const ca=$("#dc-all");if(ca)ca.onchange=()=>{LS.forEach(d=>ca.checked?docSel.add(d.id):docSel.delete(d.id));renderDocList()};
  const cp=$("#dc-pall");if(cp)cp.onclick=()=>dPrintMany([...docSel]);
  const cc=$("#dc-clr");if(cc)cc.onclick=()=>{docSel.clear();renderDocList()};
  el.querySelectorAll(".abbar button[data-m]").forEach(b=>b.onclick=()=>{docM=+b.dataset.m;renderDocList()});
- el.querySelectorAll("tr[data-id]").forEach(tr=>{
+ el.querySelectorAll("tr[data-id],.dcc[data-id]").forEach(tr=>{
   const id=tr.dataset.id,D=MYDOCS[id];if(!D)return;
   tr.querySelector('[data-a="open"]').onclick=()=>openDoc(D.t,id);
   tr.querySelector('[data-a="print"]').onclick=()=>dPreview(D,id);
   const es=tr.querySelector('[data-a="edst"]');if(es)es.onclick=()=>openDoc("st",spStOf(id).id);
    const mk=tr.querySelector('[data-a="mkst"]');if(mk)mk.onclick=()=>openDoc("st",null,stPreset(id,D));
-  tr.querySelector('[data-a="copy"]').onclick=()=>{const c={...D,sub:dToday()};delete c.at;delete c.upd;delete c.link;["d1","d2","d0","d3","d4","d5","d6","days","hours"].forEach(k=>delete c[k]);[0,1,2].forEach(i=>["pre","post"].forEach(k=>delete c["e"+i+"_"+k]));openDoc(D.t,null,c);toast("コピーしました。日付を入れて保存してください")};
-  tr.querySelector('[data-a="del"]').onclick=async()=>{
+  (tr.querySelector('[data-a="copy"]')||{}).onclick=()=>{const c={...D,sub:dToday()};delete c.at;delete c.upd;delete c.link;["d1","d2","d0","d3","d4","d5","d6","days","hours"].forEach(k=>delete c[k]);[0,1,2].forEach(i=>["pre","post"].forEach(k=>delete c["e"+i+"_"+k]));openDoc(D.t,null,c);toast("コピーしました。日付を入れて保存してください")};
+  (tr.querySelector('[data-a="del"]')||{}).onclick=async()=>{
    const lk=D.t==="sp"?spStOf(id):null;
    if(!confirm(`${DOCT[D.t]}（${dfj(docDate(D))}）を削除しますか？${lk?"\nセットの申立書もいっしょに削除されます。":""}${D.t==="st"?"":"\n管理者の「出張・年休」の一覧からも消えます。"}`))return;
    docSel.delete(id);try{await Promise.all(Object.entries(RQS||{}).filter(([k,v])=>v&&v.doc===id).map(([k])=>rawSet(`${RQP}/${k}`,null)));if(lk){docSel.delete(lk.id);await rawSet(`${ROOT}/docs/${pkey()}/${lk.id}`,null)}await rawSet(`${ROOT}/docs/${pkey()}/${id}`,null);toast("削除しました")}catch(e){toast("削除できませんでした："+(e&&e.message||e))}
