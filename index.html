@@ -2588,7 +2588,7 @@ const docDate=D=>D.t==="ka"?(dKaDates(D)[0]||""):D.t==="fr"?(frRows(D).map(r=>r.
 const stNeed=r=>/看病|看護|熱|子の|子が|子ども|子供|こども|息子|娘|学級閉鎖|学年閉鎖|インフル|コロナ|感染|通院|付き添|付添|体調不良|病気|けが|ケガ|怪我/.test(String(r||""));
 const ddR=d=>{const o=dfz(d);return o?`令和<span class="dn">${o.y-2018}</span>年<span class="dn">${o.m}</span>月<span class="dn">${o.d}</span>日`:`令和<span class="dn"></span>年<span class="dn"></span>月<span class="dn"></span>日`};
 const spStOf=id=>dcList().find(x=>x.t==="st"&&x.link===id);
-const stPreset=(id,sp)=>{const one=!sp.d2||sp.d2===sp.d1;return{link:id,sub:sp.sub||dToday(),d1:sp.d1,d2:sp.d2||sp.d1,t1:"08:15",t2:(+sp.hours>0&&one)?"":"16:45",reason:sp.reason||"",name:sp.name,job:sp.job,school:sp.school}};
+const stPreset=(id,sp)=>{const one=!sp.d2||sp.d2===sp.d1;return{link:id,sub:sp.sub||dToday(),d1:sp.d1,d2:sp.d2||sp.d1,t1:sp.t1||"08:15",t2:sp.t2||((+sp.hours>0&&one)?"":"16:45"),reason:sp.reason||"",name:sp.name,job:sp.job,school:sp.school}};
 const dDays=D=>{const a=D.d1,b=D.d2&&D.d2>=D.d1?D.d2:D.d1;if(!a)return 0;const c=new Date(a+"T00:00:00"),e=new Date(b+"T00:00:00");let n=0,g=0;while(c<=e&&g<400){const w=c.getDay();if(w!==0&&w!==6)n++;c.setDate(c.getDate()+1);g++}return n||1};
 const dFyOf=d=>{const y=+d.slice(0,4),m=+d.slice(5,7);return m>=4?y:y-1};
 
@@ -2663,6 +2663,18 @@ function renderProf(){
 
 /* ---- 自分の書類の一覧（月ごと） ---- */
 const dcList=()=>Object.entries(MYDOCS||{}).map(([id,v])=>({id,...v})).filter(d=>d&&d.t);
+const DC_F=[["all","すべて"],["tr","出張"],["nk","年休"],["sp","特休"],["fr","代休"]];
+let docFilter="all";
+const dcGroup=D=>D.t==="ka"||D.t==="st"?"sp":D.t;
+const dcHM=t=>String(t||"").replace(/^0/,"");
+function dcWhen(D){
+ if(D.t==="tr")return [0,1,2].map(i=>{const f=dcHM(D["r"+i+"_from"]),t=dcHM(D["r"+i+"_to"]),w=D["r"+i+"_place"]||D["r"+i+"_task"]||"";return f||t||w?[f||t?f+"〜"+t:"終日",w].filter(Boolean).join("　"):""}).filter(Boolean).join("\n")||"終日";
+ if(D.t==="fr")return frRows(D).map(r=>[r.ok==="h"?(r.poh||0)+"時間"+(r.pom?r.pom+"分":""):"終日",r.task].filter(Boolean).join("　")).join("\n")||"終日";
+ if(D.t==="ka")return "終日（"+dKaDates(D).length+"日分）";
+ if(D.t1||D.t2)return dcHM(D.t1)+"〜"+dcHM(D.t2);
+ if(+D.hours>0)return D.hours+"時間（時刻は未入力）";
+ const n=+D.days||dDays(D);return n>1?"終日（"+n+"日間）":"終日";
+}
 function dcSummary(D){
  if(D.t==="tr")return [0,1,2].map(i=>D["r"+i+"_place"]||D["r"+i+"_task"]).filter(Boolean).join("、");
  if(D.t==="nk")return (D.days||dDays(D))+"日間"+(D.hours?"　"+D.hours+"時間":"");
@@ -2675,7 +2687,7 @@ function dcInfo(D,day){
  const cat={tr:"出張",nk:"年休",ka:"特休（夏季）",sp:"特休",fr:"代休（振替）",st:"申立書"}[D.t]||DOCT[D.t]||"届出";
  let rows;
  if(D.t==="tr")rows=[0,1,2].map(i=>({f:D["r"+i+"_from"]||"",t:D["r"+i+"_to"]||"",p:D["r"+i+"_place"]||"",k:D["r"+i+"_task"]||""})).filter(r=>r.f||r.t||r.p||r.k).map(r=>({where:r.p||r.k||"（行き先は未入力）",time:r.f?r.f.replace(/^0/,"")+"から":(r.t?r.t.replace(/^0/,"")+"まで":"終日")}));
- else rows=[{where:"",time:D.hours?D.hours+"時間":"終日"}];
+ else rows=[{where:"",time:dcWhen(D)}];
  if(!rows.length)rows=[{where:"（行き先は未入力）",time:"終日"}];
  return{cat,ic:DOCI[D.t]||"",rows};
 }
@@ -2713,16 +2725,18 @@ function renderDocList(){
  for(let d=1;d<=dim(Y,docM);d++){const k=pre+pad(d),L=on[k]||[],T=tkOn[k]||[],has=L.length||T.length;
   cal+=`<button type="button" data-day="${k}"${has?"":" disabled"}${has?` data-tip="${esc(dcTip(L,T,k))}"`:""} style="font:inherit;min-height:58px;border-radius:8px;padding:2px;cursor:${has?"pointer":"default"};border:${k===docDay?"3px solid var(--ac)":"1px solid var(--line)"};background:${has?"#fff3b8":"#fff"};color:#222">${d}<br>${[...new Set(L.map(x=>DOCI[x.t]))].join("")}${T.length?"🔁":""}</button>`}
  const R=docDay?(on[docDay]||[]):[],T=docDay?(tkOn[docDay]||[]):[];
- const LS=all.filter(d=>datesOf(d).some(x=>x&&dFyOf(x)===docFy)).sort((a,b)=>docDate(b).localeCompare(docDate(a)));
+ const LS=all.filter(d=>(docFilter==="all"||dcGroup(d)===docFilter)&&datesOf(d).some(x=>x&&dFyOf(x)===docFy)).sort((a,b)=>docDate(b).localeCompare(docDate(a)));
   const allSel=LS.length&&LS.every(d=>docSel.has(d.id));
  el.innerHTML=`<h3 style="margin:22px 0 6px">自分が出した書類</h3>
  <div class="dnav"><div class="abbar"><button id="dc-p" type="button">◀</button><b style="font-size:18px">${docFy}年度</b><button id="dc-n" type="button">▶</button></div>
  <div class="abbar dmon">${AB_MONTHS.map(m=>`<button type="button" data-m="${m}" class="${m===docM?"on":""}">${m}月${cnt[m]?`<span class="nb" style="background:#2f6f5e">${cnt[m]}</span>`:""}</button>`).join("")}</div></div>
   <div class="dcwrap"><div class="dccal"><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0">${cal}</div></div><aside class="dcside">${dcSide(R,T,docDay)}</aside></div>
   <h4 style="margin:18px 0 4px">申請した書類の一覧（${docFy}年度）</h4>
+   <div class="dcbtn dcf">${DC_F.map(([k,n])=>`<button type="button" data-f="${k}" class="${docFilter===k?"main":""}">${n}</button>`).join("")}</div>${LS.length?"":'<p class="hint">この年度の書類はありません。</p>'}
    ${LS.length?"":"<!--"}<div class="dselbar"><label class="ck"><input type="checkbox" id="dc-all"${allSel?" checked":""}${LS.length?"":" disabled"}> 全部選ぶ</label><button type="button" id="dc-pall" class="pri"${docSel.size?"":" disabled"}>🖨 選んだ${docSel.size}件をまとめて印刷</button>${docSel.size?'<button type="button" id="dc-clr">選択をやめる</button>':""}</div>${LS.length?"":"-->"}
-  ${LS.length?`<div style="overflow-x:auto"><table class="abt"><thead><tr><th></th><th>日付</th><th>内容</th><th>提出日</th><th>状態</th><th>操作</th></tr></thead><tbody>${LS.map(d=>{const lk=d.t==="sp"?spStOf(d.id):null;const pill=d.t==="sp"?(lk?'<span class="pill">📎 申立書つき</span>':(stNeed(d.reason)?'<span class="pill warn">申立書がまだです</span>':"")):"";return `<tr data-id="${esc(d.id)}"><td><input type="checkbox" class="dsel1" data-id="${esc(d.id)}"${docSel.has(d.id)?" checked":""}></td><td>${esc(dfj(docDate(d)))}${d.t==="ka"?"〜":(d.d2&&d.d2!==d.d1?"〜":"")}</td><td class="l">${esc(dcSummary(d))}${pill}</td><td>${esc(dfj(d.sub))}</td><td>${dcStatus(d.id)}</td><td class="act"><button type="button" class="b1" data-a="open">開く・変更</button>${d.t==="sp"&&!lk?'<button type="button" class="b3" data-a="mkst">📎 申立書</button>':""}${lk?'<button type="button" class="b3" data-a="edst">📎 申立書を直す</button>':""}<button type="button" data-a="print">🖨 印刷</button><button type="button" class="ico" data-a="copy" title="複製" aria-label="複製">⧉</button><button type="button" class="ico" data-a="del" title="削除" aria-label="削除">🗑</button></td></tr>`}).join("")}</tbody></table></div>`:""}`;
- $("#dc-p").onclick=()=>{docFy--;renderDocList()};$("#dc-n").onclick=()=>{docFy++;renderDocList()};
+  ${LS.length?`<div style="overflow-x:auto"><table class="abt"><thead><tr><th></th><th>日付</th><th>内容</th><th>時間・場所</th><th>操作</th></tr></thead><tbody>${LS.map(d=>{const lk=d.t==="sp"?spStOf(d.id):null;const pill=d.t==="sp"?(lk?'<span class="pill">📎 申立書つき</span>':(stNeed(d.reason)?'<span class="pill warn">申立書がまだです</span>':"")):"";return `<tr data-id="${esc(d.id)}"><td><input type="checkbox" class="dsel1" data-id="${esc(d.id)}"${docSel.has(d.id)?" checked":""}></td><td>${esc(dfj(docDate(d)))}${d.t==="ka"?"〜":(d.d2&&d.d2!==d.d1?"〜"+esc(dfj(d.d2)):"")}</td><td class="l"><b>${esc(dcInfo(d,docDate(d)).cat)}</b>${pill}</td><td class="l" style="white-space:pre-line">${esc(dcWhen(d))}</td><td class="act"><button type="button" class="b1" data-a="open">開く・変更</button>${d.t==="sp"&&!lk?'<button type="button" class="b3" data-a="mkst">📎 申立書</button>':""}${lk?'<button type="button" class="b3" data-a="edst">📎 申立書を直す</button>':""}<button type="button" data-a="print">🖨 印刷</button><button type="button" class="ico" data-a="copy" title="複製" aria-label="複製">⧉</button><button type="button" class="ico" data-a="del" title="削除" aria-label="削除">🗑</button></td></tr>`}).join("")}</tbody></table></div>`:""}`;
+ el.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{docFilter=b.dataset.f;docSel.clear();renderDocList()});
+  $("#dc-p").onclick=()=>{docFy--;renderDocList()};$("#dc-n").onclick=()=>{docFy++;renderDocList()};
  dcTipInit(el);el.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{docDay=b.dataset.day;renderDocList()});
  el.querySelectorAll(".dsel1").forEach(c=>c.onchange=()=>{c.checked?docSel.add(c.dataset.id):docSel.delete(c.dataset.id);renderDocList()});
  const ca=$("#dc-all");if(ca)ca.onchange=()=>{LS.forEach(d=>ca.checked?docSel.add(d.id):docSel.delete(d.id));renderDocList()};
@@ -2818,10 +2832,12 @@ function dForm(t){
  if(t==="nk")return `<div id="nk-info" style="margin:0 0 8px;padding:7px 10px;border-radius:8px;background:#eef4f1;font-size:14px;line-height:1.6"></div><h5 class="sec">あなたの情報</h5>${head}<h5 class="sec">期日</h5>
   <div class="r2"><div>${dF("d1","はじめの日（必須）","date")}</div><div>${dF("d2","おわりの日（1日だけなら空）","date")}</div></div>
   <div class="r2"><div>${dF("days","日間（空なら自動）","number","","min=\"0\"")}</div><div>${dF("hours","時間（時間休のとき）","number","","min=\"0\" step=\"0.5\"")}</div></div>
+  <div class="r2"><div>${dF("t1","開始時刻（時間休のとき）","time")}</div><div>${dF("t2","終了時刻","time")}</div></div>
   <label>備考</label><textarea data-k="note" rows="2"></textarea>${dAB()}`;
  if(t==="sp")return `<div class="dtip">💡 理由に「子の看病」「発熱」などと入れて保存すると、<b>申立書もつくりますか？</b>と聞きます（特別休暇願とセットで印刷できます）。</div><h5 class="sec">あなたの情報</h5>${head}<h5 class="sec">期日</h5>
   <div class="r2"><div>${dFW("d1","はじめの日（必須）")}</div><div>${dFW("d2","おわりの日（1日だけなら空）")}</div></div>
   <div class="r2"><div>${dF("days","日間（空なら自動）","number","","min=\"0\"")}</div><div>${dF("hours","時間（時間休のとき）","number","","min=\"0\" step=\"0.5\"")}</div></div>
+  <div class="r2"><div>${dF("t1","開始時刻（時間休のとき）","time")}</div><div>${dF("t2","終了時刻","time")}</div></div>
   <h5 class="sec">休暇地</h5>${dF("place","休暇地","text","例：自宅")}${dChips("place",["自宅","病院"])}
   <h5 class="sec">理由</h5><textarea data-k="reason" rows="3" placeholder="例：子の看病のため"></textarea>
   ${dChips("reason",["子の看病のため（発熱）","子の看病のため（通院）","子の看病のため（学級閉鎖等）","家族の看病のため","忌引のため","結婚のため"])}${dAB()}`;
@@ -3161,7 +3177,7 @@ function abRecs(id,D){
   const f=[0,1,2].map(i=>D["r"+i+"_from"]).filter(Boolean).sort(),e=[0,1,2].map(i=>D["r"+i+"_to"]).filter(Boolean).sort();
   st=f[0]||"";en=e[e.length-1]||"";
   note=[0,1,2].map(i=>D["r"+i+"_place"]||D["r"+i+"_task"]).filter(Boolean).join("、");
- }else if(D.t==="fr"){note=frRows(D).map(r=>(r.task||"")+(r.ok==="h"?"（"+(r.poh||0)+"時間"+(r.pom?r.pom+"分":"")+"）":"")).filter(Boolean).join("、")||"週休日の振替"}else if(D.t==="sp"){note=[D.hours?D.hours+"時間":"",D.reason||""].filter(Boolean).join("\u3000")}else{note=[D.t==="nk"&&D.hours?D.hours+"時間":"",D.note||""].filter(Boolean).join("　")}
+ }else if(D.t==="fr"){note=frRows(D).map(r=>(r.task||"")+(r.ok==="h"?"（"+(r.poh||0)+"時間"+(r.pom?r.pom+"分":"")+"）":"")).filter(Boolean).join("、")||"週休日の振替"}else if(D.t==="sp"){st=D.t1||"";en=D.t2||"";note=[D.hours?D.hours+"時間":"",D.reason||""].filter(Boolean).join("\u3000")}else{if(D.t==="nk"){st=D.t1||"";en=D.t2||""}note=[D.t==="nk"&&D.hours?D.hours+"時間":"",D.note||""].filter(Boolean).join("　")}
  if(D.ab_none&&!D.ab_period)note=["【時間割変更なし】",note].filter(Boolean).join(" ");
  const sn=String(D.school||MYPROF.school||""),ksc=/中学/.test(sn)?"mid":/小学/.test(sn)?"elem":"";
  const ttl=D.t==="tr"?[0,1,2].map(i=>{const t=D["r"+i+"_task"]||"",p=D["r"+i+"_place"]||"";return t&&p?`${t}〔${p}〕`:t||p}).filter(Boolean).join("、"):"";
