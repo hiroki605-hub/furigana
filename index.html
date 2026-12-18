@@ -685,6 +685,8 @@ body.emb{background:#fff;font-size:16px}
 .page.vuni .cf{height:var(--uh)!important;min-height:0;overflow:hidden}
 .page.vuni td.tiny{background:#ffe44d!important}
 #uni-bar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:6px 0;font-size:15px}
+#uni-print{font:inherit;font-weight:bold;padding:8px 16px;border:0;border-radius:8px;background:#2f6f5e;color:#fff;cursor:pointer}
+#uni-print[hidden]{display:none}
 #uni-bar i{display:inline-block;width:14px;height:14px;background:#ffe44d;border:1px solid #999;margin-right:4px;vertical-align:-2px}
 </style>
 </head><body>
@@ -2275,17 +2277,37 @@ function fitEl(pg,k0){const pc=pg.querySelector(".pc");let k=k0||1;pg.style.setP
 const UNI_DEF={m:{h:10,w:100},y:{h:11,w:100}},UNI_TINY=0.75;
 const uniKey=()=>vMode==="m"?"m":"y";
 function uniGet(){const k=uniKey();try{return{...UNI_DEF[k],...JSON.parse(localStorage.getItem("uni-"+k)||"{}")}}catch(e){return{...UNI_DEF[k]}}}
+/* 予定表を見る画面の印刷（管理職・教務・開発者だけ）。表は1枚に収める */
+const canViewPrint=()=>["mgr","kyo","dev"].includes(myRole());
+function printView(){
+ const pg=$("#vpg");if(!pg||!canViewPrint())return;
+ const land=pg.classList.contains("pgB4L"),mm=96/25.4,PW=(land?364:210)*mm,PH=(land?257:296)*mm;
+ const z=Math.min(1,PW/pg.offsetWidth,(PH-4)/pg.offsetHeight);
+ const c=pg.cloneNode(true);c.id="pgp";
+ c.querySelectorAll(".tiny").forEach(x=>x.classList.remove("tiny"));
+ c.querySelectorAll("textarea").forEach(t=>{const d=document.createElement("div");d.style.whiteSpace="pre-wrap";d.textContent=$("#vpg textarea").value;t.replaceWith(d)});
+ c.querySelectorAll(".hnd").forEach(x=>x.remove());
+ c.style.zoom=z;
+ $("#pa").innerHTML="";$("#pa").appendChild(c);
+ const css=$("#pgcss"),old=css.textContent;
+ css.textContent="@page{size:"+(land?"B4 landscape":"A4 portrait")+";margin:0}@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}";
+ const done=()=>{css.textContent=old;$("#pa").innerHTML="";window.removeEventListener("afterprint",done)};
+ window.addEventListener("afterprint",done);
+ window.print();
+}
 function uniCells(){
  const pg=$("#vpg");if(!pg)return;
  let bar=$("#uni-bar");
  if(!bar){
   bar=document.createElement("div");bar.id="uni-bar";
-  bar.innerHTML='<label>枠の高さ <input type="range" id="uni-h" min="6" max="24" step="1"></label><label>表の幅 <input type="range" id="uni-w" min="80" max="180" step="5"></label><button type="button" id="uni-r">元の大きさ</button><span><i></i>黄色の枠は、文字が小さくなりすぎています</span>';
+  bar.innerHTML='<button type="button" id="uni-print">🖨 この予定表を印刷</button><label>枠の高さ <input type="range" id="uni-h" min="6" max="24" step="1"></label><label>表の幅 <input type="range" id="uni-w" min="80" max="180" step="5"></label><button type="button" id="uni-r">元の大きさ</button><span><i></i>黄色の枠は、文字が小さくなりすぎています</span>';
   $("#vpvw").before(bar);
+  $("#uni-print").onclick=printView;
   const save=()=>{try{localStorage.setItem("uni-"+uniKey(),JSON.stringify({h:+$("#uni-h").value,w:+$("#uni-w").value}))}catch(e){}uniCells();scaleView()};
   $("#uni-h").onchange=$("#uni-w").onchange=save;
   $("#uni-r").onclick=()=>{try{localStorage.removeItem("uni-"+uniKey())}catch(e){}uniCells();scaleView()};
  }
+ $("#uni-print").hidden=!canViewPrint();
  const o=uniGet();$("#uni-h").value=o.h;$("#uni-w").value=o.w;
  pg.style.width="";pg.style.width=pg.offsetWidth*o.w/100+"px";
  pg.style.setProperty("--uh",o.h+"mm");
