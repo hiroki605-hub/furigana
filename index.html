@@ -4036,7 +4036,7 @@ if(QS.get("view")==="gym"){
   w.append(h,"時",m,"分");
   const show=()=>{
    const [a="",b=""]=nat.get.call(inp).split(":");
-   const H=[...Array(24)].map((_,i)=>two(i)),M=[0,10,20,30,40,50].map(two);
+   const H=[...Array(24)].map((_,i)=>two(i)),M=[0,10,15,20,30,40,45,50].map(two);
    if(b&&!M.includes(b)){M.push(b);M.sort()} /* 前に保存した 08:15 などは、そのまま残す */
    opts(h,H);opts(m,M);h.value=a;m.value=b;
   };
