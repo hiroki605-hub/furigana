@@ -2719,7 +2719,7 @@ function renderDocList(){
  <div class="abbar dmon">${AB_MONTHS.map(m=>`<button type="button" data-m="${m}" class="${m===docM?"on":""}">${m}月${cnt[m]?`<span class="nb" style="background:#2f6f5e">${cnt[m]}</span>`:""}</button>`).join("")}</div></div>
   <div class="dcwrap"><div class="dccal"><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0">${cal}</div></div><aside class="dcside">${dcSide(R,T,docDay)}</aside></div>
   ${R.length?"":"<!--"}<div class="dselbar"><label class="ck"><input type="checkbox" id="dc-all"${allSel?" checked":""}${R.length?"":" disabled"}> 全部選ぶ</label><button type="button" id="dc-pall" class="pri"${docSel.size?"":" disabled"}>🖨 選んだ${docSel.size}件をまとめて印刷</button>${docSel.size?'<button type="button" id="dc-clr">選択をやめる</button>':""}</div>${R.length?"":"-->"}
-  ${R.length?`<div style="overflow-x:auto"><table class="abt"><thead><tr><th></th><th>日付</th><th>内容</th><th>提出日</th><th>状態</th><th>操作</th></tr></thead><tbody>${R.map(d=>{const lk=d.t==="sp"?spStOf(d.id):null;const pill=d.t==="sp"?(lk?'<span class="pill">📎 申立書つき</span>':(stNeed(d.reason)?'<span class="pill warn">申立書がまだです</span>':"")):"";return `<tr data-id="${esc(d.id)}"><td><input type="checkbox" class="dsel1" data-id="${esc(d.id)}"${docSel.has(d.id)?" checked":""}></td><td>${esc(dfj(docDate(d)))}${d.t==="ka"?"〜":(d.d2&&d.d2!==d.d1?"〜":"")}</td><td class="l">${esc(dcSummary(d))}${pill}</td><td>${esc(dfj(d.sub))}</td><td>${dcStatus(d.id)}</td><td class="act"><button type="button" class="b1" data-a="open">開く・変更</button>${d.t==="sp"&&!lk?'<button type="button" class="b3" data-a="mkst">📎 申立書</button>':""}<button type="button" data-a="print">🖨 印刷</button><button type="button" class="ico" data-a="copy" title="複製" aria-label="複製">⧉</button><button type="button" class="ico" data-a="del" title="削除" aria-label="削除">🗑</button></td></tr>`}).join("")}</tbody></table></div>`:""}`;
+  ${R.length?`<div style="overflow-x:auto"><table class="abt"><thead><tr><th></th><th>日付</th><th>内容</th><th>提出日</th><th>状態</th><th>操作</th></tr></thead><tbody>${R.map(d=>{const lk=d.t==="sp"?spStOf(d.id):null;const pill=d.t==="sp"?(lk?'<span class="pill">📎 申立書つき</span>':(stNeed(d.reason)?'<span class="pill warn">申立書がまだです</span>':"")):"";return `<tr data-id="${esc(d.id)}"><td><input type="checkbox" class="dsel1" data-id="${esc(d.id)}"${docSel.has(d.id)?" checked":""}></td><td>${esc(dfj(docDate(d)))}${d.t==="ka"?"〜":(d.d2&&d.d2!==d.d1?"〜":"")}</td><td class="l">${esc(dcSummary(d))}${pill}</td><td>${esc(dfj(d.sub))}</td><td>${dcStatus(d.id)}</td><td class="act"><button type="button" class="b1" data-a="open">開く・変更</button>${d.t==="sp"&&!lk?'<button type="button" class="b3" data-a="mkst">📎 申立書</button>':""}${lk?'<button type="button" class="b3" data-a="edst">📎 申立書を直す</button>':""}<button type="button" data-a="print">🖨 印刷</button><button type="button" class="ico" data-a="copy" title="複製" aria-label="複製">⧉</button><button type="button" class="ico" data-a="del" title="削除" aria-label="削除">🗑</button></td></tr>`}).join("")}</tbody></table></div>`:""}`;
  $("#dc-p").onclick=()=>{docFy--;renderDocList()};$("#dc-n").onclick=()=>{docFy++;renderDocList()};
  dcTipInit(el);el.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{docDay=b.dataset.day;renderDocList()});
  el.querySelectorAll(".dsel1").forEach(c=>c.onchange=()=>{c.checked?docSel.add(c.dataset.id):docSel.delete(c.dataset.id);renderDocList()});
@@ -2731,7 +2731,8 @@ function renderDocList(){
   const id=tr.dataset.id,D=MYDOCS[id];if(!D)return;
   tr.querySelector('[data-a="open"]').onclick=()=>openDoc(D.t,id);
   tr.querySelector('[data-a="print"]').onclick=()=>dPreview(D,id);
-  const mk=tr.querySelector('[data-a="mkst"]');if(mk)mk.onclick=()=>openDoc("st",null,stPreset(id,D));
+  const es=tr.querySelector('[data-a="edst"]');if(es)es.onclick=()=>openDoc("st",spStOf(id).id);
+   const mk=tr.querySelector('[data-a="mkst"]');if(mk)mk.onclick=()=>openDoc("st",null,stPreset(id,D));
   tr.querySelector('[data-a="copy"]').onclick=()=>{const c={...D,sub:dToday()};delete c.at;delete c.upd;delete c.link;["d1","d2","d0","d3","d4","d5","d6","days","hours"].forEach(k=>delete c[k]);[0,1,2].forEach(i=>["pre","post"].forEach(k=>delete c["e"+i+"_"+k]));openDoc(D.t,null,c);toast("コピーしました。日付を入れて保存してください")};
   tr.querySelector('[data-a="del"]').onclick=async()=>{
    const lk=D.t==="sp"?spStOf(id):null;
@@ -4017,6 +4018,39 @@ if(QS.get("view")==="gym"){
   card.append(tt[0]);tt[0].after(...tt.slice(1));
   fold("時間割を変える（半日・式など）",tt);
  }
+})();
+</script>
+<script>
+/* 出張・年休などの時刻は、10分おきに選ぶ */
+(()=>{
+ const SEL='#docm input[type="time"],#qk-s,#qk-e,#ab-s,#ab-e';
+ const nat=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
+ const two=n=>String(n).padStart(2,"0");
+ const opts=(el,list)=>{el.innerHTML='<option value="">--</option>'+list.map(v=>`<option value="${v}">${v}</option>`).join("")};
+ function make(inp){
+  if(inp.dataset.ten)return;inp.dataset.ten="1";
+  const w=document.createElement("span"),h=document.createElement("select"),m=document.createElement("select");
+  w.style.cssText="display:flex;align-items:center;gap:4px;white-space:nowrap";
+  for(const x of [h,m])x.style.cssText="width:auto;min-width:64px;font-size:16px;padding:6px 4px";
+  h.setAttribute("aria-label","時");m.setAttribute("aria-label","分");
+  w.append(h,"時",m,"分");
+  const show=()=>{
+   const [a="",b=""]=nat.get.call(inp).split(":");
+   const H=[...Array(24)].map((_,i)=>two(i)),M=[0,10,20,30,40,50].map(two);
+   if(b&&!M.includes(b)){M.push(b);M.sort()} /* 前に保存した 08:15 などは、そのまま残す */
+   opts(h,H);opts(m,M);h.value=a;m.value=b;
+  };
+  const put=()=>{
+   nat.set.call(inp,h.value?h.value+":"+(m.value||"00"):"");show();
+   inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}));
+  };
+  for(const x of [h,m]){x.addEventListener("change",e=>{e.stopPropagation();put()});x.addEventListener("input",e=>e.stopPropagation())}
+  Object.defineProperty(inp,"value",{configurable:true,get(){return nat.get.call(this)},set(v){nat.set.call(this,v);show()}});
+  inp.style.display="none";inp.after(w);show();
+ }
+ const scan=()=>document.querySelectorAll(SEL).forEach(make);
+ new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+ scan();
 })();
 </script>
 </body>
