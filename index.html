@@ -678,6 +678,15 @@ body.emb{background:#fff;font-size:16px}
 </style>
 <style id="pgcss"></style>
 <style>.dcbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.dcbtn button{font:inherit;padding:8px 14px;border:1px solid #2f6f5e;border-radius:8px;background:#fff;color:#2f6f5e;cursor:pointer}.dcbtn button.main{background:#2f6f5e;color:#fff}</style>
+<style>
+.page.vuni,.page.vuni .pc{height:auto!important;overflow:visible}
+.page.vuni table{table-layout:fixed;width:100%}
+.page.vuni th,.page.vuni td{height:auto!important}
+.page.vuni .cf{height:var(--uh)!important;min-height:0;overflow:hidden}
+.page.vuni td.tiny{background:#ffe44d!important}
+#uni-bar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:6px 0;font-size:15px}
+#uni-bar i{display:inline-block;width:14px;height:14px;background:#ffe44d;border:1px solid #999;margin-right:4px;vertical-align:-2px}
+</style>
 </head><body>
 <div id="namebox" hidden><div class="nbc"><h3 style="margin-top:0">はじめに、名前と所属を登録してください</h3><p style="font-size:14px">出張などを小学校・中学校に自動で分けるために使います。名前はフルネームで入れてください。</p><select id="nb-pick"></select><p style="font-size:13px;color:#6b7681;margin:0 0 4px">前に登録した人は、上の一覧から選ぶと、前のデータがそのまま見られます。はじめての人は、下に入れてください。</p><input id="nb-in" placeholder="姓（例：山田）" autocomplete="off"><input id="nb-mei" placeholder="名（例：花子）" autocomplete="off"><p style="font-size:17px;margin:8px 0 14px">所属：<label style="margin-right:18px"><input type="radio" name="nb-sch" value="elem" style="width:auto"> 小学校</label><label><input type="radio" name="nb-sch" value="mid" style="width:auto"> 中学校</label></p><button id="nb-ok" type="button">OK</button></div></div>
 <div id="toast" hidden></div>
@@ -2262,6 +2271,28 @@ $("#rq-t").addEventListener("focus",loadHist);
 let vMode="m",vAud="s",vym=ym,vfy=fy,vTok=0;
 const VEDIT=()=>!VIEWONLY&&canEdit();
 function fitEl(pg,k0){const pc=pg.querySelector(".pc");let k=k0||1;pg.style.setProperty("--k",k);fitRk(pg);while(pc.scrollHeight>pc.clientHeight+1&&k>0.35){k-=0.02;pg.style.setProperty("--k",k.toFixed(2))}}
+/* 予定表を見る：どの枠も同じ高さにして、入らない文字は縮める。小さくなりすぎた枠は黄色 */
+const UNI_DEF={m:{h:10,w:100},y:{h:11,w:100}},UNI_TINY=0.75;
+const uniKey=()=>vMode==="m"?"m":"y";
+function uniGet(){const k=uniKey();try{return{...UNI_DEF[k],...JSON.parse(localStorage.getItem("uni-"+k)||"{}")}}catch(e){return{...UNI_DEF[k]}}}
+function uniCells(){
+ const pg=$("#vpg");if(!pg)return;
+ let bar=$("#uni-bar");
+ if(!bar){
+  bar=document.createElement("div");bar.id="uni-bar";
+  bar.innerHTML='<label>枠の高さ <input type="range" id="uni-h" min="6" max="24" step="1"></label><label>表の幅 <input type="range" id="uni-w" min="80" max="180" step="5"></label><button type="button" id="uni-r">元の大きさ</button><span><i></i>黄色の枠は、文字が小さくなりすぎています</span>';
+  $("#vpvw").before(bar);
+  const save=()=>{try{localStorage.setItem("uni-"+uniKey(),JSON.stringify({h:+$("#uni-h").value,w:+$("#uni-w").value}))}catch(e){}uniCells();scaleView()};
+  $("#uni-h").onchange=$("#uni-w").onchange=save;
+  $("#uni-r").onclick=()=>{try{localStorage.removeItem("uni-"+uniKey())}catch(e){}uniCells();scaleView()};
+ }
+ const o=uniGet();$("#uni-h").value=o.h;$("#uni-w").value=o.w;
+ pg.style.width="";pg.style.width=pg.offsetWidth*o.w/100+"px";
+ pg.style.setProperty("--uh",o.h+"mm");
+ fitCells(pg);
+ pg.querySelectorAll(".cf").forEach(d=>{const f=(parseFloat(d.style.fontSize)||100)/100,sp=d.firstElementChild;
+  d.parentElement.classList.toggle("tiny",!!sp&&!!sp.textContent.trim()&&(f<UNI_TINY||sp.offsetHeight>d.clientHeight+0.5))});
+}
 function scaleView(){
  const pg=$("#vpg");if(!pg)return;
  const W=pg.offsetWidth,H=pg.offsetHeight,s=Math.min(1,($("#vpvw").clientWidth-18)/W);
@@ -2281,7 +2312,7 @@ async function renderView(){
  }catch(e){inner="<p>"+esc(e.message||e)+"</p>";pgk=pgk||"A4P"}
  if(tok!==vTok)return;
  $("#vpvs").innerHTML=`<div class="page pg${pgk}" id="vpg" style="--k:1"><div class="pc">${inner}</div></div>`;
- {const pg=$("#vpg");pg.classList.add("vfree");pg.style.setProperty("--k",k0);pg.style.setProperty("--rk",1)}$("#vsch").hidden=!isM;handBar(isM);scaleView();hideTip();updVHead();
+ {const pg=$("#vpg");pg.classList.add("vuni");pg.style.setProperty("--k",k0);pg.style.setProperty("--rk",1)}$("#vsch").hidden=!isM;handBar(isM);uniCells();scaleView();hideTip();updVHead();
 }
 
 /* ---- マウスを乗せた日の詳細（ふきだし）。スマホではタップで出る ---- */
@@ -2542,12 +2573,13 @@ function renderAb(){
  $("#ab-only").onchange=e=>{abOnly=e.target.checked;renderAb()};
  $("#ab-mon").querySelectorAll("button").forEach(b=>b.onclick=()=>{abDay="";abM=+b.dataset.m;renderAb()});
  const key=r=>(abSort==="kind"?AB_KINDS.indexOf(kindOf(r)):0)+"|"+r.date+"|"+(r.st||"")+"|"+(r.by||"");
- const rows=month.filter(r=>!abHide.has(kindOf(r))&&(!abPer||TKM||r.period)).sort((a,b)=>key(a)<key(b)?-1:key(a)>key(b)?1:(a.at||0)-(b.at||0));
+ const rows=month.filter(r=>(TKM||!abHide.has(kindOf(r)))&&(!abPer||TKM||r.period)).sort((a,b)=>key(a)<key(b)?-1:key(a)>key(b)?1:(a.at||0)-(b.at||0));
  $("#ab-sum").innerHTML=`<div class="abf"><b>表示する区分：</b>${AB_KINDS.map(k=>`<label><input type="checkbox" data-k="${k}"${abHide.has(k)?"":" checked"}> ${k}<span>${month.filter(r=>kindOf(r)===k).length}</span></label>`).join("")}${TKM||MGR?"":`<label style="border-color:#0b3d7a"><input type="checkbox" id="ab-per"${abPer?" checked":""}> 授業を入れない時限が入っているものだけ</label>`}<button type="button" id="ab-allk">すべて表示</button></div>
  <div class="abf"><b>並び順：</b><label><input type="radio" name="ab-sort" value="date"${abSort==="date"?" checked":""}> 日付順</label><label><input type="radio" name="ab-sort" value="kind"${abSort==="kind"?" checked":""}> 区分ごと（出張→年休→…）</label></div>
  <div style="margin:6px 0">${abDay?abDate(abDay)+" の連絡":abM+"月"}：${abDay?month.length:(cnt[abM]||0)}件${!abDay&&pen[abM]?`（未確認 ${pen[abM]}件）`:""}／表示中 ${rows.length}件</div>`;
- $("#ab-sum").querySelectorAll("input[data-k]").forEach(c=>c.onchange=()=>{c.checked?abHide.delete(c.dataset.k):abHide.add(c.dataset.k);renderAb()});
- {const pe=$("#ab-per");if(pe)pe.onchange=e=>{abPer=e.target.checked;renderAb()}};$("#ab-allk").onclick=()=>{abHide.clear();abPer=false;renderAb()};
+ if(TKM)$("#ab-sum").querySelector(".abf").remove();
+  $("#ab-sum").querySelectorAll("input[data-k]").forEach(c=>c.onchange=()=>{c.checked?abHide.delete(c.dataset.k):abHide.add(c.dataset.k);renderAb()});
+ {const pe=$("#ab-per");if(pe)pe.onchange=e=>{abPer=e.target.checked;renderAb()}};{const ak=$("#ab-allk");if(ak)ak.onclick=()=>{abHide.clear();abPer=false;renderAb()}}
  $("#ab-sum").querySelectorAll('[name="ab-sort"]').forEach(c=>c.onchange=()=>{abSort=c.value;renderAb()});
  const tb=$("#ab-tbl");let prev=null,body="";
  rows.forEach(r=>{
