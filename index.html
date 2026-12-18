@@ -792,7 +792,7 @@ body.gymp>#gymprt#gymprt{display:block!important}
    <input type="color" id="bx-c"><label><input type="checkbox" id="bx-b"> 太字</label><label><input type="checkbox" id="bx-u"> 下線</label>
    <button id="bx-del">削除</button>
   </div>
-  <p class="hint">テキストボックスは、緑の「✥」をつかんで動かし、文字は直接打ち込みます。</p>
+  <p class="hint" id="bxhint">テキストボックスは、緑の「✥」をつかんで動かし、文字は直接打ち込みます。</p>
   <details id="sttool"><summary>この表の文字の設定（大きさ・色・太さ・下線）</summary>
    <div class="seg" id="sp" style="margin-top:8px"></div>
    <div class="prow"><label>大きさ <input type="number" id="st-fs" step="0.5" min="4" max="40" style="width:70px"> pt</label><label>色 <input type="color" id="st-c"></label><label><input type="checkbox" id="st-b"> 太字</label><label><input type="checkbox" id="st-u"> 下線</label><button id="st-reset">初期値に戻す</button></div>
@@ -1606,7 +1606,7 @@ function annSub(){
 /* 他の先生向けの「見るだけ」表示：index.html?view=1 （Googleサイトへの埋め込み・リンク用）  ?view=1&aud=p で保護者用、&sch=mid で中学校 */
 const QS=new URLSearchParams(location.search),VIEWONLY=QS.get("view")==="1",EMBED=QS.get("view")==="today";var EMB_READY=false;
 let tab="in",sub="l",lastLock=null;
-const TABVIS={dev:["in","view","print","doc","ab","dy","gym","set"],staff:["in","view","doc"],mgr:["in","view","doc","ab","dy"],kyo:["in","view","doc","tk"],health:["in","view","doc","gym"]};
+const TABVIS={dev:["in","view","print","doc","ab","dy","gym","set"],staff:["in","view","print","doc"],mgr:["in","view","print","doc","ab","dy"],kyo:["in","view","print","doc","tk"],health:["in","view","print","doc","gym"]};
 const ROLEBYPASS=()=>VIEWONLY||EMBED||QS.get("view")==="gym";
 const tabOk=t=>ROLEBYPASS()||(TABVIS[myRole()]||[]).includes(t);
 const firstTab=()=>(TABVIS[myRole()]||[])[0]||"in";
@@ -2000,7 +2000,7 @@ function renderBoxes(){
  Object.entries(boxes).forEach(([id,b])=>{
   const el=document.createElement("div");el.className="tbx"+(id===selBox?" sel":"");el.dataset.id=id;
   el.style.cssText=`left:${b.x||0}mm;top:${b.y||0}mm;width:${b.w||50}mm`;
-  el.innerHTML='<span class="hnd">✥</span><div class="tt" contenteditable="true"></div>';
+  el.innerHTML=isAdmin()?'<span class="hnd">✥</span><div class="tt" contenteditable="true"></div>':'<div class="tt"></div>';
   const t=el.querySelector(".tt");t.textContent=b.t||"";
   t.style.cssText=`font-size:${b.fs||11}pt;color:${b.c||"#000"};font-weight:${b.b?700:400};text-decoration:${b.u?"underline":"none"}`;
   pg.appendChild(el);
@@ -2277,8 +2277,8 @@ function fitEl(pg,k0){const pc=pg.querySelector(".pc");let k=k0||1;pg.style.setP
 const UNI_DEF={m:{h:10,w:100},y:{h:11,w:100}},UNI_TINY=0.75;
 const uniKey=()=>vMode==="m"?"m":"y";
 function uniGet(){const k=uniKey();try{return{...UNI_DEF[k],...JSON.parse(localStorage.getItem("uni-"+k)||"{}")}}catch(e){return{...UNI_DEF[k]}}}
-/* 予定表を見る画面の印刷（管理職・教務・開発者だけ）。表は1枚に収める */
-const canViewPrint=()=>["mgr","kyo","dev"].includes(myRole());
+/* 予定表を見る画面の印刷（みんな同じ）。表は1枚に収める */
+const canViewPrint=()=>!VIEWONLY&&!EMBED;
 function printView(){
  const pg=$("#vpg");if(!pg||!canViewPrint())return;
  const land=pg.classList.contains("pgB4L"),mm=96/25.4,PW=(land?364:210)*mm,PH=(land?257:296)*mm;
@@ -3441,6 +3441,9 @@ function applyRole(){
  $("#hg-mine").hidden=$("#reqbtn").hidden;$("#hg-inbox").hidden=$("#inbtn").hidden&&$("#inbtn2").hidden;
  $("#rolebtn").hidden=!(useFb&&nm&&!dev);$("#rolebtn").textContent="🎭 役割："+({mgr:"管理職",kyo:"教務",health:"健康づくり部"}[r]||"一般");
  $("#admbtn").hidden=!(useFb&&nm&&!dev);
+ /* 印刷の設定（用紙・文字・テキストボックス）は開発者が決めたものを、みんなが同じように使う */
+ {const pe=dev||!useFb;["#addbox","#sttool","#bxhint"].forEach(q=>{const e=$(q);if(e)e.hidden=!pe});if(!pe){const b=$("#bxtool");if(b)b.hidden=true}
+  try{if($("#pg"))renderBoxes()}catch(e){}}
 
 }
 function openRole(){
