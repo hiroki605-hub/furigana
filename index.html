@@ -3449,11 +3449,12 @@ function applyRole(){
 function openRole(){
  if(!ME()){$("#namebox").hidden=false;return}
  const m=document.createElement("div");m.className="rqm";m.style.zIndex=90;
- m.innerHTML=`<div class="rbox" role="dialog" aria-modal="true" style="max-width:440px"><h4 style="font-size:20px;margin:0 0 10px">🎭 役割を登録</h4><p class="hint">役割によって、見える画面が変わります。管理職・教務は、開発者が決めた合言葉が必要です。</p>
+ m.innerHTML=`<div class="rbox" role="dialog" aria-modal="true" style="max-width:440px"><h4 style="font-size:20px;margin:0 0 10px">🎭 役割を登録</h4><p class="hint">役割によって、見える画面が変わります。一般の先生は合言葉はいりません。管理職・教務・健康づくり部は、開発者が決めた合言葉が必要です。</p>
  <select id="rl-s" style="font:inherit;font-size:17px;padding:8px;width:100%;margin:6px 0"><option value="staff">一般の先生（行事の申請・自分の出張／年休）</option><option value="mgr">管理職（予定表の編集・届出の一覧・学校日誌）</option><option value="kyo">教務（予定表の編集・時間割変更の希望）</option><option value="health">健康づくり部（一般の先生の画面＋体育館使用表）</option></select>
- <input id="rl-p" type="password" placeholder="合言葉（管理職・教務のとき）" style="font:inherit;font-size:17px;padding:8px;width:100%;box-sizing:border-box;margin:6px 0">
+ <input id="rl-p" type="password" placeholder="合言葉" style="font:inherit;font-size:17px;padding:8px;width:100%;box-sizing:border-box;margin:6px 0">
  <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="bigbtn pr" id="rl-ok">登録する</button><button type="button" class="bigbtn" id="rl-x">やめる</button></div></div>`;
  document.body.appendChild(m);const cur=lsGet("role");if(cur==="mgr"||cur==="kyo")m.querySelector("#rl-s").value=cur;
+ const rs=m.querySelector("#rl-s"),rp=m.querySelector("#rl-p"),rpUp=()=>{rp.hidden=rs.value==="staff"};rs.onchange=rpUp;rpUp();
  m.querySelector("#rl-x").onclick=()=>m.remove();
  m.querySelector("#rl-ok").onclick=async()=>{
   const k=m.querySelector("#rl-s").value;
