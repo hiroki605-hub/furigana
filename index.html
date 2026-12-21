@@ -704,6 +704,15 @@ body.emb{background:#fff;font-size:16px}
  #vside button,#vside input{font-size:13px!important;padding:4px 8px!important}
  #vside input[type=range]{padding:0!important;width:130px}
  #vside p.hint{order:9;font-size:12px}#vside #vreset button{width:100%}#vside #uni-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+ /* 左の列：説明文は出さず、ボタンを大きく */
+ #vview.side:not([hidden]){grid-template-columns:320px minmax(0,1fr)}
+ #vside{gap:10px}
+ #vside p.hint,#vside #vreset span,#vside #uni-bar span:has(i),#vside #vsch>b{display:none!important}
+ #vside button,#vside input{font-size:15px!important;padding:8px 10px!important}
+ #vside .seg{display:flex;width:100%;gap:4px}#vside .seg button{flex:1;white-space:nowrap;padding:8px 2px!important}
+ #vside #vmw{display:flex;width:100%;gap:4px}#vside #vm{flex:1;min-width:0}
+ #vside #vref,#vside #chlog{flex:1}#vside #uni-print{flex:1 0 100%;white-space:nowrap}
+ #vside input[type=range]{padding:0!important;width:200px}
 }
 </style>
 </head><body>
@@ -2441,7 +2450,7 @@ async function toggleHand(c){
 }
 function handBar(isM){
  let b=$("#vreset");
- if(!b){b=document.createElement("div");b.id="vreset";b.innerHTML=`<button type="button">この月の給食・部活動の手入力をすべて戻す</button> <span>給食・部活動は押すと○×が変わります。黄色の「手」は手入力です（もう一度押すと自動に戻ります）。</span>`;$("#vsch").after(b);b.querySelector("button").onclick=resetHand}
+ if(!b){b=document.createElement("div");b.id="vreset";b.innerHTML=`<button type="button">給食・部活の手入力を戻す</button> <span>給食・部活動は押すと○×が変わります。黄色の「手」は手入力です（もう一度押すと自動に戻ります）。</span>`;$("#vsch").after(b);b.querySelector("button").onclick=resetHand}
  b.hidden=!(isM&&vAud==="s"&&VEDIT());
 }
 async function resetHand(){
