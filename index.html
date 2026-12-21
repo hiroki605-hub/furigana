@@ -724,12 +724,22 @@ body.emb{background:#fff;font-size:16px}
 #docview .dgrid{max-width:920px;display:flex;flex-direction:column;gap:8px;margin:8px 0;--c:#1f5fa8;--bg2:#eef4fc}
 #docview .dgrp{width:100%;box-sizing:border-box;display:flex;align-items:stretch;gap:8px;padding:0 8px 0 0;background:var(--bg2);border:2px solid var(--c);border-radius:10px;overflow:hidden;flex-wrap:wrap}
 #docview .dgrp:nth-child(2){--c:#2f7d46;--bg2:#eef7f0}#docview .dgrp:nth-child(3){--c:#7b45ab;--bg2:#f5effa}
-#docview .dgrp h4{flex:0 0 104px;display:flex;align-items:center;justify-content:center;text-align:center;margin:0;padding:4px;background:var(--c);color:#fff;font-size:15px;letter-spacing:0}
+#docview .dgrid[hidden]{display:none!important}#docview .dgrp h4{flex:0 0 104px;display:flex;align-items:center;justify-content:center;text-align:center;margin:0;padding:4px;background:var(--c);color:#fff;font-size:15px;letter-spacing:0}
 #docview .dtile{flex:0 1 188px;width:auto;margin:6px 0;padding:6px 10px;gap:8px;border:1px solid var(--c);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 #docview .dtile:hover{background:var(--bg2);border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
 #docview .dtile .ic{font-size:22px;width:26px}#docview .dtile b{font-size:14px;color:var(--c)}#docview .dtile small{font-size:11px;line-height:1.3}
 #docview #dc-prof .dcard{margin:6px 0;padding:6px 12px;font-size:14px}
 @media(max-width:600px){#docview .dgrp{padding:0 8px}#docview .dgrp h4{flex:1 0 100%;margin:0 -8px}#docview .dtile{max-width:none}}
+/* 大きいボタン5つ。特休だけは、押すと下に3つの書類が出る */
+#dc-big{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:920px;margin:10px 0}
+#dc-big[hidden]{display:none}
+#dc-big button{font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:112px;padding:8px;border:3px solid var(--c);border-radius:14px;background:#fff;color:var(--c);cursor:pointer}
+#dc-big button:hover,#dc-big button.on{background:var(--c);color:#fff}
+#dc-big span{font-size:36px;line-height:1.1}#dc-big b{font-size:20px}
+#docview .dgrid:not(.sp){display:none}
+#docview .dgrid.sp .dgrp:nth-child(2){--c:#b4610f;--bg2:#fbf1e6;padding:0 8px}#docview .dgrid.sp h4{display:none}
+#docview .dgrid.sp .dgrp:not(:nth-child(2)),#docview .dgrid.sp #dc-new-nk{display:none}
+@media(max-width:600px){#dc-big{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head><body>
 <div id="namebox" hidden><div class="nbc"><h3 style="margin-top:0">はじめに、名前と所属を登録してください</h3><p style="font-size:14px">出張などを小学校・中学校に自動で分けるために使います。名前はフルネームで入れてください。</p><select id="nb-pick"></select><p style="font-size:13px;color:#6b7681;margin:0 0 4px">前に登録した人は、上の一覧から選ぶと、前のデータがそのまま見られます。はじめての人は、下に入れてください。</p><input id="nb-in" placeholder="姓（例：山田）" autocomplete="off"><input id="nb-mei" placeholder="名（例：花子）" autocomplete="off"><p style="font-size:17px;margin:8px 0 14px">所属：<label style="margin-right:18px"><input type="radio" name="nb-sch" value="elem" style="width:auto"> 小学校</label><label><input type="radio" name="nb-sch" value="mid" style="width:auto"> 中学校</label></p><button id="nb-ok" type="button">OK</button></div></div>
@@ -4207,6 +4217,15 @@ if(QS.get("view")==="gym"){
  /* 下の段のボタンが1つだけのときは、段そのものを出さない */
  const sub=document.getElementById("sub-tr"),one=()=>{const n=[...sub.querySelectorAll("button")].filter(b=>!b.hidden&&getComputedStyle(b).display!=="none").length;sub.style.display=!sub.hidden&&n<2?"none":"";setTabH()};
  if(sub){new MutationObserver(one).observe(sub,{attributes:true,subtree:true,attributeFilter:["hidden","class"]});one()}
+ /* 出張・年休などの大きいボタン（中身は今までのボタンをそのまま押す） */
+ const grid=document.querySelector("#dc-main .dgrid");
+ if(grid){const big=document.createElement("div");big.id="dc-big";
+  [["🚌","出張","#1f5fa8","dc-new-tr"],["🌴","年休","#2f7d46","dc-new-nk"],["🏥","特休","#b4610f",""],["📆","代休","#7b45ab","dc-new-fr"],["🔁","時間割<br>変更の希望","#0f7280","dc-new-tk"]].forEach(([ic,name,c,id])=>{
+   const b=document.createElement("button");b.type="button";b.style.setProperty("--c",c);b.innerHTML=`<span>${ic}</span><b>${name}</b>`;
+   b.onclick=()=>{if(id){grid.classList.remove("sp");big.querySelectorAll("button").forEach(x=>x.classList.remove("on"));document.getElementById(id).click()}
+    else b.classList.toggle("on",grid.classList.toggle("sp"))};
+   big.appendChild(b)});
+  grid.before(big);const sync=()=>big.hidden=grid.hidden;new MutationObserver(sync).observe(grid,{attributes:true,attributeFilter:["hidden"]});sync()}
  setTabH();
 })();
 </script>
