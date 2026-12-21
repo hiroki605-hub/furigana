@@ -2902,15 +2902,19 @@ function renderDocList(){
 }
 
 /* ---- 場所の候補：保存した出張伺いから自動で覚える（最近使った順）。まちがいは「候補から消す」で外せる ---- */
+/* 住所を確かめた施設：過去の入力や検索結果より、こちらの住所を使う */
+const FIXNAMES=["奈良県立教育研究所","奈良県教育研究所","県立教育研究所","教育研究所"],FIXADDR="磯城郡田原本町秦庄22-1";
 function placeBook(){
  const hp=MYPROF.hidePl,hide=new Set(Array.isArray(hp)?hp:Object.values(hp||{}));
  const m=new Map();
  dcList().filter(d=>d.t==="tr").forEach(d=>{const u=d.upd||d.at||0;[0,1,2].forEach(i=>{
   const p=String(d["r"+i+"_place"]||"").trim();if(!p||hide.has(p))return;
-  const a=String(d["r"+i+"_addr"]||"").trim(),o=m.get(p);
-  if(!o||u>=o.u)m.set(p,{a:a||(o&&o.a)||"",u,own:1});else if(!o.a&&a)o.a=a;
+  /* 住所は過去の書類から覚えない（用務先の名前だけ候補にする） */
+  const o=m.get(p);
+  if(!o||u>=o.u)m.set(p,{a:"",u,own:1});
  })});
  FACS.forEach(([n,a])=>{if(hide.has(n))return;const o=m.get(n);if(!o)m.set(n,{a,u:0,own:0});else if(!o.a)o.a=a});
+ FIXNAMES.forEach(n=>{if(hide.has(n))return;const o=m.get(n);if(o)o.a=FIXADDR;else if(n===FIXNAMES[0])m.set(n,{a:FIXADDR,u:0,own:0})});
  const list=[...m.entries()].sort((x,y)=>y[1].u-x[1].u).map(([n,o])=>[n,o.a,o.u,o.own]);
  const map={},addrs=new Set();list.forEach(([n,a])=>{map[n]=a;if(a)addrs.add(a)});
  return{list,map,addrs};
@@ -3072,7 +3076,7 @@ async function gmFixAddr(adr,name,base){
   if(!/[0-9０-９]/.test(a))return;
   const core=base.replace(/^(.*?[市町村])/,"$1").slice(0,Math.min(base.length,6));
   if(!a.includes(core.slice(0,4)))return;
-  if(adr.value===base){adr.value=a;adr.dispatchEvent(new Event("change"));toast("番地をAIで調べて入れました。念のため確認してください")}
+  if(adr.value===base){adr.value=a;adr.dataset.auto=a;adr.dispatchEvent(new Event("change"));toast("番地をAIで調べて入れました。念のため確認してください")}
  }catch(e){}
  finally{adr.style.background="";adr.title=""}
 }
@@ -3084,9 +3088,15 @@ function placeSuggest(inp,adr,PB){
  wrap.appendChild(box);
  let seq=0,timer=null,items=[],hi=-1,aiItems=[],view=[],wide=false;
  const hide=()=>{box.style.display="none"};
- const pick=it=>{inp.value=it.name;if(it.addr){adr.value=it.addr;hide();adr.dispatchEvent(new Event("change"));if(!/[0-9０-９]/.test(it.addr)&&gmKey())gmFixAddr(adr,it.name,it.addr);return}
+ const rank=n=>{const q=inp.value.trim(),v=[q,q.replace(/高校$/,"高等学校").replace(/中$/,"中学校").replace(/小$/,"小学校"),q.replace(/高等学校$/,"高校")];n=String(n||"");return v.includes(n)?0:v.some(x=>n.startsWith(x))?1:v.some(x=>n.includes(x))?2:3};
+ const byFit=(x,y)=>rank(x.name)-rank(y.name)||(x.km==null)-(y.km==null)||x.km-y.km;
+ /* 用務先を打ち直したら、自動で入った前の住所は消す（違う場所の住所が残らないように） */
+ const dropOld=()=>{const a=adr.value.trim();if(a&&(a===adr.dataset.auto||PB.addrs.has(a))){adr.value="";adr.dataset.auto=""}};
+ inp.addEventListener("input",dropOld);
+ const pick=it=>{inp.value=it.name;if(!it.addr)dropOld();if(it.addr){adr.value=it.addr;adr.dataset.auto=it.addr;hide();adr.dispatchEvent(new Event("change"));if(!/[0-9０-９]/.test(it.addr)&&gmKey())gmFixAddr(adr,it.name,it.addr);return}
   if(gmKey()){aiRun();return}hide()};
  const draw=(note)=>{
+  items=items.map(x=>FIXNAMES.includes(x.name)?{...x,addr:FIXADDR,ai:0}:x);
   view=wide?items:items.filter(inNara);
   if(!note&&!view.length&&inp.value.trim().length>=2)note=wide?"見つかりませんでした。住所は自分で入れてください":"奈良県内では見つかりませんでした。下のボタンで全国から探せます";
   box.innerHTML=view.map((it,i)=>`<div data-i="${i}" style="padding:7px 10px;cursor:pointer;border-bottom:1px solid #eee;${i===hi?"background:#e3f0ea":""}"><b>${esc(it.name)}</b>${it.ai?`<span style="font-size:11px;background:#fde9c8;border-radius:4px;padding:1px 5px;margin-left:6px">AI・要確認</span>`:""}${it.map?`<a data-maplink="1" href="${esc(it.map)}" target="_blank" rel="noopener" style="font-size:12px;margin-left:8px">Googleマップで見る</a>`:""}${it.km!=null?`<span style="float:right;color:#2f6f5e;font-size:13px">葛中から約${it.km<10?it.km.toFixed(1):Math.round(it.km)}km</span>`:""}<div style="font-size:13px;color:#666">${esc(it.addr||"（住所は入りません。自分で入れてください）")}</div></div>`).join("")+(note?`<div style="padding:6px 10px;font-size:12px;color:#888">${esc(note)}</div>`:"")+(inp.value.trim().length>=2?`<div data-wide="1" style="padding:9px 10px;cursor:pointer;background:#f3efe2;color:#6b5a1e;font-weight:bold">${wide?"↩ 奈良県内だけにもどす":"🔍 奈良県以外も探す（全国から）"}</div>`:"")+(inp.value.trim().length>=2&&!gmKey()?`<div data-ai="1" style="padding:9px 10px;cursor:pointer;background:#eef4f1;color:#2f6f5e;font-weight:bold">🔍 AI（Gemini）でも探したい　→　「あなたの情報」でキーを入れる</div>`:"");
@@ -3123,7 +3133,7 @@ function placeSuggest(inp,adr,PB){
    const mlk=gmMapLinks(j);
    aiItems=await Promise.all(arr.slice(0,3).map(async x=>{const l=await addrLL(x.addr);return{name:String(x.name||""),addr:String(x.addr||"").replace(/^奈良県/,""),ll:l,km:l?hav(sch,l):null,ai:1,map:((mlk.find(c=>c.title&&(String(x.name||"").includes(c.title)||c.title.includes(String(x.name||"").slice(0,5))))||{}).uri)||""}}));
    if(my!==seq)return;
-   {const by=(x,y)=>(x.km==null)-(y.km==null)||x.km-y.km;items=items.filter(x=>!x.ai&&!aiItems.some(a=>a.name===x.name)).sort(by).slice(0,7).concat(aiItems).sort(by)};hi=-1;draw(aiItems.length?"AIが調べた結果です。住所は、念のため確かめてください":"AIでも見つかりませんでした。住所は自分で入れてください");
+   {const by=byFit;items=items.filter(x=>!x.ai&&!aiItems.some(a=>a.name===x.name)).sort(by).slice(0,7).concat(aiItems).sort(by)};hi=-1;draw(aiItems.length?"AIが調べた結果です。住所は、念のため確かめてください":"AIでも見つかりませんでした。住所は自分で入れてください");
   }catch(e){draw("AI検索できませんでした："+(e&&e.message||e)+(e&&e.quota?"":"（キーが違うかもしれません。「あなたの情報」の「変更」で、キーを確かめてください）"))}
  }
  async function run(){
@@ -3133,7 +3143,7 @@ function placeSuggest(inp,adr,PB){
   const seen=new Set(),ll=await Promise.all(loc.map(x=>addrLL(x[1])));
   if(my!==seq)return;
   const mk=(n,a,l)=>({name:n,addr:a,ll:l,km:l?hav(sch,l):null});
-  const merge=arr=>{const m=new Map();arr.forEach(it=>{const k=it.name;if(!m.has(k)||(!m.get(k).addr&&it.addr))m.set(k,it)});return[...m.values()].sort((x,y)=>(x.km==null)-(y.km==null)||x.km-y.km).filter(x=>wide||inNara(x)).slice(0,10)};
+  const merge=arr=>{const m=new Map();arr.forEach(it=>{const k=it.name;if(!m.has(k)||(!m.get(k).addr&&it.addr))m.set(k,it)});return[...m.values()].sort(byFit).filter(x=>wide||inNara(x)).slice(0,10)};
   let base=loc.map((x,i)=>mk(x[0],x[1],ll[i]));
   items=merge(base);hi=-1;draw(q.length>=2&&gmKey()?"AI（Gemini）が探しています…":"");
   if(q.length<2)return;
@@ -3144,7 +3154,7 @@ function placeSuggest(inp,adr,PB){
     const names=new Set(found.map(x=>x.name));items=found.concat(merge(base).filter(x=>!names.has(x.name)));wide=wide||found.some(x=>!inNara(x));hi=-1;draw(found.length?"上は、Googleマップの検索結果です":"Googleマップでは見つかりませんでした");return}
    catch(e){if(my!==seq)return;note="Googleマップ検索ができませんでした："+(e&&e.message||e)}
   }
-  if(/[0-9０-９]|[市町村]|丁目/.test(q)){
+  if(/丁目|番地|[0-9０-９]+[-−－‐][0-9０-９]+|[市町村].*[0-9０-９]/.test(q)){
    try{(await gsiQ(q)).slice(0,3).forEach(x=>online.push(mk(x.title,x.title.replace(/^奈良県/,""),x.ll)))}catch(e){}
   }
   if(my!==seq)return;
@@ -3201,7 +3211,7 @@ function openDoc(t,id,preset){
    box.querySelector("#dm-form").prepend(bn);
   }}
  trSetup(box);
- [0,1,2].forEach(i=>{const p=box.querySelector(`[data-k="r${i}_place"]`);if(!p)return;const fill=()=>{const a=box.querySelector(`[data-k="r${i}_addr"]`),n=p.value.trim();if(a&&book[n]&&(!a.value.trim()||PB.addrs.has(a.value.trim())))a.value=book[n]};p.addEventListener("input",fill);p.addEventListener("change",fill)});
+ [0,1,2].forEach(i=>{const p=box.querySelector(`[data-k="r${i}_place"]`);if(!p)return;const fill=()=>{const a=box.querySelector(`[data-k="r${i}_addr"]`),n=p.value.trim();if(a&&FIXNAMES.includes(n)){a.value=FIXADDR;a.dataset.auto=FIXADDR;return}if(a&&book[n]&&(!a.value.trim()||PB.addrs.has(a.value.trim())))a.value=book[n]};p.addEventListener("input",fill);p.addEventListener("change",fill)});
  box.querySelectorAll("[data-fill]").forEach(b=>b.onclick=()=>{const e=box.querySelector(`[data-k="${b.dataset.fill}"]`);if(e){e.value=b.dataset.v;e.dispatchEvent(new Event("input",{bubbles:true}))}});
  box.querySelectorAll(".wdb").forEach(sp=>{const inp=box.querySelector(`[data-k="${sp.dataset.w}"]`);if(!inp)return;const u=()=>{const o=dfz(inp.value);sp.textContent=o?`（${o.w}）`:"";sp.className="wdb"+(o&&o.w==="日"?" su":o&&o.w==="土"?" sa":"")};inp.addEventListener("input",u);inp.addEventListener("change",u);u()});
  box.querySelectorAll("[data-when]").forEach(w=>{const[k,v]=w.dataset.when.split("="),upd=()=>{const c=box.querySelector(`[data-k="${k}"]:checked`);w.hidden=!(c&&c.value===v)};box.querySelectorAll(`[data-k="${k}"]`).forEach(r=>r.addEventListener("change",upd));upd()});
