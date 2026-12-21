@@ -713,6 +713,12 @@ body.emb{background:#fff;font-size:16px}
  #vside #vmw{display:flex;width:100%;gap:4px}#vside #vm{flex:1;min-width:0}
  #vside #vref,#vside #chlog{flex:1}#vside #uni-print{flex:1 0 100%;white-space:nowrap}
  #vside input[type=range]{padding:0!important;width:200px}
+ /* 印刷・保存の画面：操作ボタンを小さく */
+ #pstick{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:4px 0}
+ #pstick .bar{margin:0!important;padding:0!important;gap:4px!important;display:flex;flex-wrap:wrap;align-items:center}
+ #pstick .bar[hidden],#pstick [hidden]{display:none!important}
+ #pstick button,#pstick input,#pstick select{font-size:12px!important;padding:3px 8px!important;min-height:0!important;height:auto!important}
+ #pstick b{font-size:13px!important}
 }
 </style>
 </head><body>
@@ -4185,8 +4191,10 @@ if(QS.get("view")==="gym"){
   const W=pg.offsetWidth,H=pg.offsetHeight,room=innerHeight-document.getElementById("tabs").offsetHeight-28,s=Math.min(1,(w.clientWidth-18)/W,room/H);
   document.getElementById("vpvs").style.transform=`scale(${s})`;const h=document.getElementById("vpvh");h.style.height=H*s+"px";h.style.width=W*s+"px"};
  /* 予定表の画面だけ、上の長い説明を隠して表を広くする */
- let help=null;const hideHelp=()=>{if(!help){const t=document.createTreeWalker(document.querySelector("main"),NodeFilter.SHOW_TEXT);let n;while((n=t.nextNode()))if(n.textContent.includes("印刷プレビューと同じ形で確認する画面")){help=n.parentElement;break}}
-  if(help)help.style.setProperty("display",v.hidden||innerWidth<900?"":"none",v.hidden||innerWidth<900?"":"important")};
+ let help=null;const hideHelp=()=>{if(!help){const t=document.createTreeWalker(document.querySelector("main"),NodeFilter.SHOW_TEXT);let n;while((n=t.nextNode()))if(/印刷プレビューと同じ形で確認する画面|出したいものを選んで、印刷/.test(n.textContent)){help=n.parentElement;break}}
+  const pv=document.getElementById("pview"),off=(v.hidden&&(!pv||pv.hidden))||innerWidth<900;
+  if(help)help.style.setProperty("display",off?"":"none",off?"":"important")};
+ {const pv=document.getElementById("pview");if(pv)new MutationObserver(()=>setTimeout(()=>{hideHelp();setTabH();scalePv()},0)).observe(pv,{attributes:true,attributeFilter:["hidden"]})}
  new MutationObserver(()=>{setTimeout(hideHelp,0);setTabH();if(!v.hidden)requestAnimationFrame(()=>scaleView())}).observe(v,{attributes:true,attributeFilter:["hidden"]});
  setTabH();
 })();
