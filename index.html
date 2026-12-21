@@ -689,6 +689,23 @@ body.emb{background:#fff;font-size:16px}
 #uni-print[hidden]{display:none}
 #uni-bar i{display:inline-block;width:14px;height:14px;background:#ffe44d;border:1px solid #999;margin-right:4px;vertical-align:-2px}
 </style>
+<style>
+/* 画面上部を小さく、予定表は左にメニュー・右に表 */
+@media screen and (min-width:900px){
+ header{padding:2px 10px}header h1{font-size:15px;margin:0}
+ #tabs .trow button{min-height:0!important;padding-top:3px!important;padding-bottom:3px!important}
+ #tabs{padding-top:2px}header .hbtn{padding-top:2px;padding-bottom:2px}
+ #tabs .trow{margin-bottom:2px}#tabs .grp{font-size:14px;padding:3px 2px}
+ #tabs .trow2{padding:3px 8px}#tabs .trow2 .sub{font-size:13px;padding:2px}
+ #vview.side:not([hidden]){display:grid;grid-template-columns:240px minmax(0,1fr);gap:10px;align-items:start;padding-top:6px}
+ #vside{grid-column:1;position:sticky;top:var(--tabh,64px);max-height:calc(100vh - var(--tabh,64px));overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:13px}
+ #vview.side #vpvw{grid-column:2;grid-row:1}
+ #vside .stk{position:static}#vside .bar{display:flex;flex-wrap:wrap;gap:4px!important;margin:0;padding:0 0 4px!important}
+ #vside button,#vside input{font-size:13px!important;padding:4px 8px!important}
+ #vside input[type=range]{padding:0!important;width:130px}
+ #vside p.hint{order:9;font-size:12px}#vside #vreset button{width:100%}#vside #uni-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+}
+</style>
 </head><body>
 <div id="namebox" hidden><div class="nbc"><h3 style="margin-top:0">はじめに、名前と所属を登録してください</h3><p style="font-size:14px">出張などを小学校・中学校に自動で分けるために使います。名前はフルネームで入れてください。</p><select id="nb-pick"></select><p style="font-size:13px;color:#6b7681;margin:0 0 4px">前に登録した人は、上の一覧から選ぶと、前のデータがそのまま見られます。はじめての人は、下に入れてください。</p><input id="nb-in" placeholder="姓（例：山田）" autocomplete="off"><input id="nb-mei" placeholder="名（例：花子）" autocomplete="off"><p style="font-size:17px;margin:8px 0 14px">所属：<label style="margin-right:18px"><input type="radio" name="nb-sch" value="elem" style="width:auto"> 小学校</label><label><input type="radio" name="nb-sch" value="mid" style="width:auto"> 中学校</label></p><button id="nb-ok" type="button">OK</button></div></div>
 <div id="toast" hidden></div>
@@ -2360,7 +2377,7 @@ function updVHead(){
  const off=()=>{if(vsh)vsh.hidden=true};
  if(!pg||!vv||vv.hidden)return off();
  const th=pg.querySelector("thead"),tb=pg.querySelector("tbody");if(!th||!tb)return off();
- const stk=vv.querySelector(".stk"),top=stk?stk.getBoundingClientRect().bottom:0;
+ const stk=innerWidth>=900?document.getElementById("tabs"):vv.querySelector(".stk"),top=stk?stk.getBoundingClientRect().bottom:0;
  const pr=pg.getBoundingClientRect(),tr=th.getBoundingClientRect(),br=tb.getBoundingClientRect();
  if(!(tr.top<top&&br.bottom>top+tr.height))return off();
  if(!vsh){vsh=document.createElement("div");vsh.id="vsh";document.body.appendChild(vsh)}
@@ -2931,6 +2948,13 @@ async function gsiQ(q){const r=await fetch("https://msearch.gsi.go.jp/address-se
 function schoolLL(){if(!GEO.school)GEO.school=gsiQ(SCH_ADDR).then(a=>a[0]?a[0].ll:SCH_FB).catch(()=>SCH_FB);return GEO.school}
 function addrLL(addr){if(!addr)return Promise.resolve(null);if(!GEO.cache.has(addr))GEO.cache.set(addr,gsiQ(/[都道府県]/.test(addr.slice(0,4))?addr:"奈良県"+addr).then(a=>a[0]?a[0].ll:null).catch(()=>null));return GEO.cache.get(addr)}
 let GMOK=0,GMWAIT=0;
+/* Googleマップ（Places API）の検索キー。課金につながるので、このパソコンの中だけに保存する */
+const mapKey=()=>{try{return localStorage.getItem("gmapsKey")||""}catch(e){return""}};
+async function mapsQ(q,ll){
+ const r=await fetch("https://places.googleapis.com/v1/places:searchText",{method:"POST",headers:{"Content-Type":"application/json","X-Goog-Api-Key":mapKey(),"X-Goog-FieldMask":"places.displayName,places.formattedAddress,places.location,places.googleMapsUri"},body:JSON.stringify({textQuery:q,languageCode:"ja",regionCode:"JP",pageSize:8,locationBias:{circle:{center:{latitude:ll[0],longitude:ll[1]},radius:50000}}})});
+ const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);
+ return(j.places||[]).map(p=>({name:p.displayName&&p.displayName.text||"",addr:String(p.formattedAddress||"").replace(/^日本、\s*/,"").replace(/^〒\s*[0-9０-９]{3}[-－‐][0-9０-９]{4}\s*/,"").replace(/^奈良県/,""),ll:p.location?[p.location.latitude,p.location.longitude]:null,map:p.googleMapsUri||"",gm:1}));
+}
 const GM_TRIES=[["gemini-3.5-flash-lite",2],["gemini-3.5-flash",2],["gemini-3.5-flash-lite",1],["gemini-3.5-flash",1],["gemini-flash-latest",1],["gemini-2.5-flash",1],["gemini-3.5-flash-lite",0],["gemini-flash-latest",0]];
 function gmBody(b,lv,ll){b=Object.assign({},b);if(lv===0)delete b.tools;else if(lv===2){b.tools=[{google_search:{}},{googleMaps:{}}];if(ll)b.toolConfig={retrievalConfig:{latLng:{latitude:ll[0],longitude:ll[1]}}}}return b}
 function gmMapLinks(j){try{return((j.candidates||[])[0].groundingMetadata.groundingChunks||[]).map(c=>c.maps).filter(Boolean)}catch(e){return[]}}
@@ -2996,6 +3020,8 @@ function placeSuggest(inp,adr,PB){
   view=wide?items:items.filter(inNara);
   if(!note&&!view.length&&inp.value.trim().length>=2)note=wide?"見つかりませんでした。住所は自分で入れてください":"奈良県内では見つかりませんでした。下のボタンで全国から探せます";
   box.innerHTML=view.map((it,i)=>`<div data-i="${i}" style="padding:7px 10px;cursor:pointer;border-bottom:1px solid #eee;${i===hi?"background:#e3f0ea":""}"><b>${esc(it.name)}</b>${it.ai?`<span style="font-size:11px;background:#fde9c8;border-radius:4px;padding:1px 5px;margin-left:6px">AI・要確認</span>`:""}${it.map?`<a data-maplink="1" href="${esc(it.map)}" target="_blank" rel="noopener" style="font-size:12px;margin-left:8px">Googleマップで見る</a>`:""}${it.km!=null?`<span style="float:right;color:#2f6f5e;font-size:13px">葛中から約${it.km<10?it.km.toFixed(1):Math.round(it.km)}km</span>`:""}<div style="font-size:13px;color:#666">${esc(it.addr||"（住所は入りません。自分で入れてください）")}</div></div>`).join("")+(note?`<div style="padding:6px 10px;font-size:12px;color:#888">${esc(note)}</div>`:"")+(inp.value.trim().length>=2?`<div data-wide="1" style="padding:9px 10px;cursor:pointer;background:#f3efe2;color:#6b5a1e;font-weight:bold">${wide?"↩ 奈良県内だけにもどす":"🔍 奈良県以外も探す（全国から）"}</div>`:"")+(inp.value.trim().length>=2&&!gmKey()?`<div data-ai="1" style="padding:9px 10px;cursor:pointer;background:#eef4f1;color:#2f6f5e;font-weight:bold">🔍 AI（Gemini）でも探したい　→　「あなたの情報」でキーを入れる</div>`:"");
+  if(inp.value.trim().length>=2){box.insertAdjacentHTML("beforeend",`<div style="padding:7px 10px;font-size:13px;display:flex;gap:14px;flex-wrap:wrap;border-top:1px solid #eee"><a data-maplink="1" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(inp.value.trim())}">🗺 Googleマップで開いて確かめる</a><a data-mapkey="1" href="#">${mapKey()?"マップ検索キーを変える":"Googleマップ検索のキーを入れる"}</a></div>`);
+   box.querySelector("[data-mapkey]").onmousedown=e=>{e.preventDefault();const v=prompt("Google Maps Platform の APIキー（Places API (New) を有効にしたもの）を貼ってください。空にしてOKを押すと消えます。",mapKey());if(v===null)return;try{v.trim()?localStorage.setItem("gmapsKey",v.trim()):localStorage.removeItem("gmapsKey")}catch(x){}aiItems=[];run()}}
   box.style.display=(view.length||note||inp.value.trim().length>=2)?"block":"none";
   const ab=box.querySelector("[data-ai]");if(ab)ab.onmousedown=e=>{e.preventDefault();hide();$("#docm").hidden=true;profEdit=true;profG=MYPROF.grade||"";renderProf();setTimeout(()=>{const t=$("#dc-prof");if(t)t.scrollIntoView({behavior:"smooth"})},50);toast("下の「AI検索のキー」の欄に入れてください")};
   box.querySelectorAll("[data-i]").forEach(d=>d.onmousedown=e=>{e.preventDefault();pick(view[+d.dataset.i])});
@@ -3042,12 +3068,18 @@ function placeSuggest(inp,adr,PB){
   items=merge(base);hi=-1;draw(q.length>=2&&gmKey()?"AI（Gemini）が探しています…":"");
   if(q.length<2)return;
   let online=[],note="";
+  if(mapKey()){
+   try{const found=(await mapsQ(q,sch)).map(x=>({...x,km:x.ll?hav(sch,x.ll):null}));if(my!==seq)return;
+    /* Googleマップの結果は、マップの順（名前が合う順）のまま上に出す */
+    const names=new Set(found.map(x=>x.name));items=found.concat(merge(base).filter(x=>!names.has(x.name)));wide=wide||found.some(x=>!inNara(x));hi=-1;draw(found.length?"上は、Googleマップの検索結果です":"Googleマップでは見つかりませんでした");return}
+   catch(e){if(my!==seq)return;note="Googleマップ検索ができませんでした："+(e&&e.message||e)}
+  }
   if(/[0-9０-９]|[市町村]|丁目/.test(q)){
    try{(await gsiQ(q)).slice(0,3).forEach(x=>online.push(mk(x.title,x.title.replace(/^奈良県/,""),x.ll)))}catch(e){}
   }
   if(my!==seq)return;
   items=merge(base.concat(online,aiItems));hi=-1;draw(note||(items.length||gmKey()?"":"見つかりませんでした。住所は自分で入れてください"));
-  if(gmKey()&&!aiItems.length)aiRun();
+  if(!note&&gmKey()&&!aiItems.length)aiRun();
  }
  const go=()=>{aiItems=[];clearTimeout(timer);timer=setTimeout(run,500)};
  inp.addEventListener("input",go);inp.addEventListener("focus",()=>{if(!inp.value.trim())run()});
@@ -3311,7 +3343,7 @@ function paperKyu(D,title,sub,intro,dates,note,rw){
  <div class="kg"><p style="margin:0 0 6mm">${intro}</p><p style="margin:0 0 6mm">${dj(D.sub)}</p><p style="margin:0">${dEs(D.school)}校長　殿</p></div>
  <div class="kg" style="margin-left:85mm;line-height:2.6"><div>所　属　　${dEs(D.school)}</div><div>職・氏名　${dEs(D.job)}　${dEs(D.name)}　　印</div></div>
  <div class="kg"><p class="c" style="margin:0 0 8mm;letter-spacing:.5em">記</p>${dates}</div>
- </div>${note===null?"":`<div class="kn"><p style="margin:0;border-top:.2mm solid #888;padding-top:5mm">2　備　考　${dEs(note||"")}</p></div>`}</div></div>`;
+ </div>${note===null?"":`<div class="kn"><p style="margin:0;padding-top:5mm">2　備　考　${dEs(note||"")}</p></div>`}</div></div>`;
 }
 function paperSp(D){
  const dy=D.days||((+D.hours>0&&(!D.d2||D.d2===D.d1))?"":dDays(D));
@@ -4129,6 +4161,25 @@ if(QS.get("view")==="gym"){
  const scan=()=>document.querySelectorAll(SEL).forEach(make);
  new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
  scan();
+})();
+</script>
+<script>
+/* 予定表の操作ボタンや説明を、左の列にまとめる */
+(()=>{const v=document.getElementById("vview"),w=document.getElementById("vpvw");if(!v||!w)return;
+ const a=document.createElement("div");a.id="vside";const fit=document.createElement("button");fit.type="button";
+ let all=false;const label=()=>fit.textContent=all?"🔍 大きく表示にもどす":"🗐 1ページ全体を表示";label();
+ fit.onclick=()=>{all=!all;label();scaleView();scrollTo(0,0)};
+ const move=()=>{[...v.children].forEach(c=>{if(c!==a&&c!==w)a.appendChild(c)})};
+ v.classList.add("side");v.insertBefore(a,w);a.appendChild(fit);move();new MutationObserver(move).observe(v,{childList:true});
+ const base=scaleView;
+ scaleView=function(){base();const pg=document.getElementById("vpg");if(!all||!pg||v.hidden)return;
+  const W=pg.offsetWidth,H=pg.offsetHeight,room=innerHeight-document.getElementById("tabs").offsetHeight-28,s=Math.min(1,(w.clientWidth-18)/W,room/H);
+  document.getElementById("vpvs").style.transform=`scale(${s})`;const h=document.getElementById("vpvh");h.style.height=H*s+"px";h.style.width=W*s+"px"};
+ /* 予定表の画面だけ、上の長い説明を隠して表を広くする */
+ let help=null;const hideHelp=()=>{if(!help){const t=document.createTreeWalker(document.querySelector("main"),NodeFilter.SHOW_TEXT);let n;while((n=t.nextNode()))if(n.textContent.includes("印刷プレビューと同じ形で確認する画面")){help=n.parentElement;break}}
+  if(help)help.style.setProperty("display",v.hidden||innerWidth<900?"":"none",v.hidden||innerWidth<900?"":"important")};
+ new MutationObserver(()=>{setTimeout(hideHelp,0);setTabH();if(!v.hidden)requestAnimationFrame(()=>scaleView())}).observe(v,{attributes:true,attributeFilter:["hidden"]});
+ setTabH();
 })();
 </script>
 </body>
