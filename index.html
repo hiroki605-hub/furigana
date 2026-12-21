@@ -2670,7 +2670,11 @@ function renderAb(){
   for(let d=1;d<=dim(Y,abM);d++){const k=pre+pad(d),L=all.filter(r=>r.date===k&&!abHide.has(kindOf(r))&&(!abOnly||(!r.done&&!isOldImp(r)))),ks=Object.keys(ST).filter(n=>L.some(r=>kindOf(r)===n));
    const bg=ks.length>1?`linear-gradient(90deg,${ks.map((n,i)=>`${ST[n][1]}40 ${i*100/ks.length}% ${(i+1)*100/ks.length}%`).join(",")})`:ks.length?ST[ks[0]][1]+"40":"#fff";
    h+=`<button type="button" data-d="${k}"${ks.length||k===abDay?"":" disabled"} style="background:${bg};border:${k===abDay?"3px solid #222":"1px solid "+(ks.length?ST[ks[0]][1]:"#ddd")}">${d}<br><small>${ks.map(n=>ST[n][0]+L.filter(r=>kindOf(r)===n).length).join(" ")}</small></button>`}
-  cal.innerHTML=h;cal.querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>{abDay=abDay===b.dataset.d?"":b.dataset.d;renderAb()})}
+  cal.innerHTML=h;{const tp=document.getElementById("dctip");if(tp)tp.hidden=true}
+  cal.querySelectorAll("button[data-d]").forEach(b=>{const k=b.dataset.d,L=all.filter(r=>r.date===k&&!abHide.has(kindOf(r))&&(!abOnly||(!r.done&&!isOldImp(r)))).sort((x,y)=>Object.keys(ST).indexOf(kindOf(x))-Object.keys(ST).indexOf(kindOf(y))||(x.st||"").localeCompare(y.st||""));
+   if(L.length)b.dataset.tip=`<b>${esc(abDate(k))}　${L.length}件</b>`+L.slice(0,15).map(r=>{const t=r.allday?"終日":(r.st||r.en)?`${r.st||""}〜${r.en||""}`:"";return `<div style="margin-top:4px">${ST[kindOf(r)][0]} <b>${esc(r.by||"")}</b>　${esc(r.cat||"その他")}　${esc(t)}${r.note?`<br>${esc(r.note)}`:""}</div>`}).join("")+(L.length>15?`<div>ほか${L.length-15}件（日を押すと全部出ます）</div>`:"");
+   b.onclick=()=>{abDay=abDay===k?"":k;renderAb()}});
+  dcTipInit(cal)}
  const tb=$("#ab-tbl");let prev=null,body="";
  rows.forEach(r=>{
   const k=kindOf(r),g=abSort==="kind"?k:r.date,first=g!==prev;
