@@ -133,7 +133,7 @@ textarea{width:100%;min-height:70px;font:inherit;border:1px solid var(--line);bo
 .page th,.page td{border:.25mm solid #555;padding:.2mm .8mm;line-height:1.2;text-align:center;overflow-wrap:anywhere;background:none}
 .page th{background:#eceee9}
 .page td.l{text-align:left}
-.page table.fxt{table-layout:fixed}.page .cf{display:flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box;padding:0 .8mm;line-height:1.15}.page .cf.l{justify-content:flex-start;text-align:left}.page .cf span{max-width:100%;overflow-wrap:anywhere}.page .cf.l span{flex:1;min-width:0}
+.page table.fxt{table-layout:fixed}.page .cf{display:flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box;padding:0 .8mm;line-height:1.15}.page .cf.l{justify-content:flex-start;text-align:left}.page .cf span{max-width:100%;overflow-wrap:anywhere;word-break:auto-phrase;line-break:strict}.page .cf.l span{flex:1;min-width:0}
 .page tr.sun td,.page td.sun{background:#f6dcdc}.page tr.sat td,.page td.sat{background:#dbe7f5}
 .page .hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:1mm}
 .page .hd h2{margin:0;border:0}
@@ -1754,7 +1754,7 @@ let RH=0,RHC=false;   /* RHC=true の表（月の表）は行の高さ全体を 
 const rowH=(pg,rows,reserve)=>Math.max(3.5,Math.min(9,((pg==="A4P"?278:242)-reserve)/rows-0.25)).toFixed(2);
 const CELL=(tag,t,c,a,st)=>RH>0?(hh=>`<${tag} ${a} class="${c}" style="${st};height:${hh};padding:0"><div class="cf ${c}" style="height:${hh}"><span>${t}</span></div></${tag}>`)(RHC?`calc(${RH}mm*var(--rk,1))`:`${RH}mm`):`<${tag} ${a} class="${c}" style="${st}">${t}</${tag}>`;
 const TH=(t,a="")=>CELL("th",t,"",a,S("head"));
-const kxHtml=t=>segs(t).map(i=>{const m=/^(\d{1,2}:\d{2})\s+(.*)$/.exec(i),tm=m?m[1]:"",r=m?m[2]:i,n=/（([^（）]*)）$/.exec(r),body=n?r.slice(0,n.index):r,nm=n?n[0]:"";return `<div style="margin:0 0 2px">${tm?`<span style="white-space:nowrap">${esc(tm)}</span> `:""}${esc(body)}${nm?`<span style="white-space:nowrap">${esc(nm)}</span>`:""}</div>`}).join("");
+const kxHtml=t=>segs(t).map(i=>{const m=/^(\d{1,2}:\d{2})\s+(.*)$/.exec(i),tm=m?m[1]:"",r=m?m[2]:i,n=/（([^（）]*)）$/.exec(r),body=n?r.slice(0,n.index):r,nm=n?n[0]:"";return `<div style="margin:0;line-height:1.08">${tm?`<span style="white-space:nowrap">${esc(tm)}</span> `:""}${esc(body)}${nm?`<span style="white-space:nowrap">${esc(nm)}</span>`:""}</div>`}).join("");
 const TD=(t,c="",a="")=>CELL("td",t,c,a,S("body"));
 const HD=(l,r)=>`<div class="hd"><h2 style="${S("title")}">${l}</h2><span style="font-size:calc(9pt*var(--k,1))">${r}</span></div>`;
 const plain=t=>String(t||"").replace(/[〈〉]/g,"");
@@ -1892,12 +1892,12 @@ async function bStaffM(ymP=$("#pm").value,verArg,edit){
  RH=rowH("A4P",dim(y,m)+1,86);RHC=true;const mid=school==="mid",ver=verArg!==undefined?verArg:$("#ver").value;let r="",anyP=false;
  for(let d=1;d<=dim(y,m);d++){
   const dd=pad(d),x=E[dd]||{},w=new Date(y,m-1,d).getDay(),ef=eff(school,x,w,autoInfo(school,y,m,d,gS)),p=ef.p,mc=parentMeal(to9(school,mealSet(school,x,ef,{},mealGap(gS,y,m,d))));if(/<br>/.test(mc))anyP=true;
-  r+=`<tr data-k="${ymP}" data-d="${dd}" class="${w==0?"sun":w==6?"sat":offP(p)?"sun":""}">${TD(d)}${TD(WD[w])}${TD(esc(plain(dayEv(x,C[dd],"s")))+(x.n?`<small>${esc(x.n)}</small>`:""),"l")}${TD(kxHtml([x.kx,appTrips(school,`${ymP}-${dd}`),x.k].filter(Boolean).join("／")),"l")}${TD(mc,x.l?"hand":"",edit?`data-f="l"`:"")}${mid?TD(clubAuto(x,p,w,clubGap(gS,y,m,d)),x.b?"hand":"",edit?`data-f="b"`:""):""}</tr>`;
+  r+=`<tr data-k="${ymP}" data-d="${dd}" class="${w==0?"sun":w==6?"sat":offP(p)?"sun":""}">${TD(d)}${TD(WD[w])}${TD(evParts(plain(dayEv(x,C[dd],"s"))).map((t,i,a)=>`<span style="display:inline-block">${esc(t)}${i<a.length-1?"／":""}</span>`).join("")+(x.n?`<small>${esc(x.n)}</small>`:""),"l")}${TD(kxHtml([x.kx,appTrips(school,`${ymP}-${dd}`),x.k].filter(Boolean).join("／")),"l")}${TD(mc,x.l?"hand":"",edit?`data-f="l"`:"")}${mid?TD(clubAuto(x,p,w,clubGap(gS,y,m,d)),x.b?"hand":"",edit?`data-f="b"`:""):""}</tr>`;
  }
  const nl=[];for(let d=1;d<=dim(ny,nm);d++){const dd=pad(d),t=plain(dayEv(N[dd],NC[dd],"s"));if(t)nl.push([d,t])}
  const memo=plain(memoOf(E.memo,"s")).trim();
  return HD(`${y}年 ${m}月　行事予定表${ver?"　【"+ver+"】":""}`,NAMES[school])+
-  `<table data-rk="1" data-kx="1"><colgroup><col style="width:8mm"><col style="width:11mm"><col><col style="width:80mm"><col style="width:${Math.min(40,Math.max(mid&&!anyP?10:23,Math.ceil(MEALW)))}mm">${mid?'<col style="width:13mm">':""}</colgroup>
+  `<table data-rk="1" data-kx="1"><colgroup><col style="width:8mm"><col style="width:11mm"><col><col style="width:92mm"><col style="width:${Math.min(40,Math.max(!anyP?12:23,Math.ceil(MEALW)))}mm">${mid?'<col style="width:13mm">':""}</colgroup>
   <thead><tr>${TH("日")}${TH("曜日")}${TH("学校行事等")}${TH("研修・出張・校外行事等")}${TH("給食")}${mid?TH("部活動"):""}</tr></thead><tbody>${r}</tbody></table>`+
   (edit?`<div class="bk vedit" style="${S("foot")}"><b>【備考】</b><textarea id="vmemo" data-k="${ymP}" data-s="${school}" rows="${Math.max(2,String(E.memo||"").split("\n").length)}" placeholder="（ここをクリックして備考を入力できます）">${esc(String(E.memo||""))}</textarea></div>`:memo?`<div class="bk" style="${S("foot")}"><b>【備考】</b>${esc(memo)}</div>`:"")+boxHtml(ny,nm,rangeItems(ny,nm,nl),{ov:E.nextMain,edit,path:`${ROOT}/${school}/${ymP}/nextMain`});
 }
@@ -2332,15 +2332,12 @@ function uniCells(){
  let bar=$("#uni-bar");
  if(!bar){
   bar=document.createElement("div");bar.id="uni-bar";
-  bar.innerHTML='<button type="button" id="uni-print">🖨 この予定表を印刷</button><label>枠の高さ <input type="range" id="uni-h" min="6" max="24" step="1"></label><label>表の幅 <input type="range" id="uni-w" min="80" max="180" step="5"></label><button type="button" id="uni-r">元の大きさ</button><span><i></i>黄色の枠は、文字が小さくなりすぎています</span>';
-  $("#vpvw").before(bar);
+  bar.innerHTML='<button type="button" id="uni-print">🖨 この予定表を印刷</button>';
+   $("#vpvw").before(bar);
   $("#uni-print").onclick=printView;
-  const save=()=>{try{localStorage.setItem("uni-"+uniKey(),JSON.stringify({h:+$("#uni-h").value,w:+$("#uni-w").value}))}catch(e){}uniCells();scaleView()};
-  $("#uni-h").onchange=$("#uni-w").onchange=save;
-  $("#uni-r").onclick=()=>{try{localStorage.removeItem("uni-"+uniKey())}catch(e){}uniCells();scaleView()};
- }
+  }
  $("#uni-print").hidden=!canViewPrint();
- const o=uniGet();$("#uni-h").value=o.h;$("#uni-w").value=o.w;
+ const o=UNI_DEF[uniKey()];
  pg.style.width="";pg.style.width=pg.offsetWidth*o.w/100+"px";
  pg.style.setProperty("--uh",o.h+"mm");
  fitCells(pg);
