@@ -2644,6 +2644,8 @@ const ddR=d=>{const o=dfz(d);return o?`令和<span class="dn">${o.y-2018}</span>
 const spStOf=id=>dcList().find(x=>x.t==="st"&&x.link===id);
 const stPreset=(id,sp)=>{const one=!sp.d2||sp.d2===sp.d1;return{link:id,sub:sp.sub||dToday(),d1:sp.d1,d2:sp.d2||sp.d1,t1:sp.t1||"08:15",t2:sp.t2||((+sp.hours>0&&one)?"":"16:45"),reason:sp.reason||"",name:sp.name,job:sp.job,school:sp.school}};
 const dDays=D=>{const a=D.d1,b=D.d2&&D.d2>=D.d1?D.d2:D.d1;if(!a)return 0;const c=new Date(a+"T00:00:00"),e=new Date(b+"T00:00:00");let n=0,g=0;while(c<=e&&g<400){const w=c.getDay();if(w!==0&&w!==6)n++;c.setDate(c.getDate()+1);g++}return n||1};
+/* 年休の日数：1日の中の時間休だけのときは空欄（前に「1」で保存した届も空欄にする） */
+const nkDays=D=>+D.hours>0&&(!D.d2||D.d2===D.d1)&&(+D.days||0)<=1?"":D.days||dDays(D);
 const dFyOf=d=>{const y=+d.slice(0,4),m=+d.slice(5,7);return m>=4?y:y-1};
 
 /* ---- 自分の情報（名前・職・学校・級） ---- */
@@ -2731,7 +2733,7 @@ function dcWhen(D){
 }
 function dcSummary(D){
  if(D.t==="tr")return [0,1,2].map(i=>D["r"+i+"_place"]||D["r"+i+"_task"]).filter(Boolean).join("、");
- if(D.t==="nk")return (D.days||dDays(D))+"日間"+(D.hours?"　"+D.hours+"時間":"");
+ if(D.t==="nk"){const dy=nkDays(D);return [dy?dy+"日間":"",D.hours?D.hours+"時間":""].filter(Boolean).join("　")}
  if(D.t==="sp"){const dy=D.days||((+D.hours>0&&(!D.d2||D.d2===D.d1))?"":dDays(D));return (dy?dy+"日間":"")+(D.hours?" "+D.hours+"時間":"")+(D.reason?"　"+D.reason:"")}
  if(D.t==="st")return "申立書　"+(D.reason||"");
  if(D.t==="fr"){const md=d=>{const o=dfz(d);return o?o.m+"/"+o.d:"？"};return frRows(D).map(r=>`${r.task||"振替"}（${md(r.pre)}${r.pk==="h"?" "+r.prh+"h":""}→${md(r.post)}${r.ok==="h"?" "+(r.poh||0)+"h"+(r.pom?r.pom+"分":""):""}）`).join("、")}
@@ -3142,7 +3144,7 @@ async function dSave(thenPrint){
  }else if(t==="nk"){
   if(!D.d1){toast("はじめの日を入れてください");return}
   if(D.d2&&D.d2<D.d1){toast("おわりの日が、はじめの日より前になっています");return}
-  if(!D.days)D.days=String(dDays(D));
+  D.days=String(nkDays(D));
  }else if(t==="sp"){
   if(!D.d1){toast("はじめの日を入れてください");return}
   if(D.d2&&D.d2<D.d1){toast("おわりの日が、はじめの日より前になっています");return}
@@ -3347,7 +3349,7 @@ function paperFr(D){
  <tr><th>職</th><th>氏　名</th><th>変更前の日<br><small>（勤務を割り振る時間数）</small></th><th>変更後の日<br><small>（勤務を割り振ることをやめる時間数）</small></th></tr></thead><tbody>${body}</tbody></table></div>`;
 }
 function paperNk(D){
- const days=D.days||dDays(D);
+ const days=nkDays(D);
  return paperKyu(D,"年　次　有　給　休　暇　届","","私は、下記のとおり年次有給休暇をとりたいのでお届けします。",
  `<p style="margin:0">1　期　日　　${ddJ(D.d1)}　から　　${ddJ(D.d2)}　まで</p><p class="c" style="margin:4mm 0 0">${dEs(days)}日間　　${dEs(D.hours)}時間</p>`,D.note);
 }
