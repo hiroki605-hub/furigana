@@ -2864,7 +2864,7 @@ function renderDocList(){
  /* 「時間割変更」タブ：自分が送った希望の一覧（選んだ年度） */
  if(docFilter==="tk"){const f=el.querySelector(".dcf");while(f.nextSibling)f.nextSibling.remove();
   const L=tk.filter(r=>dFyOf(r.date)===docFy).sort((a,b)=>b.date.localeCompare(a.date));
-  f.insertAdjacentHTML("afterend",L.length?`<div style="overflow-x:auto"><table class="abt"><thead><tr><th>日付</th><th>内容</th><th>時間・時限</th><th>状況</th><th>操作</th></tr></thead><tbody>${L.map(r=>{const ok=r.done||r.seen||r.seenTk;return `<tr style="--ac:#0f7280"><td style="border-left:6px solid #0f7280">${esc(dfj(r.date))}</td><td class="l"><b style="color:#0f7280">${esc(r.cat||"")}</b></td><td class="l">${esc([rqAbTime(r),r.period].filter(Boolean).join("　"))}${r.note?"<br>"+esc(r.note):""}</td><td>${ok?"管理者が確認済み":"確認待ち"}</td><td class="act">${ok?"":`<button type="button" class="b1" data-e="${esc(r.id)}">編集する</button> <button type="button" data-c="${esc(r.id)}">取り消す</button>`}</td></tr>`}).join("")}</tbody></table></div>`:'<p class="hint">この年度に送った時間割変更の希望はありません。</p>');
+  f.insertAdjacentHTML("afterend",L.length?`<div style="overflow-x:auto"><table class="abt tkt"><colgroup><col style="width:15%"><col style="width:9%"><col style="width:46%"><col style="width:10%"><col style="width:20%"></colgroup><thead><tr><th>日付</th><th>内容</th><th>時間・時限</th><th>状況</th><th>操作</th></tr></thead><tbody>${L.map(r=>{const ok=r.done||r.seen||r.seenTk;return `<tr style="--ac:#0f7280"><td style="border-left:6px solid #0f7280">${esc(dfj(r.date))}</td><td class="l"><b style="color:#0f7280">${esc(r.cat||"")}</b></td><td class="l">${esc([rqAbTime(r),r.period].filter(Boolean).join("　"))}${r.note?"　"+esc(r.note):""}</td><td>${ok?"確認済み":"確認待ち"}</td><td class="act">${ok?"":`<button type="button" class="b1" data-e="${esc(r.id)}">編集する</button> <button type="button" data-c="${esc(r.id)}">取り消す</button>`}</td></tr>`}).join("")}</tbody></table></div>`:'<p class="hint">この年度に送った時間割変更の希望はありません。</p>');
   el.querySelectorAll("button[data-e]").forEach(b=>b.onclick=()=>rqEditOpen(b.dataset.e));
   el.querySelectorAll("button[data-c]").forEach(b=>b.onclick=async()=>{if(!confirm("これを取り消しますか？"))return;try{await rawSet(`${RQP}/${b.dataset.c}`,null);toast("取り消しました")}catch(e){toast("取り消せませんでした："+(e&&e.message||e))}})}
  dcTipInit(el);el.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{docDay=docDay===b.dataset.day?null:b.dataset.day;renderDocList()});
@@ -4268,5 +4268,9 @@ if(QS.get("view")==="gym"){
 #na-big button{font:inherit;min-height:150px;border:3px solid var(--c);border-radius:16px;background:#fff;color:var(--c);cursor:pointer}
 #na-big span{display:block;font-size:44px}#na-big b{font-size:22px}
 @media(max-width:700px){#na-big{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+<style>#dc-list table.tkt{width:100%;min-width:640px;table-layout:fixed}
+#dc-list .tkt th,#dc-list .tkt td{padding:4px 8px;font-size:14px;line-height:1.35}
+#dc-list .tkt td{overflow-wrap:anywhere}
+#dc-list .tkt button{padding:4px 8px;min-height:0;font-size:13px}</style>
 </body>
 </html>
