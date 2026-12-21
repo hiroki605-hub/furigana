@@ -2662,6 +2662,15 @@ function renderAb(){
   $("#ab-sum").querySelectorAll("input[data-k]").forEach(c=>c.onchange=()=>{c.checked?abHide.delete(c.dataset.k):abHide.add(c.dataset.k);renderAb()});
  {const pe=$("#ab-per");if(pe)pe.onchange=e=>{abPer=e.target.checked;renderAb()}};{const ak=$("#ab-allk");if(ak)ak.onclick=()=>{abHide.clear();abPer=false;renderAb()}}
  $("#ab-sum").querySelectorAll('[name="ab-sort"]').forEach(c=>c.onchange=()=>{abSort=c.value;renderAb()});
+ /* 届出一覧のカレンダー：日を押すとその日だけ表示、もう一度押すと月全体に戻る */
+ {let cal=document.getElementById("ab-cal");if(!cal){cal=document.createElement("div");cal.id="ab-cal";$("#ab-sum").after(cal)}
+  cal.hidden=TKM;const Y=abM>=4?abFy:abFy+1,pre=`${Y}-${pad(abM)}-`;
+  const ST={"出張":["🚌","#1f5fa8"],"年休":["🌴","#2f7d46"],"特休":["🏥","#b4610f"],"代休":["📆","#7b45ab"],"その他":["📝","#55606b"]};
+  let h=WD.map(w=>`<div>${w}</div>`).join("")+"<div></div>".repeat(new Date(Y,abM-1,1).getDay());
+  for(let d=1;d<=dim(Y,abM);d++){const k=pre+pad(d),L=all.filter(r=>r.date===k&&!abHide.has(kindOf(r))&&(!abOnly||(!r.done&&!isOldImp(r)))),ks=Object.keys(ST).filter(n=>L.some(r=>kindOf(r)===n));
+   const bg=ks.length>1?`linear-gradient(90deg,${ks.map((n,i)=>`${ST[n][1]}40 ${i*100/ks.length}% ${(i+1)*100/ks.length}%`).join(",")})`:ks.length?ST[ks[0]][1]+"40":"#fff";
+   h+=`<button type="button" data-d="${k}"${ks.length||k===abDay?"":" disabled"} style="background:${bg};border:${k===abDay?"3px solid #222":"1px solid "+(ks.length?ST[ks[0]][1]:"#ddd")}">${d}<br><small>${ks.map(n=>ST[n][0]+L.filter(r=>kindOf(r)===n).length).join(" ")}</small></button>`}
+  cal.innerHTML=h;cal.querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>{abDay=abDay===b.dataset.d?"":b.dataset.d;renderAb()})}
  const tb=$("#ab-tbl");let prev=null,body="";
  rows.forEach(r=>{
   const k=kindOf(r),g=abSort==="kind"?k:r.date,first=g!==prev;
@@ -4310,5 +4319,8 @@ if(QS.get("view")==="gym"){
 #ab-tbl .abc.c4{background:#55606b22!important;color:#55606b!important}
 #ab-tbl tr:has(.abc.c4) td:first-child{border-left:6px solid #55606b!important}
 </style>
+<style>#ab-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:640px;margin:8px auto 14px;text-align:center}
+#ab-cal[hidden]{display:none}#ab-cal button{font:inherit;min-height:58px;border-radius:8px;padding:2px;color:#222;cursor:pointer}
+#ab-cal button:disabled{color:#999;cursor:default}</style>
 </body>
 </html>
