@@ -4224,15 +4224,18 @@ function clubRows(src,cf,y,m){
 }
 const clubOv=(id,k,dd)=>((clubGet(id,`m/${k}`)||{})[dd])||{};
 const clubFoot=cf=>{const f=clubGet(cf.id,"foot");return f!=null?f:cf.foot};
+/* 放課後が○ならグレーにしない。×と、土日・休みの日はグレー */
+function clubIsGray(off,v){v=String(v).trim();return!/[○〇◯]/.test(v)&&(!!off||v==="×")}
 function clubHTML(cf,k,rows,edit){
  const [y,m]=k.split("-").map(Number),X=clubX(cf.id,k),fs=[...(cf.am?["a"]:[]),"p",...X.cols.map(c=>c.id),"n"];
  const ed=edit?' contenteditable="true"':"";
  let h=`<div class="cl" style="--c:${cf.c}"><h2>${cf.n}　${m}月予定表<small>${NAMES.mid}</small></h2><table><colgroup><col style="width:9%"><col style="width:8%">${cf.am?'<col style="width:19%">':''}<col style="width:${cf.am?24:30}%">${X.cols.map(()=>'<col style="width:11%">').join("")}<col></colgroup><thead><tr><th>日</th><th>曜</th>${cf.am?"<th>朝練</th><th>放課後・活動時間</th>":"<th>活動時間</th>"}${X.cols.map(c=>`<th data-col="${c.id}"${ed}>${esc(c.name)}</th>`).join("")}<th>備考（行事など）</th></tr></thead><tbody>`;
  const cell=(dd,f,auto)=>{const ov=clubOv(cf.id,k,dd),has=ov[f]!==undefined,v=has?ov[f]:auto,rich=ov[f+"_h"],hand=has&&(ov[f]!==auto||!!rich);
-  return `<td class="${f==="n"?"nt":""}${hand&&edit?" hand":""}" data-f="${f}" data-d="${dd}" data-auto="${esc(auto)}"${ed}>${rich?clubClean(rich):esc(v)}</td>`};
+  const bg=ov[f+"_bg"];
+  return `<td class="${f==="n"?"nt":""}${hand&&edit?" hand":""}${String(v).trim()==="×"?" x":""}"${bg?` style="background:${esc(bg)}!important"`:""} data-f="${f}" data-d="${dd}" data-auto="${esc(auto)}"${ed}>${rich?clubClean(rich):esc(v)}</td>`};
  const extra=after=>X.rows.filter(r=>r.after===after).map(r=>`<tr data-row="${r.id}">${["d0","w0",...fs].map(f=>cell(r.id,f,"")).join("")}</tr>`+extra(r.id)).join("");
  h+=extra("top");
- for(const r of rows)h+=`<tr class="${r.gray?"g":""}" data-row="${r.dd}"><td class="dn">${r.d}</td><td class="wk ${r.w===6?"sat":r.w===0?"sun":""}">${WD[r.w]}</td>${fs.map(f=>cell(r.dd,f,r.a[f]||"")).join("")}</tr>`+extra(r.dd);
+ for(const r of rows)h+=`<tr class="${clubIsGray(r.gray,clubOv(cf.id,k,r.dd).p??r.a.p)?"g":""}" data-gray="${r.gray?1:""}" data-row="${r.dd}"><td class="dn">${r.d}</td><td class="wk ${r.w===6?"sat":r.w===0?"sun":""}">${WD[r.w]}</td>${fs.map(f=>cell(r.dd,f,r.a[f]||"")).join("")}</tr>`+extra(r.dd);
  h+=`</tbody></table>`+(edit?`<textarea id="club-foot" rows="3">${esc(clubFoot(cf))}</textarea>`:`<div class="ft">${esc(clubFoot(cf))}</div>`)+clubShapes(cf.id,k,edit)+`</div>`;
  return h;
 }
@@ -4241,10 +4244,11 @@ async function clubRender(force){
  if(!clubOff){clubOff=true;dbOn(`${ROOT}/club`,v=>{clubData=v||{};if(tab==="club"&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#club-sheet")))clubRender()})}
  const inp=$("#club-m");if(!inp.value){const t=new Date();inp.value=t.getFullYear()+"-"+pad(t.getMonth()+1)}
  $("#club-chips").innerHTML=CLUBS.map(c=>`<button type="button" data-id="${c.id}" style="--c:${c.c}" class="${c.id===clubId?"on":""}">${c.n}</button>`).join("");
- const k=inp.value,seq=++clubSeq,src=await clubSrc(k);if(seq!==clubSeq)return;
+ const k=inp.value;if(clubId+k!==clubKey){clubKey=clubId+k;clubCur=null;clubSel=-1}
+ const seq=++clubSeq,src=await clubSrc(k);if(seq!==clubSeq)return;
  const cf=CLUBS.find(c=>c.id===clubId),[y,m]=k.split("-").map(Number),rows=clubRows(src,cf,y,m),edit=clubEditOk();
  $("#club-sheet").innerHTML=clubHTML(cf,k,rows,edit)+(edit?`<p><button type="button" id="club-reset">この月の手直しを元に戻す</button></p>`:"");
- $("#club-help").textContent=edit?"中学校の月予定の「部活動」○×と行事から自動で作ります。水曜・日曜は休みです。マスを直接書き換えられます（黄色＋赤い角が手直しした所。この目印は印刷されません）。図形はドラッグで移動、右下の■で大きさ変更、文字枠は2回押すと直せます。":"閲覧と印刷ができます。";
+ $("#club-help").textContent=edit?"中学校の月予定の「部活動」○×と行事から自動で作ります。水曜・日曜は休みです。マスを直接書き換えられます（右上の赤い角が手直しした所。この目印は印刷されません）。図形はドラッグで移動、右下の■で大きさ変更、文字枠は2回押すと直せます。":"閲覧と印刷ができます。";
  if(!edit)return;
  const sh=$("#club-sheet");
  sh.onfocusin=e=>{if(e.target.matches("td[data-d],th[data-col]"))clubCur={row:e.target.dataset.d||"",col:e.target.dataset.f||e.target.dataset.col}};
@@ -4259,7 +4263,7 @@ async function clubRender(force){
  $("#club-reset").onclick=()=>{if(!confirm(`${cf.n}の${m}月の手直し・図形・追加した行と列を消して、自動に戻します。よろしいですか？`))return;const g=Date.now();clubPut(cf.id,`m/${k}`,null,g);clubPut(cf.id,`s/${k}`,null,g);clubPut(cf.id,`x/${k}`,null,g);toast("自動に戻しました（「戻る」で取り消せます）");clubRender()};
 }
 /* ---- 部活動の保存・戻る／進む・書式・図形 ---- */
-const CLK="clubLocal",CU=[],CR=[];let clubSel=-1,clubCur=null;
+const CLK="clubLocal",CU=[],CR=[];let clubSel=-1,clubCur=null,clubKey="";
 const clubPend=()=>{try{return JSON.parse(lsGet(CLK)||"{}")}catch(e){return{}}};
 function clubGet(id,path){
  const P=clubPend(),key=id+"/"+path;
@@ -4307,7 +4311,8 @@ function clubSaveCell(id,k,t){
  if(rich)o[f+"_h"]=h;
  if(Object.keys(o).length)all[t.dataset.d]=o;else delete all[t.dataset.d];
  clubPut(id,`m/${k}`,Object.keys(all).length?all:null);
- t.classList.toggle("hand",v!==a||rich);
+ t.classList.toggle("hand",v!==a||rich);t.classList.toggle("x",v==="×");
+ if(f==="p")t.parentNode.classList.toggle("g",clubIsGray(!!t.parentNode.dataset.gray,v));
 }
 const clubList=(id,k)=>JSON.parse(JSON.stringify(Object.values(clubGet(id,`s/${k}`)||{})));
 const SHP={rect:'<rect x="1%" y="2%" width="98%" height="96%" rx="4"/>',oval:'<ellipse cx="50%" cy="50%" rx="48%" ry="47%"/>',line:'<line x1="0" y1="50%" x2="100%" y2="50%"/>',arrow:'<path d="M0 10H92M80 2L97 10L80 18" vector-effect="non-scaling-stroke"/>',text:""};
@@ -4335,28 +4340,47 @@ function clubShapeEvents(id,k){
  const COL=[["黒","#000000"],["赤","#e00000"],["青","#0047c8"],["緑","#00804a"],["橙","#e86c00"],["紫","#7b1fa2"]];
  const btn=(a,v,t,x="")=>`<button type="button" data-a="${a}" data-v="${v}" ${x}>${t}</button>`;
  const grp=(title,body,n=2)=>`<section><h4>${title}</h4><div style="grid-template-columns:repeat(${n},minmax(0,1fr))">${body}</div></section>`;
+ const dot=(a,c,name)=>btn(a,c,"",`class="dot" title="${name}" aria-label="${name}" style="--d:${c}"`);
+ const pick=(a,v)=>`<label class="dot pick" title="好きな色を選ぶ"><input type="color" data-pick="${a}" value="${v}" aria-label="好きな色を選ぶ"></label>`;
  const bar=document.createElement("aside");bar.id="club-tools";
- bar.innerHTML=btn("hide","","◀ メニューを隠す",'class="wide"')
-  +grp("やり直し",btn("undo","","↶ 戻る",'id="ct-undo" disabled')+btn("redo","","↷ 進む",'id="ct-redo" disabled'))
-  +grp("文字",btn("cmd","bold","<b>太字</b>")+btn("cmd","underline","<u>下線</u>")+btn("cmd","justifyLeft","左寄せ")+btn("cmd","justifyCenter","中央"))
-  +grp("文字の大きさ",btn("size","5",'<big>大</big>')+btn("size","3","中")+btn("size","2","<small>小</small>"),3)
-  +grp("文字・図形の色",COL.map(c=>btn("color",c[1],c[0],`style="background:${c[1]};color:#fff;font-weight:bold"`)).join(""),3)
-  +grp("マスの塗り",[["黄","#fff176"],["桃","#ffc1d9"],["水","#b3e5fc"],["なし","transparent"]].map(c=>btn("mark",c[1],c[0],`style="background:${c[1]}"`)).join(""),4)
-  +grp("行と列（押したマスが基準）",btn("row","","＋ 行を下に")+btn("col","","＋ 列を追加")+btn("delrow","","－ 行を削除")+btn("delcol","","－ 列を削除"))
-  +grp("図形を入れる",btn("add","rect","□ 四角")+btn("add","oval","○ 丸")+btn("add","line","― 線")+btn("add","arrow","→ 矢印")+btn("add","text","文字枠")+btn("del","","図形を削除"))
+ bar.innerHTML=`<header><b>編集メニュー</b>${btn("hide","","✕",'title="メニューを隠す" aria-label="メニューを隠す"')}</header>`
+  +`<div class="pair">${btn("undo","","↶ 戻る",'id="ct-undo" disabled')}${btn("redo","","↷ 進む",'id="ct-redo" disabled')}</div>`
+  +grp("文字",btn("cmd","bold","<b>B</b>",'title="太字"')+btn("cmd","underline","<u>U</u>",'title="下線"')+btn("cmd","justifyLeft","左寄せ")+btn("cmd","justifyCenter","中央"),4)
+  +grp("大きさ",btn("size","2","小")+btn("size","3","中")+btn("size","5","大"),3)
+  +grp("文字・図形の色",COL.map(c=>dot("color",c[1],c[0])).join("")+pick("color","#e00000"),7)
+  +grp("マスの塗り",[["黄","#fff176"],["桃","#ffc1d9"],["水","#b3e5fc"],["緑","#c8e6c9"],["橙","#ffd9a8"]].map(c=>dot("mark",c[1],c[0])).join("")+btn("mark","","✕",'class="dot none" title="塗りなし" aria-label="塗りなし"')+pick("mark","#d1c4e9"),7)
+  +grp("行・列",btn("row","","＋ 行")+btn("delrow","","－ 行")+btn("col","","＋ 列")+btn("delcol","","－ 列"))
+  +grp("図形",btn("add","rect","□",'title="四角"')+btn("add","oval","○",'title="丸"')+btn("add","line","―",'title="線"')+btn("add","arrow","→",'title="矢印"')+btn("add","text","文字枠")+btn("del","","図形を削除"),4)
   +btn("cmd","removeFormat","書式を消す",'class="wide"');
  const wrap=document.createElement("div");wrap.id="club-wrap";
  const open=document.createElement("button");open.type="button";open.id="club-open";open.textContent="▶ 編集メニュー";
  $("#club-sheet").before(wrap);wrap.append(bar,open,$("#club-sheet"));
  const show=on=>{bar.hidden=!on||!clubEditOk();open.hidden=on||!clubEditOk();lsSet("clubMenu",on?"1":"0")};
  open.onclick=()=>show(true);
- bar.onmousedown=e=>e.preventDefault();
+ bar.onmousedown=e=>{if(!e.target.closest(".pick"))e.preventDefault()};
+ const curTd=()=>clubCur&&$(`#club-sheet td[data-d="${clubCur.row}"][data-f="${clubCur.col}"]`);
+ const fill=(c)=>{
+  const td=curTd(),k=$("#club-m").value;if(!td){toast("先に、塗りたいマスを押してください");return}
+  const all=JSON.parse(JSON.stringify(clubGet(clubId,`m/${k}`)||{})),d=td.dataset.d,o=all[d]||{},key=td.dataset.f+"_bg";
+  if(c)o[key]=c;else delete o[key];
+  if(Object.keys(o).length)all[d]=o;else delete all[d];
+  clubPut(clubId,`m/${k}`,Object.keys(all).length?all:null);
+  if(c)td.style.setProperty("background",c,"important");else td.style.removeProperty("background");
+ };
+ bar.onchange=e=>{
+  const a=e.target.dataset.pick,v=e.target.value,k=$("#club-m").value;if(!a||!clubEditOk())return;
+  if(a==="mark")return fill(v);
+  const L=clubList(clubId,k);if(L[clubSel]){L[clubSel].c=v;clubPut(clubId,`s/${k}`,L);return clubRender()}
+  const td=curTd();if(!td){toast("先に、直したいマスを押してください");return}
+  td.focus();getSelection().selectAllChildren(td);document.execCommand("styleWithCSS",false,true);document.execCommand("foreColor",false,v);clubSaveCell(clubId,k,td);
+ };
  bar.onclick=e=>{
   const b=e.target.closest("button");if(!b||!clubEditOk())return;
   const{a,v}=b.dataset,k=$("#club-m").value;
   if(a==="undo")return clubStep(CU,CR,"prev");
   if(a==="redo")return clubStep(CR,CU,"next");
   if(a==="hide")return show(false);
+  if(a==="mark")return fill(v);
   if(["row","col","delrow","delcol"].includes(a)){
    if(document.activeElement&&$("#club-sheet").contains(document.activeElement))document.activeElement.blur();
    const X=clubX(clubId,k),cur=clubCur&&$(`#club-sheet [data-row="${clubCur.row}"]`)?clubCur.row:"";
@@ -4380,7 +4404,7 @@ function clubShapeEvents(id,k){
   if(!td||!td.matches("#club-sheet td[contenteditable]")){toast("先に、直したいマスを押してください");return}
   const sel=getSelection();if(sel.isCollapsed)sel.selectAllChildren(td);   /* 選んでいなければマス全体 */
   document.execCommand("styleWithCSS",false,a!=="size");
-  document.execCommand(a==="cmd"?v:a==="color"?"foreColor":a==="mark"?"hiliteColor":"fontSize",false,v);
+  document.execCommand(a==="cmd"?v:a==="color"?"foreColor":"fontSize",false,v);
   clubSaveCell(clubId,k,td);
  };
  show(lsGet("clubMenu")!=="0");
@@ -4610,6 +4634,18 @@ if(QS.get("view")==="gym"){
 #club-wrap #club-tools[hidden]{display:none}#club-tools h4{margin:10px 0 4px;font-size:13px;color:#445}#club-tools section div{display:grid;gap:4px}
 #club-tools .wide{width:100%;margin-top:6px}#club-open{position:sticky;top:72px;font:inherit;padding:10px;writing-mode:vertical-rl;cursor:pointer}#club-open[hidden]{display:none}
 @media(max-width:700px){#club-wrap{flex-direction:column}#club-wrap #club-tools{position:static;max-height:none;flex:none;width:100%}#club-open{writing-mode:horizontal-tb}#club-sheet{width:100%}}
+.cl td.hand{background-color:transparent;background-image:linear-gradient(225deg,#e00000 9px,transparent 9px)!important}
+.cl tr.g td,.cl td.x{background-color:#c9c9c9}
+#club-wrap #club-tools{flex-basis:248px;background:#fff;border:0;border-radius:18px;padding:14px;box-shadow:0 8px 30px rgba(20,40,70,.14);scrollbar-width:thin}
+#club-tools header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:15px}
+#club-wrap #club-tools button{font-size:14px;line-height:1.2;min-height:34px;min-width:0;margin:0;padding:4px;border:0;border-radius:9px;background:#f1f4f8;color:#1f2937}
+#club-wrap #club-tools button:hover:not(:disabled){background:#dfe7f1}#club-wrap #club-tools button:focus-visible{outline:3px solid #2e6e5e}
+#club-tools header button{width:34px}#club-tools .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#club-wrap #club-tools section{border-top:1px solid #edf0f4;margin-top:10px}#club-wrap #club-tools h4{margin:8px 0 6px;font-size:12px;color:#6b7280}#club-tools section div{gap:6px}
+#club-wrap #club-tools .dot{box-sizing:border-box;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;background:var(--d);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);cursor:pointer}
+#club-wrap #club-tools button.dot:hover{background:var(--d);transform:scale(1.15)}#club-wrap #club-tools button.none,#club-wrap #club-tools button.none:hover{background:#fff;font-size:12px}
+#club-tools .pick{position:relative;display:block;background:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)!important}#club-tools .pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#club-wrap #club-tools .wide{width:100%;margin-top:10px}#club-wrap #club-tools[hidden]{display:none}
 </style>
 </body>
 </html>
