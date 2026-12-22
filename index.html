@@ -4327,9 +4327,9 @@ function clubSaveCell(id,k,t){
  if(f==="p"&&!t.parentNode.dataset.fix){const D=t.parentNode.dataset;t.parentNode.classList.toggle("g",clubIsGray(!!D.gray,v,v!==a,!!D.off))}
 }
 const clubList=(id,k)=>JSON.parse(JSON.stringify(Object.values(clubGet(id,`s/${k}`)||{})));
-const SHP={rect:'<rect x="1%" y="2%" width="98%" height="96%" rx="4"/>',oval:'<ellipse cx="50%" cy="50%" rx="48%" ry="47%"/>',line:'<line x1="0" y1="50%" x2="100%" y2="50%"/>',arrow:'<path d="M0 10H92M80 2L97 10L80 18" vector-effect="non-scaling-stroke"/>',text:""};
+const SHP={tri:'<path d="M50 3L97 97H3Z" vector-effect="non-scaling-stroke"/>',star:'<path d="M50 3L61 38H97L68 60L79 96L50 74L21 96L32 60L3 38H39Z" vector-effect="non-scaling-stroke"/>',balloon:'<path d="M4 4H96V74H45L25 97L28 74H4Z" vector-effect="non-scaling-stroke"/>',rect:'<rect x="1%" y="2%" width="98%" height="96%" rx="4"/>',oval:'<ellipse cx="50%" cy="50%" rx="48%" ry="47%"/>',line:'<line x1="0" y1="50%" x2="100%" y2="50%"/>',arrow:'<path d="M0 10H92M80 2L97 10L80 18" vector-effect="non-scaling-stroke"/>',text:""};
 function clubShapes(id,k,edit){
- return clubList(id,k).map((p,i)=>`<div class="shp${edit&&i===clubSel?" sel":""}" data-i="${i}" style="left:${+p.x}%;top:${+p.y}px;width:${+p.w}%;height:${+p.h}px;color:${esc(p.c)}">${p.t==="text"?`<span>${esc(p.s)}</span>`:`<svg width="100%" height="100%"${p.t==="arrow"?' viewBox="0 0 100 20" preserveAspectRatio="none"':""} fill="none" stroke="currentColor" stroke-width="3">${SHP[p.t]||""}</svg>`}${edit?"<i></i>":""}</div>`).join("");
+ return clubList(id,k).map((p,i)=>`<div class="shp${edit&&i===clubSel?" sel":""}" data-i="${i}" style="left:${+p.x}%;top:${+p.y}px;width:${+p.w}%;height:${+p.h}px;color:${esc(p.c)};font-size:${parseInt(p.fs)||15}px">${p.t==="text"?"":`<svg width="100%" height="100%"${p.t==="arrow"?' viewBox="0 0 100 20" preserveAspectRatio="none"':/tri|star|balloon/.test(p.t)?' viewBox="0 0 100 100" preserveAspectRatio="none"':""} fill="${p.f?"currentColor":"none"}" fill-opacity=".25" stroke="currentColor" style="stroke-width:${+p.sw||3}px">${SHP[p.t]||""}</svg>`}${p.s?`<span${p.t==="text"?"":' class="in"'}>${esc(p.s)}</span>`:""}${edit?"<i></i>":""}</div>`).join("");
 }
 function clubShapeEvents(id,k){
  const sh=$("#club-sheet"),box=sh.querySelector(".cl");
@@ -4346,7 +4346,7 @@ function clubShapeEvents(id,k){
    Object.assign(el.style,{left:p.x+"%",top:p.y+"px",width:p.w+"%",height:p.h+"px"})};
   el.onpointerup=()=>{el.onpointermove=el.onpointerup=null;if(moved)clubPut(id,`s/${k}`,L)};
  };
- box.ondblclick=e=>{const el=e.target.closest(".shp");if(!el)return;const L=clubList(id,k),p=L[+el.dataset.i];if(p.t!=="text")return;const v=prompt("文字を入力してください",p.s);if(v!==null){p.s=v;clubPut(id,`s/${k}`,L);clubRender()}};
+ box.ondblclick=e=>{const el=e.target.closest(".shp");if(!el)return;const L=clubList(id,k),p=L[+el.dataset.i];const v=prompt("文字を入力してください",p.s||"");if(v!==null){p.s=v;clubPut(id,`s/${k}`,L);clubRender()}};
 }
 (()=>{
  const COL=[["黒","#000000"],["赤","#e00000"],["青","#0047c8"],["緑","#00804a"],["橙","#e86c00"],["紫","#7b1fa2"]];
@@ -4389,6 +4389,7 @@ function clubShapeEvents(id,k){
  bar.onclick=e=>{
   const b=e.target.closest("button");if(!b||!clubEditOk())return;
   const{a,v}=b.dataset,k=$("#club-m").value;
+  if(!a)return;
   if(a==="undo")return clubStep(CU,CR,"prev");
   if(a==="redo")return clubStep(CR,CU,"next");
   if(a==="hide")return show(false);
@@ -4676,5 +4677,143 @@ if(QS.get("view")==="gym"){
 .cl tr.pick-row td{box-shadow:inset 0 2px #2e6e5e,inset 0 -2px #2e6e5e}
 #club-wrap #club-tools button[data-a="grayrow"]{background:#c9c9c9}
 </style>
+<script>
+/* ==== 表計算ソフト風の操作（範囲選択・幅と高さ・結合・コピー・図形） ==== */
+(()=>{
+const sheet=$("#club-sheet"),bar=$("#club-tools");if(!sheet||!bar||!clubEditOk()&&!VIEWONLY)return;
+const K=()=>$("#club-m").value,J=o=>JSON.parse(JSON.stringify(o||{}));
+const Z=(id,k)=>{const z=J(clubGet(id,`z/${k}`));return{w:z.w||{},h:z.h||{},mg:Object.values(z.mg||{})}};
+let sel=[],anchor=null,drag=false;
+
+/* 表示・印刷に、書式・幅・高さ・結合を反映 */
+const base=clubHTML;
+clubHTML=function(cf,k,rows,edit){
+ const d=document.createElement("div");d.innerHTML=base(cf,k,rows,edit);
+ const z=Z(cf.id,k),t=d.querySelector("table"),trs=[...t.tBodies[0].rows],ths=[...t.tHead.rows[0].cells],cols=t.querySelectorAll("col");
+ ths.forEach((th,i)=>{const w=z.w["k"+(th.dataset.col||i)];if(w)cols[i].style.width=w+"%"});
+ trs.forEach(tr=>{const h=z.h["k"+tr.dataset.row];[...tr.cells].forEach(td=>{if(h)td.style.height=h+"px";
+  const css=(clubOv(cf.id,k,td.dataset.d)||{})[td.dataset.f+"_css"];if(css)Object.entries(css).forEach(([p,v])=>td.style.setProperty(p,v,"important"))})});
+ z.mg.forEach(g=>{const r=[g.r1,g.r2].map(x=>trs.findIndex(t=>t.dataset.row===x)),c=[g.c1,g.c2].map(f=>[...(trs[0]?.cells||[])].findIndex(x=>x.dataset.f===f));
+  if([...r,...c].some(i=>i<0))return;
+  for(let i=r[0];i<=r[1];i++)for(let j=c[0];j<=c[1];j++)if(i>r[0]||j>c[0])trs[i].cells[j].style.display="none";
+  const a=trs[r[0]].cells[c[0]];a.rowSpan=r[1]-r[0]+1;a.colSpan=c[1]-c[0]+1});
+ return d.innerHTML;
+};
+
+/* 範囲選択 */
+const cells=()=>sel.map(([d,f])=>sheet.querySelector(`td[data-d="${d}"][data-f="${f}"]`)).filter(Boolean);
+const mark=()=>{sheet.querySelectorAll(".csel").forEach(e=>e.classList.remove("csel"));if(sel.length>1)cells().forEach(e=>e.classList.add("csel"))};
+function range(a,b){
+ const trs=[...sheet.querySelectorAll("tbody tr")],pos=td=>[trs.indexOf(td.parentNode),td.cellIndex],p=pos(a),q=pos(b),out=[];
+ for(let i=Math.min(p[0],q[0]);i<=Math.max(p[0],q[0]);i++)for(let j=Math.min(p[1],q[1]);j<=Math.max(p[1],q[1]);j++){const td=trs[i].cells[j];if(td.dataset.f)out.push([td.dataset.d,td.dataset.f])}
+ return out;
+}
+const cellAt=e=>e.target.closest&&e.target.closest("td[data-f]");
+
+/* 列の幅・行の高さは、端をドラッグ */
+function edge(e){
+ const th=e.target.closest("thead th"),dn=e.target.closest("td.dn");
+ if(th&&th.getBoundingClientRect().right-e.clientX<9)return["w",th];
+ if(dn&&dn.getBoundingClientRect().bottom-e.clientY<9)return["h",dn];
+}
+sheet.addEventListener("pointerdown",e=>{
+ const g=edge(e);
+ if(g){e.preventDefault();e.stopPropagation();
+  const[type,el]=g,t=el.closest("table"),k=K(),z=Z(clubId,k),start=type==="w"?el.offsetWidth:el.offsetHeight,sx=e.clientX,sy=e.clientY;let val;
+  const move=m=>{
+   if(type==="w"){val=Math.max(4,(start+m.clientX-sx)/t.offsetWidth*100);t.querySelectorAll("col")[el.cellIndex].style.width=val+"%"}
+   else{val=Math.max(20,start+m.clientY-sy);[...el.parentNode.cells].forEach(c=>c.style.height=val+"px")}};
+  const up=()=>{removeEventListener("pointermove",move);removeEventListener("pointerup",up);if(val===undefined)return;
+   z[type]["k"+(type==="w"?el.dataset.col||el.cellIndex:el.parentNode.dataset.row)]=val;clubPut(clubId,`z/${k}`,z);clubRender()};
+  addEventListener("pointermove",move);addEventListener("pointerup",up);return}
+ const td=cellAt(e);if(!td)return;
+ if(e.shiftKey&&anchor){e.preventDefault();sel=range(anchor,td)}else{anchor=td;sel=[[td.dataset.d,td.dataset.f]];drag=true}
+ mark();
+},true);
+sheet.addEventListener("pointermove",e=>{
+ const g=edge(e);sheet.style.cursor=g?(g[0]==="w"?"col-resize":"row-resize"):"";
+ const td=drag&&e.buttons&&cellAt(e);if(!td||!anchor.isConnected||td===anchor&&sel.length<2)return;
+ if(document.activeElement&&sheet.contains(document.activeElement))document.activeElement.blur();
+ getSelection().removeAllRanges();sel=range(anchor,td);mark();
+});
+addEventListener("pointerup",()=>drag=false);
+
+/* 選んだマスの値・書式をまとめて書く */
+function edit(fn){
+ const k=K(),all=J(clubGet(clubId,`m/${k}`));if(!cells().length){toast("先に、マスを押して選んでください");return}
+ cells().forEach(td=>{const o=all[td.dataset.d]=all[td.dataset.d]||{};fn(o,td.dataset.f,td)});
+ Object.keys(all).forEach(d=>{if(!all[d]||!Object.keys(all[d]).length)delete all[d]});
+ clubPut(clubId,`m/${k}`,Object.keys(all).length?all:null);clubRender().then(mark);
+}
+const style=(p,v)=>edit((o,f)=>{const c=o[f+"_css"]||{};if(v)c[p]=v;else delete c[p];if(Object.keys(c).length)o[f+"_css"]=c;else delete o[f+"_css"]});
+const setText=(o,f,td,v)=>{delete o[f+"_h"];if(v===td.dataset.auto)delete o[f];else o[f]=v};
+
+sheet.addEventListener("copy",e=>{if(sel.length<2)return;const r={};cells().forEach(td=>(r[td.dataset.d]=r[td.dataset.d]||[]).push(td.textContent));
+ e.clipboardData.setData("text/plain",[...sheet.querySelectorAll("tbody tr")].map(t=>r[t.dataset.row]).filter(Boolean).map(a=>a.join("\t")).join("\n"));e.preventDefault()});
+sheet.addEventListener("paste",e=>{const td=cellAt(e);if(!td&&sel.length<2)return;e.preventDefault();
+ const rows=e.clipboardData.getData("text/plain").replace(/\r/g,"").replace(/\n$/,"").split("\n").map(r=>r.split("\t"));
+ if(rows.length===1&&rows[0].length===1){if(sel.length>1)edit((o,f,c)=>setText(o,f,c,rows[0][0]));else document.execCommand("insertText",false,rows[0][0]);return}
+ const first=cells()[0],trs=[...sheet.querySelectorAll("tbody tr")],r0=trs.indexOf(first.parentNode),c0=first.cellIndex,map=new Map();
+ rows.forEach((r,i)=>r.forEach((v,j)=>{const c=trs[r0+i]?.cells[c0+j];if(c?.dataset.f)map.set(c.dataset.d+"|"+c.dataset.f,v)}));
+ if(document.activeElement)document.activeElement.blur();
+ sel=[...map.keys()].map(x=>x.split("|"));edit((o,f,c)=>setText(o,f,c,map.get(c.dataset.d+"|"+f)));
+});
+addEventListener("keydown",e=>{
+ if(tab!=="club"||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+ const key=e.key.toLowerCase();
+ if((e.ctrlKey||e.metaKey)&&(key==="z"||key==="y")){e.preventDefault();key==="z"?clubStep(CU,CR,"prev"):clubStep(CR,CU,"next")}
+ else if(key==="delete"){if(sel.length>1){e.preventDefault();edit((o,f,c)=>setText(o,f,c,""))}else if(clubSel>=0){e.preventDefault();bar.querySelector('[data-a="del"]').click()}}
+});
+
+/* メニュー */
+const b=(x,t,title="")=>`<button type="button" data-x="${x}" title="${title}">${t}</button>`;
+const grp=(t,h,n)=>`<section><h4>${t}</h4><div style="grid-template-columns:repeat(${n},minmax(0,1fr))">${h}</div></section>`;
+const opt=(x,first,list)=>`<select data-x="${x}"><option value="">${first}</option>${list.map(([n,v])=>`<option value='${v}'>${n}</option>`).join("")}</select>`;
+bar.querySelector(".pair").insertAdjacentHTML("afterend",
+ grp("セル（ドラッグかShiftで複数選択）",b("merge","結合")+b("unmerge","結合解除")+b("thick","太い枠")+b("noline","枠を戻す")+b("right","右寄せ")+b("italic","<i>斜体</i>")+b("strike","<s>取消線</s>")+b("clear","中身を消す"),2)
+ +grp("文字の種類と数値",opt("font","書体",[["ゴシック","sans-serif"],["明朝",'"MS Mincho",serif'],["丸ゴシック",'"HG丸ｺﾞｼｯｸM-PRO",sans-serif'],["教科書体",'"UD デジタル 教科書体 N-R",serif']])+opt("fs","大きさ",[9,10,11,12,14,16,18,20,24,28].map(n=>[n,n+"px"])),2));
+bar.querySelector('[data-a="del"]').parentNode.insertAdjacentHTML("beforeend",b("tri","△")+b("star","☆")+b("balloon","吹出し")+b("dup","複製")+b("front","前面へ")+b("sfill","中を塗る")+b("thin","細く")+b("bold","太く"));
+function shape(fn){const k=K(),L=clubList(clubId,k);if(!L[clubSel]){toast("先に、図形を押してください");return}fn(L,L[clubSel]);clubPut(clubId,`s/${k}`,L.length?L:null);clubRender()}
+bar.addEventListener("change",e=>{const x=e.target.dataset.x,v=e.target.value;if(!x)return;e.target.value="";
+ if(x==="fs"&&clubSel>=0&&clubList(clubId,K())[clubSel])return shape((L,p)=>p.fs=v);
+ style(x==="fs"?"font-size":"font-family",v)});
+bar.addEventListener("mousedown",e=>{if(e.target.tagName==="SELECT")e.stopImmediatePropagation()},true);
+bar.onmousedown=e=>{if(!e.target.closest(".pick,select"))e.preventDefault()};
+bar.addEventListener("click",e=>{
+ const x=e.target.closest("button[data-x]")?.dataset.x;if(!x)return;const k=K();
+ if(x==="tri"||x==="star"||x==="balloon"){const L=clubList(clubId,k);L.push({t:x,x:35,y:120,w:15,h:70,c:"#e00000",s:""});clubSel=L.length-1;clubPut(clubId,`s/${k}`,L);return clubRender()}
+ if(x==="dup")return shape((L,p)=>{L.push({...p,x:p.x+3,y:p.y+20});clubSel=L.length-1});
+ if(x==="front")return shape((L,p)=>{L.splice(clubSel,1);L.push(p);clubSel=L.length-1});
+ if(x==="sfill")return shape((L,p)=>p.f=!p.f);
+ if(x==="thin"||x==="bold")return shape((L,p)=>p.sw=Math.max(1,(p.sw||3)+(x==="bold"?2:-2)));
+ if(x==="merge"||x==="unmerge"){
+  const c=cells();if(!c.length||x==="merge"&&c.length<2){toast("先に、ドラッグでマスを選んでください");return}
+  const z=Z(clubId,k),a=c[0],l=c[c.length-1],rows=new Set(c.map(t=>t.parentNode.dataset.row)),fs=new Set(c.map(t=>t.dataset.f)),trs=[...sheet.querySelectorAll("tbody tr")].map(t=>t.dataset.row),order=[...a.parentNode.cells].map(t=>t.dataset.f);
+  z.mg=z.mg.filter(g=>!(trs.some((r,i)=>rows.has(r)&&i>=trs.indexOf(g.r1)&&i<=trs.indexOf(g.r2))&&order.some((f,i)=>fs.has(f)&&i>=order.indexOf(g.c1)&&i<=order.indexOf(g.c2))));
+  if(x==="merge")z.mg.push({r1:a.parentNode.dataset.row,c1:a.dataset.f,r2:l.parentNode.dataset.row,c2:l.dataset.f});
+  clubPut(clubId,`z/${k}`,z);return clubRender();
+ }
+ if(x==="thick")return style("outline","2.5px solid #000")&&0;
+ if(x==="noline")return style("outline","");
+ if(x==="right")return style("text-align","right");
+ if(x==="italic")return style("font-style","italic");
+ if(x==="strike")return style("text-decoration","line-through");
+ if(x==="clear")return edit((o,f,c)=>setText(o,f,c,""));
+});
+/* 「書式を消す」はマスの書式も消す */
+bar.querySelector('[data-v="removeFormat"]').addEventListener("click",()=>{if(cells().length)edit((o,f,c)=>{delete o[f+"_css"];delete o[f+"_bg"];if(o[f+"_h"]){delete o[f+"_h"];if(o[f]===c.dataset.auto)delete o[f]}})});
+/* 複数選択中は、塗りを全部のマスに */
+bar.addEventListener("click",e=>{const t=e.target.closest('button[data-a="mark"]');if(t&&sel.length>1){e.stopPropagation();edit((o,f)=>{if(t.dataset.v)o[f+"_bg"]=t.dataset.v;else delete o[f+"_bg"]})}},true);
+bar.addEventListener("click",e=>{const t=e.target.closest('button[data-a="color"],button[data-a="cmd"],button[data-a="size"]');if(!t||sel.length<2||t.dataset.v==="removeFormat")return;e.stopPropagation();
+ const{a,v}=t.dataset;if(a==="color")style("color",v);else if(a==="size")style("font-size",{2:"12px",3:"15px",5:"22px"}[v]);else if(v==="bold")style("font-weight","bold");else if(v==="underline")style("text-decoration","underline");else style("text-align",v==="justifyLeft"?"left":"center")},true);
+sheet.addEventListener("click",e=>{if(e.target.id==="club-reset")setTimeout(()=>{if(!clubGet(clubId,`x/${K()}`))clubPut(clubId,`z/${K()}`,null)},0)},true);
+})();
+</script>
+<style>
+.cl td.csel{box-shadow:inset 0 0 0 2px #1a73e8!important}
+.cl .shp svg{stroke-width:inherit}
+#club-tools select{font:inherit;font-size:13px;padding:6px 2px;border-radius:9px;border:1px solid #d5dbe3;min-width:0}
+</style>
+<style>.shp span.in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center}</style>
 </body>
 </html>
