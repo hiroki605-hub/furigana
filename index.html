@@ -4340,7 +4340,7 @@ function clubHTML(cf,k,rows,edit){
  const [y,m]=k.split("-").map(Number),X=clubX(cf.id,k),fs=clubCols(cf,X);
  const ed=edit?' contenteditable="true"':"",nm={a:"朝練",p:cf.am?"放課後・活動時間":"活動時間",n:"備考（行事など）"},wd={a:19,p:cf.am?24:30};
  const custom=id=>X.cols.find(c=>c.id===id);
- let h=`<div class="cl" style="--c:${cf.c}"><h2>${cf.n}　${m}月予定表<small>${NAMES.mid}</small></h2><table><colgroup><col style="width:9%"><col style="width:8%">${fs.map(f=>f==="n"?"<col>":`<col style="width:${wd[f]||11}%">`).join("")}</colgroup><thead><tr><th>日</th><th>曜</th>${fs.map(f=>`<th data-col="${f}"${custom(f)?ed:""}>${esc(custom(f)?custom(f).name:nm[f])}</th>`).join("")}</tr></thead><tbody>`;
+ let h=`<div class="cl" style="--c:${cf.c}"><h2>${cf.n}　${m}月予定表<small>${NAMES.mid}</small></h2><table><colgroup><col style="width:9%"><col style="width:8%">${fs.map(f=>f==="n"?"<col>":`<col style="width:${wd[f]||11}%">`).join("")}</colgroup><thead><tr><th>日</th><th>曜</th>${fs.map(f=>`<th data-col="${f}"${custom(f)?ed:""}>${esc(custom(f)?custom(f).name:nm[f]).replace(/\n/g,"<br>")}</th>`).join("")}</tr></thead><tbody>`;
  const cell=(dd,f,auto)=>{const ov=clubOv(cf.id,k,dd),has=ov[f]!==undefined,v=has?ov[f]:auto,rich=ov[f+"_h"],bg=ov[f+"_bg"];
   return `<td class="${f==="n"?"nt":""}"${bg?` style="background:${esc(bg)}!important"`:""} data-f="${f}" data-d="${dd}" data-auto="${esc(auto)}"${ed}>${rich?clubClean(rich):esc(v)}</td>`};
  const extra=after=>X.rows.filter(r=>r.after===after).map(r=>(X.hr.includes(r.id)?"":`<tr class="${X.g["k"+r.id]?"g":""}" data-row="${r.id}" data-fix="${X.g["k"+r.id]===undefined?"":1}">${["d0","w0",...fs].map(f=>cell(r.id,f,"")).join("")}</tr>`)+extra(r.id)).join("");
@@ -4361,20 +4361,22 @@ async function clubRender(force){
  const seq=++clubSeq,src=await clubSrc(k);if(seq!==clubSeq)return;
  const cf=CLUBS.find(c=>c.id===clubId),[y,m]=k.split("-").map(Number),rows=clubRows(src,cf,y,m),edit=clubEditOk();
  $("#club-sheet").innerHTML=clubHTML(cf,k,rows,edit)+(edit?`<p><button type="button" id="club-reset">この月の手直しを元に戻す</button></p>`:"");
- $("#club-help").textContent=edit?"中学校の月予定の「部活動」○×と行事から自動で作ります。水曜・日曜は休みです。マスを直接書き換えられます。図形はドラッグで移動、右下の■で大きさ変更、文字枠は2回押すと直せます。":"閲覧と印刷ができます。";
+ $("#club-help").textContent=edit?"中学校の月予定の「部活動」○×と行事から自動で作ります。水曜・日曜は休みです。マスを直接書き換えられます。Enterでマスの中で改行し、ほかの場所を押すと保存します。図形はドラッグで移動、右下の■で大きさ変更、文字枠は2回押すと直せます。":"閲覧と印刷ができます。";
  if(!edit)return;
  const sh=$("#club-sheet");
  sh.onclick=e=>{const c=e.target.closest("td,th");if(!c)return;const tr=c.parentNode.dataset.row||"";
   clubCur={row:tr,col:c.dataset.f||c.dataset.col||""};
   sh.querySelectorAll("tr.pick-row").forEach(x=>x.classList.remove("pick-row"));if(tr)c.parentNode.classList.add("pick-row")};
  sh.onfocusin=e=>{if(e.target.matches("td[data-d],th[data-col]"))clubCur={row:e.target.dataset.d||"",col:e.target.dataset.f||e.target.dataset.col}};
- sh.onkeydown=e=>{if(e.key==="Enter"&&e.target.matches("td[contenteditable],th[contenteditable]")){e.preventDefault();e.target.blur()}};
+ /* Chromeは onfocusin / onfocusout を呼ばないので、ここで1回だけつなぐ（これがないと打った文字が保存されない） */
+  if(!sh.dataset.fw){sh.dataset.fw=1;sh.addEventListener("focusin",e=>sh.onfocusin&&sh.onfocusin(e));sh.addEventListener("focusout",e=>sh.onfocusout&&sh.onfocusout(e))}
+  sh.onkeydown=e=>{if(!e.target.matches("td[contenteditable],th[contenteditable]")||e.isComposing)return;if(e.key==="Enter"){e.preventDefault();document.execCommand("insertLineBreak")}else if(e.key==="Escape")e.target.blur()};   /* Enter＝マスの中で改行 */
  sh.onfocusout=e=>{
   const t=e.target;
   if(t.matches&&t.matches(".goal")){clubSaveGoal(cf.id,k,t);return}
   if(t.id==="club-foot"){clubPut(cf.id,"foot",t.value===cf.foot?null:t.value);return}
   if(t.matches&&t.matches("td[contenteditable]"))clubSaveCell(cf.id,k,t);
-  if(t.matches&&t.matches("th[data-col]")){const X=clubX(cf.id,k),c=X.cols.find(c=>c.id===t.dataset.col);if(c){c.name=t.textContent.trim();clubPut(cf.id,`x/${k}`,X)}}
+  if(t.matches&&t.matches("th[data-col]")){const X=clubX(cf.id,k),c=X.cols.find(c=>c.id===t.dataset.col);if(c){c.name=t.innerText.trim();clubPut(cf.id,`x/${k}`,X)}}
  };
  clubShapeEvents(cf.id,k);
  $("#club-reset").onclick=()=>{if(!confirm(`${cf.n}の${m}月の手直し・図形・追加した行と列を消して、自動に戻します。よろしいですか？`))return;const g=Date.now();clubPut(cf.id,`m/${k}`,null,g);clubPut(cf.id,`s/${k}`,null,g);clubPut(cf.id,`x/${k}`,null,g);clubPut(cf.id,`g/${k}`,null,g);toast("自動に戻しました（「戻る」で取り消せます）");clubRender()};
@@ -4422,7 +4424,7 @@ function clubClean(html){
 }
 function clubSaveGoal(id,k,t){clubPut(id,`g/${k}`,t.textContent.trim()?clubClean(t.innerHTML):null)}
 function clubSaveCell(id,k,t){
- const f=t.dataset.f,a=t.dataset.auto,v=t.textContent.trim(),h=clubClean(t.innerHTML),rich=/<(?!br)[a-z]/i.test(h);
+ const f=t.dataset.f,a=t.dataset.auto,v=t.textContent.trim(),h=clubClean(t.innerHTML).replace(/(<br>)+$/,""),rich=/<[a-z]/i.test(h);
  const all=JSON.parse(JSON.stringify(clubGet(id,`m/${k}`)||{})),o=all[t.dataset.d]||{};
  delete o[f];delete o[f+"_h"];
  if(v!==a||rich)o[f]=v;
