@@ -94,7 +94,7 @@ const say = (text, err) => { $("msg").textContent = text; $("msg").className = e
 // 空白の有無が違っても同じ人として扱う
 const toId = n => n.normalize("NFKC").replace(/[\s\/]/g, "");
 let myId = "";
-try { myId = localStorage.getItem("curry1222") || ""; } catch {}
+try { myId = localStorage.getItem("curryudon1223") || ""; } catch {}
 
 function show(list) {
   $("form").hidden = list;
@@ -116,7 +116,7 @@ if (firebaseConfig.apiKey.startsWith("ここに")) {
   $("send").disabled = true;
   say("Firebaseの設定がまだです。HTML内の firebaseConfig を書き換えてください。", true);
 } else {
-  const col = collection(getFirestore(initializeApp(firebaseConfig)), "curry1222");
+  const col = collection(getFirestore(initializeApp(firebaseConfig)), "curryudon1223");
   let filled = false;
 
   onSnapshot(col, snap => {
@@ -159,7 +159,7 @@ if (firebaseConfig.apiKey.startsWith("ここに")) {
           !confirm(`「${name}」さんの回答がすでにあります。上書きしますか？`)) return say("送信を取りやめました。");
       await setDoc(ref, { name, eat: $("form").eat.value, note: $("note").value.trim(), updatedAt: serverTimestamp() });
       myId = id;
-      try { localStorage.setItem("curry1222", id); } catch {}
+      try { localStorage.setItem("curryudon1223", id); } catch {}
       $("send").textContent = "回答を変更する";
       say("送信しました。ありがとうございます！");
     } catch {
