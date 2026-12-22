@@ -4877,6 +4877,7 @@ sheet.addEventListener("click",e=>{if(e.target.id==="club-reset")setTimeout(()=>
 #pickview .pg{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
 #pickview .pg button{flex:1 1 200px;max-width:300px;min-height:190px;font:inherit;font-size:28px;font-weight:bold;background:#fff;color:var(--c);border:3px solid var(--c);border-radius:20px;cursor:pointer}
 #pickview .pg button i{display:block;font-style:normal;font-size:52px;margin-bottom:10px}
+#pickview .pg button:hover,#pickview .pg button:focus-visible{background:var(--c)!important;border-color:var(--c)!important;color:#fff!important}
 body.picking main>*:not(#pickview){display:none!important}
 body:not(.picking) #pickview{display:none}
 body.picking.pick-ev #sub-ev{display:none!important}
