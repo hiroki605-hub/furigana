@@ -2621,12 +2621,14 @@ async function sendReq(){
 function drawMine(el=$("#rq-mine"),evOnly=false){
  /* 送る画面では、時間割変更の希望のときだけ一覧を出す（行事は「行事を入れる」タブで見る） */
  if(el.id==="rq-mine"&&!rqTk){el.innerHTML="";return}
- const mine=rqList().filter(r=>r.by===ME()&&!isOldImp(r)&&(evOnly?r.kind!=="ab":r.kind==="ab"&&!r.doc)).sort((a,b)=>(b.at||0)-(a.at||0));
+ const mine=rqList().filter(r=>r.by===ME()&&!isOldImp(r)&&(evOnly?r.kind!=="ab":r.kind==="ab"&&(!r.doc||!!r.period))).sort((a,b)=>(b.at||0)-(a.at||0));
  el.innerHTML=mine.length?`<label style="display:block;margin-top:18px;font-weight:bold">${evOnly?"自分が申請した行事":"自分が送ったもの"}（新しい順）</label>`+mine.map(r=>{
   const st=r.done||r.seen||r.seenTk?'<span class="st ok">管理者が確認済み</span>':'<span class="st">確認待ち</span>';
   const head=r.kind==="ab"?esc(r.cat||"")+"　"+esc(rqDate(r.date)):esc(r.title||"")+'<div class="rm">'+esc(rqDate(r.date))+'</div>';
   const det=r.kind==="ab"?'<div class="rm">'+[rqAbTime(r),r.period?"授業を入れない時限または指定の時限："+esc(r.period):"",r.note?esc(r.note):""].filter(Boolean).join("　")+'</div>':"";
-  return `<div class="rc"><b>${head}</b>${st}${det}${r.done||r.seen||r.seenTk?"":`<div class="rr"><button type="button" data-e="${esc(r.id)}">編集する</button> <button type="button" data-c="${esc(r.id)}">取り消す</button></div>`}</div>`}).join(""):'<p class="hint" style="margin-top:14px">まだ送ったものはありません。</p>';
+  return `<div class="rc"><b>${head}</b>${st}${det}${r.doc?`<div class="rr"><button type="button" data-o="${esc(r.doc)}">${esc(r.cat||"届出")}の書類を開いて直す</button></div>`:r.done||r.seen||r.seenTk?"":`<div class="rr"><button type="button" data-e="${esc(r.id)}">編集する</button> <button type="button" data-c="${esc(r.id)}">取り消す</button></div>`}</div>`}).join(""):'<p class="hint" style="margin-top:14px">まだ送ったものはありません。</p>';
+ if(el.id==="rq-mine")dupBox(el);
+ dupWireOpen(el);
  el.querySelectorAll("button[data-e]").forEach(b=>b.onclick=()=>rqEditOpen(b.dataset.e));
  el.querySelectorAll("button[data-c]").forEach(b=>b.onclick=async()=>{if(!confirm("これを取り消しますか？"))return;try{await rawSet(`${RQP}/${b.dataset.c}`,null)}catch(e){toast("取り消せませんでした："+(e&&e.message||e))}});
 }
@@ -2869,13 +2871,70 @@ function dcStatus(id){
 }
 function inKind(d,k){return k==="sp"?(d.t==="sp"||(d.t==="st"&&!(d.link&&MYDOCS[d.link]))):d.t===k}
 let docDay=null;
+/* ==== 同じ日に時間割変更が2件以上：知らせて、まとめる／どちらかを削除 ==== */
+function dupGroups(){
+ const g={},today=dToday();
+ rqList().forEach(r=>{if(r.kind==="ab"&&r.by===ME()&&r.date>=today&&(!r.doc||r.period))(g[r.date]=g[r.date]||[]).push(r)});
+ return Object.keys(g).sort().filter(d=>g[d].length>1).map(d=>[d,g[d]]);
+}
+const dupText=r=>[r.doc?(r.cat||"届出")+"と一緒に出した分":"時間割変更の希望（"+(r.cat||"")+"）",rqAbTime(r),r.period?"時限："+r.period:"",r.note||""].filter(Boolean).join("　");
+function dupUnion(vals){
+ const P=["1","2","3","4","昼","5","6"],set=new Set(),other=[];
+ vals.filter(Boolean).forEach(v=>{
+  let t=String(v).normalize("NFKC"),ok=!t.includes(":");const got=[];
+  if(ok){t=t.replace(/([1-6昼])\s*限?\s*[〜~\-]\s*([1-6昼])/g,(m,a,b)=>{got.push(...P.slice(P.indexOf(a),P.indexOf(b)+1));return ""});
+   got.push(...(t.match(/[1-6昼]/g)||[]));ok=got.length&&!t.replace(/時間目|校時|限目|限|[1-6昼・、,\s]/g,"")}
+  if(ok)got.forEach(p=>set.add(p));else other.push(v);
+ });
+ return [P.filter(p=>set.has(p)).join("・"),...other].filter(Boolean).join("、");
+}
+/* 1件分の時間割変更を消す。届出の分は、届出は残して時限だけ空にする */
+async function dupRemove(r){
+ if(!r.doc)return rawSet(`${RQP}/${r.id}`,null);
+ const D={...MYDOCS[r.doc],ab_period:""};delete D.ab_memo;
+ await rawSet(`${ROOT}/docs/${pkey()}/${r.doc}`,D);await syncAb(r.doc,D);
+}
+async function dupMerge(L){
+ const base=L.find(r=>r.doc)||L[L.length-1],rest=L.filter(r=>r!==base&&!(base.doc&&r.doc===base.doc));
+ const period=dupUnion(L.map(r=>r.period));
+ const memo=rest.map(r=>[r.doc||r.cat==="時間割変更"?"":r.cat,r.doc?"":rqAbTime(r),r.doc?"":r.note].filter(Boolean).join(" ")).filter(Boolean).join("、");
+ if(base.doc){
+  const D={...MYDOCS[base.doc],ab_period:period};if(memo)D.ab_memo=[D.ab_memo,memo].filter(Boolean).join("、");
+  await rawSet(`${ROOT}/docs/${pkey()}/${base.doc}`,D);await syncAb(base.doc,D);
+ }else{
+  const{id,done,seen,seenTk,seenAdm,...v}=base;
+  await rawSet(`${RQP}/${id}`,{...v,period,note:[v.note,memo].filter(Boolean).join("、")});
+ }
+ for(const r of rest)await dupRemove(r);   /* まとめ先を保存してから消す */
+}
+function dupBox(el){
+ el.querySelectorAll(".dupbox").forEach(x=>x.remove());
+ const G=dupGroups();if(!G.length)return;
+ const box=document.createElement("div");box.className="dupbox";
+ box.style.cssText="margin:12px 0;padding:10px 14px;border:2px solid #d98200;border-radius:10px;background:#fff6dd;text-align:left";
+ box.innerHTML=G.map(([d,L],n)=>`<div style="margin:4px 0 10px"><b>⚠ ${esc(rqDate(d))}に、時間割変更が${L.length}件あります</b>${L.map((r,i)=>`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0"><span style="flex:1;min-width:200px">${esc(dupText(r))}</span><button type="button" data-dx="${n}_${i}" style="padding:6px 12px">こちらを削除</button></div>`).join("")}<button type="button" data-dm="${n}" style="padding:8px 16px;font-weight:bold">1つにまとめる</button></div>`).join("");
+ el.prepend(box);
+ const run=async(L,msg,fn,done)=>{
+  if(L.some(r=>r.doc&&!MYDOCS[r.doc])){toast("書類を読み込み中です。少し待ってから押してください");return}
+  if(L.some(r=>r.done||r.seen||r.seenTk))msg+="\n※教務や管理者が確認済みのものがあります。変えたことを伝えてください。";
+  if(L.some(r=>r.doc&&abDates(MYDOCS[r.doc]).length>1))msg+="\n※何日も続く届出は、すべての日の時限が変わります。";
+  if(!confirm(msg))return;
+  box.querySelectorAll("button").forEach(b=>b.disabled=true);
+  try{await fn();toast(done)}catch(e){toast("できませんでした："+(e&&e.message||e));box.querySelectorAll("button").forEach(b=>b.disabled=false)}
+ };
+ box.querySelectorAll("[data-dx]").forEach(b=>b.onclick=()=>{const[n,i]=b.dataset.dx.split("_"),r=G[n][1][i];
+  run([r],"この時間割変更を削除しますか？\n"+dupText(r)+(r.doc?"\n（書類は残り、時限だけ消えます）":""),()=>dupRemove(r),"削除しました")});
+ box.querySelectorAll("[data-dm]").forEach(b=>b.onclick=()=>{const L=G[b.dataset.dm][1];
+  run(L,"1つにまとめますか？\n時限："+(dupUnion(L.map(r=>r.period))||"なし"),()=>dupMerge(L),"1つにまとめました")});
+}
+function dupWireOpen(el){el.querySelectorAll("button[data-o]").forEach(b=>b.onclick=()=>{const D=MYDOCS[b.dataset.o];if(!D){toast("書類を読み込み中です");return}$("#rqm").hidden=true;openDoc(D.t,b.dataset.o)})}
 function renderDocList(){
  const el=$("#dc-list");if(!el||tab!=="doc"||!ME())return;
  if(docFy===null){const n=new Date(),m=n.getMonth()+1;docFy=m>=4?n.getFullYear():n.getFullYear()-1;docM=m}
  const Y=docM>=4?docFy:docFy+1,pre=`${Y}-${pad(docM)}-`;
  const datesOf=d=>{const a=abDates(d);return a.length?a:[docDate(d)]};
  const all=dcList().filter(d=>docDate(d)&&!(d.t==="st"&&d.link&&MYDOCS[d.link]));
- const tk=rqList().filter(r=>r.by===ME()&&r.kind==="ab"&&!r.doc&&r.date&&!isOldImp(r));
+ const tk=rqList().filter(r=>r.by===ME()&&r.kind==="ab"&&(!r.doc||!!r.period)&&r.date&&!isOldImp(r));
  const cnt={};all.forEach(d=>new Set(datesOf(d).filter(x=>x&&dFyOf(x)===docFy).map(x=>+x.slice(5,7))).forEach(m=>cnt[m]=(cnt[m]||0)+1));
  const on={};all.forEach(d=>datesOf(d).forEach(x=>{if(x&&x.startsWith(pre))(on[x]=on[x]||[]).push(d)}));
  const tkOn={};tk.forEach(r=>{if(r.date.startsWith(pre))(tkOn[r.date]=tkOn[r.date]||[]).push(r)});
@@ -2908,9 +2967,10 @@ function renderDocList(){
  /* 「時間割変更」タブ：自分が送った希望の一覧（選んだ年度） */
  if(docFilter==="tk"){const f=el.querySelector(".dcf");while(f.nextSibling)f.nextSibling.remove();
   const L=tk.filter(r=>dFyOf(r.date)===docFy).sort((a,b)=>b.date.localeCompare(a.date));
-  f.insertAdjacentHTML("afterend",L.length?`<div style="overflow-x:auto"><table class="abt tkt"><colgroup><col style="width:15%"><col style="width:9%"><col style="width:46%"><col style="width:10%"><col style="width:20%"></colgroup><thead><tr><th>日付</th><th>内容</th><th>時間・時限</th><th>状況</th><th>操作</th></tr></thead><tbody>${L.map(r=>{const ok=r.done||r.seen||r.seenTk;return `<tr style="--ac:#0f7280"><td style="border-left:6px solid #0f7280">${esc(dfj(r.date))}</td><td class="l"><b style="color:#0f7280">${esc(r.cat||"")}</b></td><td class="l">${esc([rqAbTime(r),r.period].filter(Boolean).join("　"))}${r.note?"　"+esc(r.note):""}</td><td>${ok?"確認済み":"確認待ち"}</td><td class="act">${ok?"":`<button type="button" class="b1" data-e="${esc(r.id)}">編集する</button> <button type="button" data-c="${esc(r.id)}">取り消す</button>`}</td></tr>`}).join("")}</tbody></table></div>`:'<p class="hint">この年度に送った時間割変更の希望はありません。</p>');
+  f.insertAdjacentHTML("afterend",L.length?`<div style="overflow-x:auto"><table class="abt tkt"><colgroup><col style="width:15%"><col style="width:9%"><col style="width:46%"><col style="width:10%"><col style="width:20%"></colgroup><thead><tr><th>日付</th><th>内容</th><th>時間・時限</th><th>状況</th><th>操作</th></tr></thead><tbody>${L.map(r=>{const ok=r.done||r.seen||r.seenTk;return `<tr style="--ac:#0f7280"><td style="border-left:6px solid #0f7280">${esc(dfj(r.date))}</td><td class="l"><b style="color:#0f7280">${esc(r.cat||"")}</b></td><td class="l">${esc([rqAbTime(r),r.period].filter(Boolean).join("　"))}${r.note?"　"+esc(r.note):""}</td><td>${ok?"確認済み":"確認待ち"}</td><td class="act">${r.doc?`<button type="button" class="b1" data-o="${esc(r.doc)}">書類を開く</button>`:ok?"":`<button type="button" class="b1" data-e="${esc(r.id)}">編集する</button> <button type="button" data-c="${esc(r.id)}">取り消す</button>`}</td></tr>`}).join("")}</tbody></table></div>`:'<p class="hint">この年度に送った時間割変更の希望はありません。</p>');
   el.querySelectorAll("button[data-e]").forEach(b=>b.onclick=()=>rqEditOpen(b.dataset.e));
   el.querySelectorAll("button[data-c]").forEach(b=>b.onclick=async()=>{if(!confirm("これを取り消しますか？"))return;try{await rawSet(`${RQP}/${b.dataset.c}`,null);toast("取り消しました")}catch(e){toast("取り消せませんでした："+(e&&e.message||e))}})}
+ dupBox(el);dupWireOpen(el);
  dcTipInit(el);el.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{docDay=docDay===b.dataset.day?null:b.dataset.day;renderDocList()});
  el.querySelectorAll(".dsel1").forEach(c=>c.onchange=()=>{c.checked?docSel.add(c.dataset.id):docSel.delete(c.dataset.id);renderDocList()});
  const ca=$("#dc-all");if(ca)ca.onchange=()=>{LS.forEach(d=>ca.checked?docSel.add(d.id):docSel.delete(d.id));renderDocList()};
@@ -3316,6 +3376,7 @@ async function dSave(thenPrint){
  const rec={...D,at:dEd.at||Date.now(),upd:Date.now(),by:ME()};
  const old=dEd.id&&MYDOCS[dEd.id];
  if(old&&old.ab_none&&!rec.ab_period)rec.ab_none=true;
+  if(old&&old.ab_memo&&rec.ab_period)rec.ab_memo=old.ab_memo;
  const ask=t!=="st"&&(!old||JSON.stringify(abRecs(id,old))!==JSON.stringify(abRecs(id,rec)));
  try{
   await rawSet(`${ROOT}/docs/${pkey()}/${id}`,rec);
@@ -3391,6 +3452,7 @@ function abRecs(id,D){
   note=[0,1,2].map(i=>D["r"+i+"_place"]||D["r"+i+"_task"]).filter(Boolean).join("、");
  }else if(D.t==="fr"){note=frRows(D).map(r=>(r.task||"")+(r.ok==="h"?"（"+(r.poh||0)+"時間"+(r.pom?r.pom+"分":"")+"）":"")).filter(Boolean).join("、")||"週休日の振替"}else if(D.t==="sp"){st=D.t1||"";en=D.t2||"";note=[D.hours?D.hours+"時間":"",D.reason||""].filter(Boolean).join("\u3000")}else{if(D.t==="nk"){st=D.t1||"";en=D.t2||""}note=[D.t==="nk"&&D.hours?D.hours+"時間":"",D.note||""].filter(Boolean).join("　")}
  if(D.ab_none&&!D.ab_period)note=["【時間割変更なし】",note].filter(Boolean).join(" ");
+ if(D.ab_memo&&D.ab_period)note=[note,D.ab_memo].filter(Boolean).join("　");
  const sn=String(D.school||MYPROF.school||""),ksc=/中学/.test(sn)?"mid":/小学/.test(sn)?"elem":"";
  const ttl=D.t==="tr"?[0,1,2].map(i=>{const t=D["r"+i+"_task"]||"",p=D["r"+i+"_place"]||"";return t&&p?`${t}〔${p}〕`:t||p}).filter(Boolean).join("、"):"";
  const period=D.ab_period||"",allday=!st&&!en&&!period,out={};
