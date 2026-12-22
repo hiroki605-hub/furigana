@@ -4518,7 +4518,7 @@ function clubShapeEvents(id,k){
  const bar=document.createElement("aside");bar.id="club-tools";
  bar.innerHTML=`<header><b>編集メニュー</b>${btn("hide","","✕",'title="メニューを隠す" aria-label="メニューを隠す"')}</header>`
   +`<div class="pair">${btn("undo","","↶ 戻る",'id="ct-undo" disabled')}${btn("redo","","↷ 進む",'id="ct-redo" disabled')}</div>`
-  +grp("文字",btn("cmd","bold","<b>B</b>",'title="太字"')+btn("cmd","underline","<u>U</u>",'title="下線"')+btn("cmd","justifyLeft","左寄せ")+btn("cmd","justifyCenter","中央"),4)
+  +grp("文字",btn("cmd","bold","<b>B</b>",'title="太字"')+btn("cmd","underline","<u>下線</u>",'title="下線"')+btn("cmd","justifyLeft","左寄せ")+btn("cmd","justifyCenter","中央"),4)
   +grp("大きさ",btn("size","2","小")+btn("size","3","中")+btn("size","5","大"),3)
   +grp("文字・図形の色",COL.map(c=>dot("color",c[1],c[0])).join("")+pick("color","#e00000"),7)
   +grp("マスの塗り",[["グレー","#c9c9c9"],["黄","#fff176"],["桃","#ffc1d9"],["水","#b3e5fc"],["緑","#c8e6c9"],["橙","#ffd9a8"]].map(c=>dot("mark",c[1],c[0])).join("")+btn("mark","","✕",'class="dot none" title="塗りなし" aria-label="塗りなし"')+pick("mark","#d1c4e9"),7)
@@ -4965,6 +4965,12 @@ bar.addEventListener("click",e=>{
 });
 /* 「書式を消す」はマスの書式も消す */
 bar.querySelector('[data-v="removeFormat"]').addEventListener("click",()=>{if(cells().length)edit((o,f,c)=>{delete o[f+"_css"];delete o[f+"_bg"];if(o[f+"_h"]){delete o[f+"_h"];if(o[f]===c.dataset.auto)delete o[f]}})});
+/* 下線：マスを選んだだけのとき・複数選択のときは、マス全体の文字の下に線を引く／もう一度押すと消す */
+bar.addEventListener("click",e=>{const t=e.target.closest('button[data-v="underline"]');if(!t)return;
+ const c=cells(),a=document.activeElement;if(!c.length||(sel.length<2&&a&&a.matches("#club-sheet td[contenteditable],#club-sheet .goal")))return;
+ e.stopPropagation();let on=null;
+ edit((o,f)=>{const css=o[f+"_css"]||{},set=new Set(String(css["text-decoration"]||"").split(" ").filter(Boolean));if(on===null)on=!set.has("underline");on?set.add("underline"):set.delete("underline");if(set.size)css["text-decoration"]=[...set].join(" ");else delete css["text-decoration"];if(Object.keys(css).length)o[f+"_css"]=css;else delete o[f+"_css"]});
+},true);
 /* 複数選択中は、塗りを全部のマスに */
 bar.addEventListener("click",e=>{const t=e.target.closest('button[data-a="mark"]');if(t&&sel.length>1){e.stopPropagation();edit((o,f)=>{if(t.dataset.v)o[f+"_bg"]=t.dataset.v;else delete o[f+"_bg"]})}},true);
 bar.addEventListener("click",e=>{const t=e.target.closest('button[data-a="color"],button[data-a="cmd"],button[data-a="size"]');if(!t||sel.length<2||t.dataset.v==="removeFormat")return;e.stopPropagation();
