@@ -1700,6 +1700,7 @@ function rqLabels(){
    $("#rqm .rbox>p.hint").textContent=d?"日にちと行事名を入れると、すぐ行事予定に入ります。":"日にちと行事名を入れて送ってください。管理者に届きます。"}
 }
 function setTab(t,m){
+ if(t&&window.pickClose)pickClose();
  const prevTab=tab;if(t)tab=t;if(m)sub=m;
  if(!tabOk(tab))tab=firstTab();
  const tg=TGRP[tab];if(tg)lastTab[tg]=tab;
@@ -4870,5 +4871,51 @@ sheet.addEventListener("click",e=>{if(e.target.id==="club-reset")setTimeout(()=>
 })();
 </script>
 <style>.pdv{display:inline-flex;gap:3px;white-space:nowrap;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pdv span{width:30px;line-height:34px;text-align:center;font-size:17px;font-weight:normal;border:1px solid #0f7280;border-radius:6px;background:#fff;color:#0f7280}.pdv span.on{background:#0f7280;color:#fff;font-weight:bold}.pdx{font-size:13px;font-weight:normal;margin-top:3px}</style>
+<style>
+#pickview{max-width:1100px;margin:28px auto;padding:0 16px;text-align:center}
+#pickview h3{margin:0 0 18px;font-size:22px}
+#pickview .pg{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+#pickview .pg button{flex:1 1 200px;max-width:300px;min-height:190px;font:inherit;font-size:28px;font-weight:bold;background:#fff;color:var(--c);border:3px solid var(--c);border-radius:20px;cursor:pointer}
+#pickview .pg button i{display:block;font-style:normal;font-size:52px;margin-bottom:10px}
+body.picking main>*:not(#pickview){display:none!important}
+body:not(.picking) #pickview{display:none}
+body.picking.pick-ev #sub-ev{display:none!important}
+#pick-back-ev{flex:0 0 auto!important}
+
+@media print{#pickview,#pick-back-ev,#pick-back-club{display:none!important}}
+</style>
+<script>
+(()=>{
+ const main=document.querySelector("main"),view=document.createElement("div");view.id="pickview";main.prepend(view);
+ const cls=["picking","pick-ev","pick-club"];
+ window.pickClose=()=>document.body.classList.remove(...cls);
+ window.pickOpen=kind=>{
+  if(VIEWONLY||EMBED||QS.get("view")==="gym")return;
+  let title,list;
+  if(kind==="ev"){
+   title="行事予定：したいことを押してください";
+   const C={in:["📝","#0047c8"],view:["📅","#00804a"],print:["🖨","#e86c00"]};
+   list=[...document.querySelectorAll("#sub-ev button[data-tab]")].filter(b=>!b.hidden).map(b=>({i:C[b.dataset.tab][0],c:C[b.dataset.tab][1],n:b.textContent,go:()=>setTab(b.dataset.tab)}));
+  }else{
+   title="部活動予定：部を押してください";
+   const I={tt:"🏓",mu:"🎵",rj:"🏃",hm:"🧵"};
+   list=CLUBS.map(c=>({i:I[c.id],c:c.c,n:c.n,go:()=>{clubId=c.id;setTab("club")}}));
+  }
+  view.innerHTML="<h3></h3><div class=\"pg\"></div>";view.firstChild.textContent=title;
+  list.forEach(x=>{const b=document.createElement("button"),i=document.createElement("i");b.type="button";b.style.setProperty("--c",x.c);i.textContent=x.i;b.append(i,x.n);b.onclick=()=>{x.go();scrollTo(0,0)};view.lastChild.appendChild(b)});
+  pickClose();document.body.classList.add("picking","pick-"+kind);scrollTo(0,0);
+ };
+ /* 「もどる」ボタン */
+ const back=(id,kind,parent,className)=>{const b=document.createElement("button");b.id=id;b.type="button";b.className=className;b.textContent="◀ もどる";b.onclick=()=>pickOpen(kind);parent.prepend(b)};
+ back("pick-back-ev","ev",document.getElementById("sub-ev"),"sub");
+ back("pick-back-club","club",document.getElementById("club-bar"),"");
+ /* 上のタブを押したら、まずボタンの画面 */
+ document.getElementById("tabs").addEventListener("click",e=>{
+  if(e.target.closest('.grp[data-grp="ev"]'))pickOpen("ev");
+  else if(e.target.closest('button[data-tab="club"]'))pickOpen("club");
+ });
+ if(tab==="in")pickOpen("ev");
+})();
+</script>
 </body>
 </html>
