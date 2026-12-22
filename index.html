@@ -4265,15 +4265,16 @@ async function clubRender(force){
   clubCur={row:tr,col:c.dataset.f||c.dataset.col||""};
   sh.querySelectorAll("tr.pick-row").forEach(x=>x.classList.remove("pick-row"));if(tr)c.parentNode.classList.add("pick-row")};
  sh.onfocusin=e=>{if(e.target.matches("td[data-d],th[data-col]"))clubCur={row:e.target.dataset.d||"",col:e.target.dataset.f||e.target.dataset.col}};
- sh.onkeydown=e=>{if(e.key==="Enter"&&e.target.matches("[contenteditable]")){e.preventDefault();e.target.blur()}};
+ sh.onkeydown=e=>{if(e.key==="Enter"&&e.target.matches("td[contenteditable],th[contenteditable]")){e.preventDefault();e.target.blur()}};
  sh.onfocusout=e=>{
   const t=e.target;
+  if(t.matches&&t.matches(".goal")){clubSaveGoal(cf.id,k,t);return}
   if(t.id==="club-foot"){clubPut(cf.id,"foot",t.value===cf.foot?null:t.value);return}
   if(t.matches&&t.matches("td[contenteditable]"))clubSaveCell(cf.id,k,t);
   if(t.matches&&t.matches("th[data-col]")){const X=clubX(cf.id,k),c=X.cols.find(c=>c.id===t.dataset.col);if(c){c.name=t.textContent.trim();clubPut(cf.id,`x/${k}`,X)}}
  };
  clubShapeEvents(cf.id,k);
- $("#club-reset").onclick=()=>{if(!confirm(`${cf.n}の${m}月の手直し・図形・追加した行と列を消して、自動に戻します。よろしいですか？`))return;const g=Date.now();clubPut(cf.id,`m/${k}`,null,g);clubPut(cf.id,`s/${k}`,null,g);clubPut(cf.id,`x/${k}`,null,g);toast("自動に戻しました（「戻る」で取り消せます）");clubRender()};
+ $("#club-reset").onclick=()=>{if(!confirm(`${cf.n}の${m}月の手直し・図形・追加した行と列を消して、自動に戻します。よろしいですか？`))return;const g=Date.now();clubPut(cf.id,`m/${k}`,null,g);clubPut(cf.id,`s/${k}`,null,g);clubPut(cf.id,`x/${k}`,null,g);clubPut(cf.id,`g/${k}`,null,g);toast("自動に戻しました（「戻る」で取り消せます）");clubRender()};
 }
 /* ---- 部活動の保存・戻る／進む・書式・図形 ---- */
 const CLK="clubLocal",CU=[],CR=[];let clubSel=-1,clubCur=null,clubKey="";
@@ -4316,6 +4317,7 @@ function clubClean(html){
   return `<${t}${at}>${x}</${t}>`}).join("");
  return walk(d.body);
 }
+function clubSaveGoal(id,k,t){clubPut(id,`g/${k}`,t.textContent.trim()?clubClean(t.innerHTML):null)}
 function clubSaveCell(id,k,t){
  const f=t.dataset.f,a=t.dataset.auto,v=t.textContent.trim(),h=clubClean(t.innerHTML),rich=/<(?!br)[a-z]/i.test(h);
  const all=JSON.parse(JSON.stringify(clubGet(id,`m/${k}`)||{})),o=all[t.dataset.d]||{};
@@ -4428,11 +4430,11 @@ function clubShapeEvents(id,k){
    clubPut(clubId,`s/${k}`,L.length?L:null);return clubRender();
   }
   const td=document.activeElement;
-  if(!td||!td.matches("#club-sheet td[contenteditable]")){toast("先に、直したいマスを押してください");return}
+  if(!td||!td.matches("#club-sheet td[contenteditable],#club-sheet .goal")){toast("先に、直したいマスを押してください");return}
   const sel=getSelection();if(sel.isCollapsed)sel.selectAllChildren(td);   /* 選んでいなければマス全体 */
   document.execCommand("styleWithCSS",false,a!=="size");
   document.execCommand(a==="cmd"?v:a==="color"?"foreColor":"fontSize",false,v);
-  clubSaveCell(clubId,k,td);
+  td.matches(".goal")?clubSaveGoal(clubId,k,td):clubSaveCell(clubId,k,td);
  };
  show(lsGet("clubMenu")!=="0");
 })();
@@ -4697,6 +4699,8 @@ clubHTML=function(cf,k,rows,edit){
   if([...r,...c].some(i=>i<0))return;
   for(let i=r[0];i<=r[1];i++)for(let j=c[0];j<=c[1];j++)if(i>r[0]||j>c[0])trs[i].cells[j].style.display="none";
   const a=trs[r[0]].cells[c[0]];a.rowSpan=r[1]-r[0]+1;a.colSpan=c[1]-c[0]+1});
+ const goal=clubGet(cf.id,`g/${k}`);
+ if(edit||goal)d.querySelector("h2").insertAdjacentHTML("afterend",`<div class="goal"${edit?' contenteditable="true" data-ph="ここに目標などを入力（Enterで改行）"':""}>${goal?clubClean(goal):""}</div>`);
  return d.innerHTML;
 };
 
@@ -4726,7 +4730,7 @@ sheet.addEventListener("pointerdown",e=>{
   const up=()=>{removeEventListener("pointermove",move);removeEventListener("pointerup",up);if(val===undefined)return;
    z[type]["k"+(type==="w"?el.dataset.col||el.cellIndex:el.parentNode.dataset.row)]=val;clubPut(clubId,`z/${k}`,z);clubRender()};
   addEventListener("pointermove",move);addEventListener("pointerup",up);return}
- const td=cellAt(e);if(!td)return;
+ const td=cellAt(e);if(!td){sel=[];mark();return}
  if(e.shiftKey&&anchor){e.preventDefault();sel=range(anchor,td)}else{anchor=td;sel=[[td.dataset.d,td.dataset.f]];drag=true}
  mark();
 },true);
@@ -4815,5 +4819,7 @@ sheet.addEventListener("click",e=>{if(e.target.id==="club-reset")setTimeout(()=>
 #club-tools select{font:inherit;font-size:13px;padding:6px 2px;border-radius:9px;border:1px solid #d5dbe3;min-width:0}
 </style>
 <style>.shp span.in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center}</style>
+<style>.cl .goal{white-space:pre-wrap;text-align:center;font-size:16px;line-height:1.5;margin:0 0 8px;padding:2px 6px;min-height:1.5em}
+.cl .goal[contenteditable]{border:1px dashed #9aa5b1}.cl .goal:empty::before{content:attr(data-ph);color:#8a94a3;font-size:13px}</style>
 </body>
 </html>
