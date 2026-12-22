@@ -503,7 +503,7 @@ summary{padding:2px 0}
 .dnav .abbar{margin:4px 0}
 .dnav .dmon{gap:2px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px}
 .dnav .dmon button{border:0;border-radius:8px;padding:6px 10px;font-size:14px;background:transparent;color:var(--ink)}
-.dnav .dmon button.on{background:var(--ac);color:#fff;font-weight:bold}
+.dnav .dmon button.on{background:#ffd43b;color:#1d2b36;font-weight:bold;font-size:20px;padding:8px 16px;box-shadow:0 0 0 3px #e8590c}.dmhead{font-size:24px;font-weight:bold;margin:12px 0 0;padding:6px 14px;background:#fff3bf;border-left:8px solid #e8590c;border-radius:6px}
 .dtabs{display:flex;gap:2px;background:#e9eee9;border-radius:12px;padding:4px;width:max-content;max-width:100%;overflow-x:auto;margin:10px 0}
 .dtabs button{border:0;background:transparent;font-size:15px;font-weight:bold;padding:8px 14px;border-radius:9px;color:var(--mut);white-space:nowrap}
 .dtabs button.on{background:#fff;color:var(--ac);box-shadow:0 1px 3px rgba(0,0,0,.18)}
@@ -1018,9 +1018,9 @@ body.gymp>#gymprt#gymprt{display:block!important}
   <label>連絡事項など（あれば）</label><textarea id="rq-n" rows="2" placeholder="例：外部講師が来ます、1年生は事前指導あり"></textarea>
  </div>
  <div id="rq-ab-box" hidden>
-  <p class="hint" style="margin-top:8px"><b>出張・年休・特休・代休は、<a href="#" id="rq-to-doc">「出張・休暇の届出」</a>で書類を作ると、管理者に自動で届きます。</b>ここは、代休・会議・打ち合わせなど、書類がないもの用です。<br>校内の会議や打ち合わせ、行事などで時間割に変更が必要なときもここから送ってください。</p>
+  <p class="hint" style="margin-top:8px"><b>年休・特休・代休は、<a href="#" id="rq-to-doc">「出張・休暇の届出」</a>で書類を作ると、管理者に自動で届きます。</b>ここは、代休・会議・打ち合わせなど、書類がないもの用です。<br>出張は、書類を保存したあとに「希望する」を押すと、この画面が開きます。<br>校内の会議や打ち合わせ、行事などで時間割に変更が必要なときもここから送ってください。</p>
   <label>日にち（必須）</label><input type="date" id="ab-d">
-  <label>区分（必須）</label><select id="ab-k"><option>時間割変更</option><option>出張</option><option>年休</option><option>特休</option><option>代休</option><option>会議・打ち合わせ</option><option>行事</option><option>その他</option></select>
+  <label>区分（必須）</label><select id="ab-k"><option value="">選んでください</option><option>出張</option><option>年休</option><option>特休</option><option>代休</option><option>会議・打ち合わせ</option><option>行事</option><option>その他</option></select>
   <label class="ck"><input type="checkbox" id="ab-all"> 終日</label>
   <div class="r2" id="ab-times"><div><label>開始時間</label><input type="time" id="ab-s"></div><div><label>終了時間</label><input type="time" id="ab-e"></div></div>
   <label>授業を入れない時限または指定の時限</label><input id="ab-p" placeholder="例：5〜6　／　1〜4" autocomplete="off">
@@ -2597,6 +2597,7 @@ async function sendReq(){
  if(rqMode==="ab"){
   const d=$("#ab-d").value;
   if(!d){toast("日にちを入れてください");$("#ab-d").focus();return}
+   if(!$("#ab-k").value){toast("区分を選んでください");$("#ab-k").focus();return}
   const all=$("#ab-all").checked,st=$("#ab-s").value,en=$("#ab-e").value,pr=$("#ab-p").value.trim();
   if(!all&&!st&&!en&&!pr){toast("「終日」にチェックするか、時間か時限のどちらかを入れてください");return}
   rec={at:Date.now(),by:ME(),kind:"ab",date:d,cat:$("#ab-k").value,allday:all,st,en,period:pr,note:$("#ab-n").value.trim()};
@@ -2948,7 +2949,8 @@ function renderDocList(){
  el.innerHTML=`<h3 style="margin:22px 0 6px">自分が出した書類</h3>
  <div class="dnav"><div class="abbar"><button id="dc-p" type="button">◀</button><b style="font-size:18px">${docFy}年度</b><button id="dc-n" type="button">▶</button></div>
  <div class="abbar dmon">${AB_MONTHS.map(m=>`<button type="button" data-m="${m}" class="${m===docM?"on":""}">${m}月${cnt[m]?`<span class="nb" style="background:#2f6f5e">${cnt[m]}</span>`:""}</button>`).join("")}</div></div>
-  <div class="dcwrap"><div class="dccal"><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0">${cal}</div></div><aside class="dcside">${dcSide(R,T,docDay)}</aside></div>
+  <div class="dmhead">📅 ${docM<=3?docFy+1:docFy}年 ${docM}月の書類</div>
+   <div class="dcwrap"><div class="dccal"><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0">${cal}</div></div><aside class="dcside">${dcSide(R,T,docDay)}</aside></div>
   <h4 style="margin:18px 0 4px">申請した書類の一覧（${docFy}年度）</h4>
    <div class="dcbtn dcf">${DC_F.map(([k,n])=>`<button type="button" data-f="${k}" class="${docFilter===k?"main":""}">${n}</button>`).join("")}</div>${LS.length?"":'<p class="hint">この年度の書類はありません。</p>'}
    ${LS.length?"":"<!--"}<div class="dselbar"><label class="ck"><input type="checkbox" id="dc-all"${allSel?" checked":""}${LS.length?"":" disabled"}> 全部選ぶ</label><button type="button" id="dc-pall" class="pri"${docSel.size?"":" disabled"}>🖨 選んだ${docSel.size}件をまとめて印刷</button>${docSel.size?'<button type="button" id="dc-clr">選択をやめる</button>':""}</div>${LS.length?"":"-->"}
@@ -3050,7 +3052,7 @@ function dForm(t){
  if(t==="tr"){
   const rows=[0,1,2].map(i=>`<div class="drow trrow"><b>用務 ${i+1}</b>${dF(`r${i}_task`,"用務（何をしに行くか）","text","例：健康部会")}${dF(`r${i}_place`,"用務先","text","例：秋津小学校（入れると、葛中学校から近い順に候補が出ます）")}${dF(`r${i}_addr`,"用務先の住所","text","例：御所市池之内459−3")}
    <div class="r4"><div>${dF(`r${i}_from`,"滞在 から","time")}</div><div>${dF(`r${i}_to`,"滞在 まで","time")}</div><div><label>途中帰校</label><select data-k="r${i}_back"><option>無</option><option>有</option></select></div><div>${dF(`r${i}_m`,"旅行方法（数字）","text","例：2")}</div></div></div>`).join("")+`<button type="button" id="tr-add" style="font:inherit;font-size:16px;padding:10px 14px;margin:4px 0 8px;border:2px dashed var(--ac);border-radius:8px;background:#fff;cursor:pointer">＋ 用務を追加する</button>`;
-  const fk=[0,1,2].map(i=>`<div class="drow"><b>用務先（${i+1}）</b>${dF(`f${i}_place`,"用務地","text","")}<label>用務内容</label><textarea data-k="f${i}_body" rows="2" placeholder="上の用務が自動で入ります"></textarea></div>`).join("");
+  const fk=[0,1,2].map(i=>`<div class="drow"><b>用務先（${i+1}）</b><label>用務内容</label><textarea data-k="f${i}_body" rows="2" placeholder="上の用務が自動で入ります"></textarea></div>`).join("");
   return `<h5 class="sec">あなたの情報</h5>${head}
   <div><label>職務の級（旅費級）</label><div class="rowck">${dRD("grade","A","A")}${dRD("grade","B","B")}${dRD("grade","C","C")}</div></div>
   <h5 class="sec">旅行期間</h5>
@@ -3064,7 +3066,7 @@ function dForm(t){
   <h5 class="sec">用務（3か所まで）</h5>${rows}
   <div class="rowck" style="margin-top:8px">${dCK("chok","直行")}${dCK("chokk","直帰")}${dCK("chon","どちらもしない")}</div><div class="hint">直行・直帰（必須）：どれかにチェックしてください</div>
   <h5 class="sec">旅費</h5><div><label>旅費別途支給の有無</label><div class="rowck">${dRD("pay","有","有")}${dRD("pay","無","無")}</div></div>
-  ${dAB()}
+  
   <details style="margin-top:12px"><summary style="font-weight:bold;cursor:pointer">復命事項（出張のあとで書く）</summary>${fk}</details>`;
  }
  if(t==="nk")return `<div id="nk-info" style="margin:0 0 8px;padding:7px 10px;border-radius:8px;background:#eef4f1;font-size:14px;line-height:1.6"></div><h5 class="sec">あなたの情報</h5>${head}<h5 class="sec">期日</h5>
@@ -3377,7 +3379,9 @@ async function dSave(thenPrint){
  const id=dEd.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  const rec={...D,at:dEd.at||Date.now(),upd:Date.now(),by:ME()};
  const old=dEd.id&&MYDOCS[dEd.id];
- if(old&&old.ab_none&&!rec.ab_period)rec.ab_none=true;
+ if(t==="tr"&&old&&old.ab_period)rec.ab_period=old.ab_period;
+  if(t==="tr"&&old&&old.ab_memo)rec.ab_memo=old.ab_memo;
+  if(old&&old.ab_none&&!rec.ab_period)rec.ab_none=true;
   if(old&&old.ab_memo&&rec.ab_period)rec.ab_memo=old.ab_memo;
  const ask=t!=="st"&&(!old||JSON.stringify(abRecs(id,old))!==JSON.stringify(abRecs(id,rec)));
  try{
@@ -3392,8 +3396,21 @@ async function dSave(thenPrint){
  toast(t==="st"?"保存しました。特別休暇願とセットで印刷できます":t==="tr"?"保存しました。月予定にもすぐ反映されます":"保存しました。届出の一覧にも届いています");
  const needSt=t==="sp"&&stNeed(rec.reason)&&!spStOf(id)&&(!old||!stNeed(old.reason)||window._stWant===id);
  let mkSt=false;
- if(ask){
-  const r=needSt?await askTkSt(rec):{a:await askTk(rec.ab_period),st:false},a=r.a;mkSt=r.st;
+ if(t==="tr"){
+   const sent=rqList().some(r=>r.kind==="ab"&&!r.doc&&r.by===ME()&&r.cat==="出張"&&r.date===rec.d1);
+   if(!rec.ab_period&&!sent){
+    const want=await askTrTk();
+    if(want)delete rec.ab_none;else rec.ab_none=true;
+    try{await rawSet(`${ROOT}/docs/${pkey()}/${id}`,rec);await syncAb(id,rec)}catch(e){toast("保存できませんでした："+(e&&e.message||e))}
+    MYDOCS[id]=rec;
+    if(want){
+     openTk();$("#ab-d").value=rec.d1||"";$("#ab-k").value="出張";
+     if(thenPrint){const m=$("#rqm"),o=new MutationObserver(()=>{if(m.hidden){o.disconnect();dPreview(rec,id)}});o.observe(m,{attributes:true,attributeFilter:["hidden"]})}
+     return;
+    }
+   }
+  }else if(ask){
+   const r=needSt?await askTkSt(rec):{a:await askTk(rec.ab_period),st:false},a=r.a;mkSt=r.st;
   if(a==="back"){
    if(mkSt)window._stWant=id;
    MYDOCS[id]=rec;openDoc(rec.t,id);
@@ -3417,6 +3434,13 @@ function askTkSt(rec){
  <div class="rbtn"><button type="button" data-a="back">${period?"戻って直す":"戻って入力する"}</button><button type="button" class="pri" data-a="${period?"ok":"none"}">${period?"これで完了":"時間割変更はいらない"}</button></div></div>`;
  document.body.appendChild(m);
  return new Promise(res=>m.querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>{const st=!!m.querySelector("#tkst").checked&&b.dataset.a!=="back"||(b.dataset.a==="back"&&!!m.querySelector("#tkst").checked);m.remove();res({a:b.dataset.a,st})}));
+}
+function askTrTk(){
+ const m=document.createElement("div");m.className="rqm";m.id="tkm";m.style.zIndex=80;
+ m.innerHTML=`<div class="rbox" role="dialog" aria-modal="true" style="max-width:480px"><h4 style="font-size:20px;margin:0 0 10px">保存しました。時間割変更を希望しますか？</h4>
+ <div class="rbtn"><button type="button" data-a="no">希望しない</button><button type="button" class="pri" data-a="yes">希望する</button></div></div>`;
+ document.body.appendChild(m);
+ return new Promise(res=>m.querySelectorAll("button").forEach(b=>b.onclick=()=>{m.remove();res(b.dataset.a==="yes")}));
 }
 function askSt(rec){
  const m=document.createElement("div");m.className="rqm";m.id="stm";m.style.zIndex=80;
@@ -3478,7 +3502,7 @@ function dStamp(){return `<table class="stp"><tr><td class="c">校長</td><td cl
 const TR_L=[[35.7, 82.2, 35.7, 131.2, 0], [35.7, 143.6, 35.7, 515.5, 0], [35.7, 576.9, 35.7, 785.9, 0], [57.0, 640.4, 57.0, 785.9, 0], [99.8, 143.6, 99.8, 338.1, 0], [99.8, 576.9, 99.8, 641.0, 0], [164.0, 143.6, 164.0, 211.2, 0], [164.0, 337.5, 164.0, 494.8, 0], [164.0, 576.9, 164.0, 785.9, 0], [185.4, 106.3, 185.4, 131.2, 0], [206.8, 589.3, 206.8, 641.0, 0], [270.9, 337.5, 270.9, 494.8, 0], [270.9, 640.4, 270.9, 785.9, 0], [292.3, 143.6, 292.3, 211.2, 0], [292.3, 320.2, 292.3, 338.1, 0], [377.9, 143.6, 377.9, 211.2, 0], [377.9, 337.5, 377.9, 494.8, 0], [35.3, 106.7, 399.6, 106.7, 0], [399.3, 82.2, 399.3, 131.2, 0], [163.6, 612.4, 399.6, 612.4, 0], [399.3, 576.9, 399.3, 641.0, 0], [463.4, 143.6, 463.4, 211.2, 0], [463.4, 337.5, 463.4, 494.8, 0], [509.7, 337.5, 509.7, 494.8, 0], [35.3, 82.5, 559.7, 82.5, 0], [35.3, 130.8, 559.7, 130.8, 0], [559.3, 82.2, 559.3, 131.2, 0], [35.3, 143.9, 559.7, 143.9, 0], [35.3, 157.7, 559.7, 157.7, 0], [35.3, 210.8, 559.7, 210.8, 0], [35.3, 251.6, 559.7, 251.6, 0], [99.5, 286.1, 559.7, 286.1, 0], [99.5, 303.3, 559.7, 303.3, 0], [99.5, 320.6, 559.7, 320.6, 0], [35.3, 337.8, 559.7, 337.8, 0], [35.3, 362.0, 559.7, 362.0, 0], [35.3, 406.1, 559.7, 406.1, 0], [35.3, 450.3, 559.7, 450.3, 0], [35.3, 494.4, 559.7, 494.4, 0], [35.3, 515.1, 559.7, 515.1, 0], [559.3, 143.6, 559.3, 515.5, 0], [35.3, 577.2, 559.7, 577.2, 0], [35.3, 589.6, 559.7, 589.6, 0], [35.3, 640.7, 559.7, 640.7, 0], [56.7, 689.0, 559.7, 689.0, 0], [56.7, 737.3, 559.7, 737.3, 0], [35.3, 785.6, 559.7, 785.6, 0], [559.3, 576.9, 559.3, 785.9, 0], [57.0, 362.3, 57.0, 405.8, 1], [57.0, 406.5, 57.0, 449.9, 1], [57.0, 450.6, 57.0, 494.1, 1], [78.4, 82.9, 78.4, 106.3, 1], [78.4, 107.0, 78.4, 130.5, 1], [228.2, 107.0, 228.2, 130.5, 1], [463.4, 82.9, 463.4, 130.5, 1]];
 const TR_ST=[[38.1, 18.5, 139.1, 9.9, "様式第１号（第４条関係）", 0], [171.9, 40.6, 416.8, 12.6, "旅行伺・旅行命令簿兼私有自動車使用承認簿", 0], [47.0, 89.6, 66.8, 9.9, "所属", 0], [413.4, 97.3, 448.8, 9.0, "職務の級", 0], [494.1, 101.3, 502.1, 9.9, "Ａ", 0], [515.2, 101.3, 522.2, 9.9, "Ｂ", 0], [535.3, 101.3, 542.8, 9.9, "Ｃ", 0], [51.9, 113.7, 61.7, 9.9, "職", 0], [196.8, 113.7, 216.5, 9.9, "名前", 0], [383.7, 113.9, 392.7, 9.0, "㊞", 0], [414.8, 107.2, 447.1, 8.1, "（旅費級）", 0], [42.9, 146.5, 91.3, 8.1, "旅行命令権者", 0], [123.6, 146.5, 139.8, 8.1, "教頭", 0], [194.0, 145.5, 263.1, 9.9, "旅行命令年月日", 0], [315.4, 145.5, 354.9, 9.9, "宿泊承認", 0], [389.3, 146.8, 453.8, 7.2, "私有自動車使用承認", 0], [492.1, 145.5, 531.5, 9.9, "精算確認", 0], [213.0, 177.9, 222.9, 9.9, "年", 0], [242.5, 177.9, 252.4, 9.9, "月", 0], [272.1, 177.9, 281.9, 9.9, "日", 0], [307.8, 179.3, 317.7, 9.9, "要", 0], [350.5, 179.3, 360.3, 9.9, "泊", 0], [49.8, 226.4, 85.7, 9.0, "旅行期間", 0], [169.2, 212.8, 179.9, 10.8, "年", 0], [233.3, 212.8, 244.1, 10.8, "月", 0], [297.5, 212.8, 308.3, 10.8, "日", 0], [327.2, 212.8, 332.6, 10.8, "（", 0], [380.3, 212.8, 385.7, 10.8, "）", 0], [399.4, 212.8, 417.8, 10.8, "から", 0], [169.2, 238.3, 179.9, 10.8, "年", 0], [233.3, 238.3, 244.1, 10.8, "月", 0], [297.5, 238.3, 308.3, 10.8, "日", 0], [327.2, 238.3, 332.6, 10.8, "（", 0], [380.3, 238.3, 385.7, 10.8, "）", 0], [398.8, 238.3, 417.8, 10.8, "まで", 0], [434.1, 238.3, 439.5, 10.8, "（", 0], [490.7, 238.3, 506.8, 10.8, "泊）", 0], [39.4, 286.6, 75.3, 9.0, "旅行方法", 0], [75.3, 288.2, 78.9, 7.2, "（", 1], [78.8, 288.7, 83.1, 7.2, "○", 1], [83.1, 288.2, 96.1, 7.2, "をつ", 1], [59.5, 295.6, 76.0, 7.2, "ける）", 1], [114.1, 255.3, 179.5, 9.0, "１．公共交通機関", 0], [185.4, 255.3, 189.9, 9.0, "（", 0], [195.9, 255.3, 213.8, 9.0, "近鉄", 0], [219.8, 255.3, 224.3, 9.0, "・", 0], [230.2, 255.3, 240.0, 9.0, "ＪＲ", 0], [245.9, 255.3, 250.4, 9.0, "・", 0], [256.4, 255.3, 308.3, 9.0, "奈良交通バス", 0], [314.3, 255.3, 318.8, 9.0, "・", 0], [324.7, 255.3, 351.6, 9.0, "地下鉄", 0], [357.6, 255.3, 362.1, 9.0, "・", 0], [368.0, 255.3, 393.8, 9.0, "その他", 0], [402.0, 255.3, 406.5, 9.0, "〔", 0], [512.1, 255.3, 519.3, 9.0, "］)", 0], [180.2, 272.6, 183.0, 9.0, "(", 0], [273.4, 272.6, 291.3, 9.0, "駅～", 0], [380.3, 272.6, 393.8, 9.0, "駅）", 0], [415.5, 272.6, 418.2, 9.0, "(", 0], [512.1, 272.6, 532.7, 9.0, "経由)", 0], [114.1, 289.8, 197.4, 9.0, "２．登録済私有自動車", 0], [264.0, 289.8, 268.5, 9.0, "（", 0], [273.4, 289.8, 318.2, 9.0, "同乗者氏名", 0], [465.9, 289.8, 468.6, 9.0, ")", 0], [114.1, 307.1, 215.4, 9.0, "３．登録済私有自動車同乗", 0], [265.8, 307.1, 268.5, 9.0, "(", 0], [273.4, 307.1, 318.2, 9.0, "運転者氏名", 0], [512.1, 307.1, 514.8, 9.0, ")", 0], [114.1, 324.3, 174.3, 9.0, "４．借り上げバス", 0], [327.7, 324.3, 365.0, 9.0, "５．その他", 0], [371.0, 324.3, 375.5, 9.0, "（", 0], [536.9, 324.3, 539.6, 9.0, ")", 0], [80.2, 344.9, 90.0, 9.9, "用", 0], [109.7, 344.9, 119.5, 9.9, "務", 0], [196.1, 344.9, 205.9, 9.9, "用", 0], [212.5, 344.9, 222.4, 9.9, "務", 0], [228.9, 344.9, 238.8, 9.9, "先", 0], [294.1, 344.9, 303.9, 9.9, "用", 0], [306.9, 344.9, 316.8, 9.9, "務", 0], [319.8, 344.9, 329.6, 9.9, "先", 0], [332.6, 344.9, 342.5, 9.9, "住", 0], [345.5, 344.9, 355.4, 9.9, "所", 0], [391.3, 344.9, 401.2, 9.9, "滞", 0], [407.8, 344.9, 417.6, 9.9, "在", 0], [424.2, 344.9, 434.0, 9.9, "時", 0], [440.6, 344.9, 450.5, 9.9, "間", 0], [468.6, 345.0, 504.5, 9.0, "途中帰校", 0], [512.8, 346.4, 556.7, 6.3, "旅行方法（数字）", 0], [43.6, 378.7, 48.5, 9.9, "1", 0], [481.7, 378.7, 491.6, 9.9, "有", 0], [43.6, 422.8, 48.5, 9.9, "2", 0], [481.7, 422.8, 491.6, 9.9, "有", 0], [43.6, 467.0, 48.5, 9.9, "3", 0], [481.7, 467.0, 491.6, 9.9, "有", 0], [86.4, 499.1, 97.1, 10.8, "☐", 0], [109.8, 499.1, 131.4, 10.8, "直行", 0], [214.7, 499.1, 225.5, 10.8, "□", 0], [241.9, 499.1, 263.4, 10.8, "直帰", 0], [275.4, 499.4, 396.8, 9.9, "（直行・直帰の場合□を記入）", 0], [44.6, 517.4, 67.2, 9.9, "＊１．", 0], [73.7, 517.4, 337.0, 9.9, "旅行伺いの内容に変更がある場合は、赤字で訂正してください。", 0], [44.6, 532.5, 67.2, 9.9, "＊２．", 0], [73.7, 532.5, 418.4, 9.9, "「旅行方法」の欄には、２ヶ所以上の「用務先」がある場合に数字を記入してください。", 0], [234.7, 564.3, 247.3, 12.6, "復", 0], [272.3, 564.3, 284.8, 12.6, "命", 0], [309.9, 564.3, 322.4, 12.6, "事", 0], [347.4, 564.3, 360.0, 12.6, "項", 0], [42.9, 579.1, 91.3, 8.1, "旅行命令権者", 0], [123.6, 579.1, 139.8, 8.1, "教頭", 0], [254.0, 578.1, 263.9, 9.9, "旅", 0], [277.0, 578.1, 286.9, 9.9, "行", 0], [300.0, 578.1, 309.8, 9.9, "者", 0], [435.5, 578.1, 523.8, 9.9, "旅費別途支給の有無", 0], [180.2, 596.0, 190.1, 9.9, "職", 0], [447.9, 609.8, 457.8, 9.9, "有", 0], [477.4, 609.8, 482.4, 9.9, "・", 0], [502.0, 609.8, 511.9, 9.9, "無", 0], [175.4, 621.5, 195.1, 9.9, "名前", 0], [383.7, 625.0, 393.6, 9.9, "㊞", 0], [41.5, 678.8, 51.4, 9.9, "用", 0], [41.5, 707.8, 51.4, 9.9, "務", 0], [41.5, 736.8, 51.4, 9.9, "地", 0], [85.0, 659.5, 114.6, 9.9, "用務先", 0], [121.1, 659.5, 137.1, 9.9, "（１）", 0], [188.5, 659.5, 198.4, 9.9, "用", 0], [204.9, 659.5, 214.8, 9.9, "務", 0], [221.3, 659.5, 231.2, 9.9, "内", 0], [237.7, 659.5, 247.6, 9.9, "容", 0], [85.0, 707.8, 114.6, 9.9, "用務先", 0], [121.1, 707.8, 137.1, 9.9, "（２）", 0], [188.5, 707.8, 198.4, 9.9, "用", 0], [204.9, 707.8, 214.8, 9.9, "務", 0], [221.3, 707.8, 231.2, 9.9, "内", 0], [237.7, 707.8, 247.6, 9.9, "容", 0], [85.0, 756.1, 114.6, 9.9, "用務先", 0], [121.1, 756.1, 137.1, 9.9, "（３）", 0], [188.5, 756.1, 198.4, 9.9, "用", 0], [204.9, 756.1, 214.8, 9.9, "務", 0], [221.3, 756.1, 231.2, 9.9, "内", 0], [237.7, 756.1, 247.6, 9.9, "容", 0], [45.2, 798.6, 56.0, 10.8, "※", 0], [63.1, 798.6, 505.9, 10.8, "教職員の５日以上の長期にわたる出張及び校長の宿泊を要する県外出張については、あらかじめ、", 0], [62.8, 811.0, 180.1, 10.8, "教育委員会の承認が必要", 0]];
 function paperTr(D){
- D={...D};[0,1,2].forEach(i=>{if(D["f"+i+"_place"]===D["r"+i+"_place"])D["f"+i+"_place"]="";   /* 用務先は入れない */D["f"+i+"_body"]=D["f"+i+"_body"]||D["r"+i+"_task"]||""});   /* 復命の用務内容が空なら、用務を入れる（前に保存した分も） */
+ D={...D};[0,1,2].forEach(i=>{D["f"+i+"_place"]="";   /* 用務先は入れない */D["f"+i+"_body"]=D["f"+i+"_body"]||D["r"+i+"_task"]||""});   /* 復命の用務内容が空なら、用務を入れる（前に保存した分も） */
  const e=dEs,o1=dfz(D.d1),o2=dfz(D.d2),g=D.grade;
  let h="";
  const P=n=>n.toFixed(2)+"pt";
