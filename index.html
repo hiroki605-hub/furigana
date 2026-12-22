@@ -4295,7 +4295,7 @@ if(QS.get("view")==="gym"){
     L[i]=cb.checked?(whole(t)?t.slice(1,-1):t):"〈"+t.replace(/[〈〉]/g,"")+"〉";
     ta.value=L.join(SEP);ta.dispatchEvent(new Event("input",{bubbles:true}));pubDraw(ta)}}
   const L=segs(ta.value);box.dataset.v=ta.value;
-  box.innerHTML=L.length?`<div class="pubh">保護者用の予定表に出す行事（チェックを外すと出ません）</div>`+L.map((t,i)=>{const hid=whole(t),nm=hid?t.slice(1,-1):t;
+  box.innerHTML=L.length?`<div class="pubh">保護者用に出す行事（外すと出ません）</div>`+L.map((t,i)=>{const hid=whole(t),nm=hid?t.slice(1,-1):t;
    return `<label class="pubrow${hid?" off":""}"><input type="checkbox" data-i="${i}"${hid?"":" checked"}><span>${esc(nm)}</span><em>${hid?"保護者には出ません":part(t)?"一部は出ません":"保護者に出ます"}</em></label>`}).join(""):"";
  };
  const pubAll=()=>ev.querySelectorAll(".res textarea").forEach(ta=>{const b=ta.parentElement.querySelector(".pubs");if(!b||b.dataset.v!==ta.value)pubDraw(ta)});
@@ -4450,9 +4450,10 @@ if(QS.get("view")==="gym"){
 #clubprt .cl{max-width:none;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}#clubprt .cl:not(:last-child){break-after:page}
 #clubprt .cl h2{font-size:20pt;margin:0 0 2mm}#clubprt .cl td{height:6.4mm;padding:0 1.5mm;font-size:10pt;line-height:1.1}#clubprt .cl th{font-size:10pt;padding:1mm}#clubprt .cl .ft{font-size:9.5pt;margin-top:3mm;padding:2mm 3mm}}
 </style>
-<style>.pubs{margin-top:8px}.pubh{font-size:14px;color:#555;margin-bottom:4px}
-.pubrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:2px solid #2f7d46;border-radius:10px;margin:6px 0;background:#f1f8f3;font-size:18px;cursor:pointer}
-.pubrow input{width:24px;height:24px;flex:none}.pubrow span{flex:1;overflow-wrap:anywhere}.pubrow em{font-style:normal;font-size:13px;color:#2f7d46;white-space:nowrap}
-.pubrow.off{border-color:#c0392b;background:#fbeeee}.pubrow.off span{color:#777;text-decoration:line-through}.pubrow.off em{color:#c0392b;font-weight:bold}</style>
+<style>.pubs{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.pubh{flex:0 0 100%;font-size:13px;color:#555}
+#ed .pubrow{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:2px solid #2f7d46;border-radius:999px;margin:0;background:#f1f8f3;font-size:16px;cursor:pointer;width:auto;max-width:100%}
+#ed .pubrow input[type=checkbox]{width:20px!important;height:20px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;flex:none;accent-color:#2f7d46}
+#ed .pubrow span{flex:none;overflow-wrap:anywhere;writing-mode:horizontal-tb}#ed .pubrow em{display:none}
+#ed .pubrow.off{border-color:#c0392b;background:#fbeeee}#ed .pubrow.off span{color:#777;text-decoration:line-through}#ed .pubrow.off em{display:inline;font-style:normal;font-size:12px;color:#c0392b;font-weight:bold;white-space:nowrap}</style>
 </body>
 </html>
