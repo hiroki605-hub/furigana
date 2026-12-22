@@ -4212,11 +4212,12 @@ function clubRows(src,cf,y,m){
   const hol=pl.some(t=>RX_HOLI.test(t)||/閉庁|年末年始|元旦/.test(t));
   const ef=eff("mid",x,w,autoInfo("mid",y,m,d,g)),c=clubAuto(x,ef.p,w,clubGap(g,y,m,d));
   let am="",pm="",gray=false;
-  if(w===0||hol){pm="×";am=cf.am?"×":"";gray=true}
-  else if(w===6){pm=cf.sat;gray=true}
+  gray=c==="×"||w===0||hol;
+  if(w===0||hol){pm="×";am=cf.am?"×":""}
+  else if(w===6){pm=cf.sat}
   else if(c==="○"){pm=cf.pm;am=cf.am?(cf.amW.includes(w)?cf.am:"×"):""}
   else if(c==="×"||w===3){pm="×";am=cf.am?"×":""}
-  else{pm=cf.vac||"×";am=cf.am?"×":"";gray=true}
+  else{pm=cf.vac||"×";am=cf.am?"×":""}
   const nt=raw.map(pubText).filter(t=>t&&schOf(plainT(t))!=="elem").join("、");   /* 保護者用の予定表と同じ（〈 〉の職員用の部分は出さない） */
   rows.push({d,dd,w,gray,a:{a:am,p:pm,n:nt}});
  }
@@ -4225,21 +4226,28 @@ function clubRows(src,cf,y,m){
 const clubOv=(id,k,dd)=>((clubGet(id,`m/${k}`)||{})[dd])||{};
 const clubFoot=cf=>{const f=clubGet(cf.id,"foot");return f!=null?f:cf.foot};
 /* 放課後が○ならグレーにしない。×と、土日・休みの日はグレー */
-function clubIsGray(off,v){v=String(v).trim();return!/[○〇◯]/.test(v)&&(!!off||v==="×")}
+function clubIsGray(off,v,hand){v=String(v).trim();return hand?v==="×":!!off}
+function clubCols(cf,X){
+ const base=[...(cf.am?["a"]:[]),"p",...X.cols.map(c=>c.id),"n"];
+ const o=X.order.filter(f=>base.includes(f));base.forEach(f=>{if(!o.includes(f))o.splice(f==="n"?o.length:Math.max(0,o.indexOf("n")<0?o.length:o.indexOf("n")),0,f)});
+ return o.filter(f=>!X.hc.includes(f));
+}
 function clubHTML(cf,k,rows,edit){
- const [y,m]=k.split("-").map(Number),X=clubX(cf.id,k),fs=[...(cf.am?["a"]:[]),"p",...X.cols.map(c=>c.id),"n"];
- const ed=edit?' contenteditable="true"':"";
- let h=`<div class="cl" style="--c:${cf.c}"><h2>${cf.n}　${m}月予定表<small>${NAMES.mid}</small></h2><table><colgroup><col style="width:9%"><col style="width:8%">${cf.am?'<col style="width:19%">':''}<col style="width:${cf.am?24:30}%">${X.cols.map(()=>'<col style="width:11%">').join("")}<col></colgroup><thead><tr><th>日</th><th>曜</th>${cf.am?"<th>朝練</th><th>放課後・活動時間</th>":"<th>活動時間</th>"}${X.cols.map(c=>`<th data-col="${c.id}"${ed}>${esc(c.name)}</th>`).join("")}<th>備考（行事など）</th></tr></thead><tbody>`;
- const cell=(dd,f,auto)=>{const ov=clubOv(cf.id,k,dd),has=ov[f]!==undefined,v=has?ov[f]:auto,rich=ov[f+"_h"],hand=has&&(ov[f]!==auto||!!rich);
-  const bg=ov[f+"_bg"];
-  return `<td class="${f==="n"?"nt":""}${hand&&edit?" hand":""}${String(v).trim()==="×"?" x":""}"${bg?` style="background:${esc(bg)}!important"`:""} data-f="${f}" data-d="${dd}" data-auto="${esc(auto)}"${ed}>${rich?clubClean(rich):esc(v)}</td>`};
- const extra=after=>X.rows.filter(r=>r.after===after).map(r=>`<tr data-row="${r.id}">${["d0","w0",...fs].map(f=>cell(r.id,f,"")).join("")}</tr>`+extra(r.id)).join("");
+ const [y,m]=k.split("-").map(Number),X=clubX(cf.id,k),fs=clubCols(cf,X);
+ const ed=edit?' contenteditable="true"':"",nm={a:"朝練",p:cf.am?"放課後・活動時間":"活動時間",n:"備考（行事など）"},wd={a:19,p:cf.am?24:30};
+ const custom=id=>X.cols.find(c=>c.id===id);
+ let h=`<div class="cl" style="--c:${cf.c}"><h2>${cf.n}　${m}月予定表<small>${NAMES.mid}</small></h2><table><colgroup><col style="width:9%"><col style="width:8%">${fs.map(f=>f==="n"?"<col>":`<col style="width:${wd[f]||11}%">`).join("")}</colgroup><thead><tr><th>日</th><th>曜</th>${fs.map(f=>`<th data-col="${f}"${custom(f)?ed:""}>${esc(custom(f)?custom(f).name:nm[f])}</th>`).join("")}</tr></thead><tbody>`;
+ const cell=(dd,f,auto)=>{const ov=clubOv(cf.id,k,dd),has=ov[f]!==undefined,v=has?ov[f]:auto,rich=ov[f+"_h"],bg=ov[f+"_bg"];
+  return `<td class="${f==="n"?"nt":""}"${bg?` style="background:${esc(bg)}!important"`:""} data-f="${f}" data-d="${dd}" data-auto="${esc(auto)}"${ed}>${rich?clubClean(rich):esc(v)}</td>`};
+ const extra=after=>X.rows.filter(r=>r.after===after).map(r=>(X.hr.includes(r.id)?"":`<tr data-row="${r.id}">${["d0","w0",...fs].map(f=>cell(r.id,f,"")).join("")}</tr>`)+extra(r.id)).join("");
  h+=extra("top");
- for(const r of rows)h+=`<tr class="${clubIsGray(r.gray,clubOv(cf.id,k,r.dd).p??r.a.p)?"g":""}" data-gray="${r.gray?1:""}" data-row="${r.dd}"><td class="dn">${r.d}</td><td class="wk ${r.w===6?"sat":r.w===0?"sun":""}">${WD[r.w]}</td>${fs.map(f=>cell(r.dd,f,r.a[f]||"")).join("")}</tr>`+extra(r.dd);
+ for(const r of rows){const hp=clubOv(cf.id,k,r.dd).p;
+  if(!X.hr.includes(r.dd))h+=`<tr class="${clubIsGray(r.gray,hp??r.a.p,hp!==undefined&&hp!==r.a.p)?"g":""}" data-row="${r.dd}" data-gray="${r.gray?1:""}"><td class="dn">${r.d}</td><td class="wk ${r.w===6?"sat":r.w===0?"sun":""}">${WD[r.w]}</td>${fs.map(f=>cell(r.dd,f,r.a[f]||"")).join("")}</tr>`;
+  h+=extra(r.dd)}
  h+=`</tbody></table>`+(edit?`<textarea id="club-foot" rows="3">${esc(clubFoot(cf))}</textarea>`:`<div class="ft">${esc(clubFoot(cf))}</div>`)+clubShapes(cf.id,k,edit)+`</div>`;
  return h;
 }
-const clubX=(id,k)=>{const x=clubGet(id,`x/${k}`)||{};return{rows:Object.values(x.rows||{}).map(r=>({...r})),cols:Object.values(x.cols||{}).map(c=>({...c}))}};
+const clubX=(id,k)=>{const x=clubGet(id,`x/${k}`)||{};return{rows:Object.values(x.rows||{}).map(r=>({...r})),cols:Object.values(x.cols||{}).map(c=>({...c})),order:Object.values(x.order||{}),hr:Object.values(x.hr||{}),hc:Object.values(x.hc||{})}};
 async function clubRender(force){
  if(!clubOff){clubOff=true;dbOn(`${ROOT}/club`,v=>{clubData=v||{};if(tab==="club"&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#club-sheet")))clubRender()})}
  const inp=$("#club-m");if(!inp.value){const t=new Date();inp.value=t.getFullYear()+"-"+pad(t.getMonth()+1)}
@@ -4248,9 +4256,12 @@ async function clubRender(force){
  const seq=++clubSeq,src=await clubSrc(k);if(seq!==clubSeq)return;
  const cf=CLUBS.find(c=>c.id===clubId),[y,m]=k.split("-").map(Number),rows=clubRows(src,cf,y,m),edit=clubEditOk();
  $("#club-sheet").innerHTML=clubHTML(cf,k,rows,edit)+(edit?`<p><button type="button" id="club-reset">この月の手直しを元に戻す</button></p>`:"");
- $("#club-help").textContent=edit?"中学校の月予定の「部活動」○×と行事から自動で作ります。水曜・日曜は休みです。マスを直接書き換えられます（右上の赤い角が手直しした所。この目印は印刷されません）。図形はドラッグで移動、右下の■で大きさ変更、文字枠は2回押すと直せます。":"閲覧と印刷ができます。";
+ $("#club-help").textContent=edit?"中学校の月予定の「部活動」○×と行事から自動で作ります。水曜・日曜は休みです。マスを直接書き換えられます。図形はドラッグで移動、右下の■で大きさ変更、文字枠は2回押すと直せます。":"閲覧と印刷ができます。";
  if(!edit)return;
  const sh=$("#club-sheet");
+ sh.onclick=e=>{const c=e.target.closest("td,th");if(!c)return;const tr=c.parentNode.dataset.row||"";
+  clubCur={row:tr,col:c.dataset.f||c.dataset.col||""};
+  sh.querySelectorAll("tr.pick-row").forEach(x=>x.classList.remove("pick-row"));if(tr)c.parentNode.classList.add("pick-row")};
  sh.onfocusin=e=>{if(e.target.matches("td[data-d],th[data-col]"))clubCur={row:e.target.dataset.d||"",col:e.target.dataset.f||e.target.dataset.col}};
  sh.onkeydown=e=>{if(e.key==="Enter"&&e.target.matches("[contenteditable]")){e.preventDefault();e.target.blur()}};
  sh.onfocusout=e=>{
@@ -4311,8 +4322,7 @@ function clubSaveCell(id,k,t){
  if(rich)o[f+"_h"]=h;
  if(Object.keys(o).length)all[t.dataset.d]=o;else delete all[t.dataset.d];
  clubPut(id,`m/${k}`,Object.keys(all).length?all:null);
- t.classList.toggle("hand",v!==a||rich);t.classList.toggle("x",v==="×");
- if(f==="p")t.parentNode.classList.toggle("g",clubIsGray(!!t.parentNode.dataset.gray,v));
+ if(f==="p")t.parentNode.classList.toggle("g",clubIsGray(!!t.parentNode.dataset.gray,v,v!==a));
 }
 const clubList=(id,k)=>JSON.parse(JSON.stringify(Object.values(clubGet(id,`s/${k}`)||{})));
 const SHP={rect:'<rect x="1%" y="2%" width="98%" height="96%" rx="4"/>',oval:'<ellipse cx="50%" cy="50%" rx="48%" ry="47%"/>',line:'<line x1="0" y1="50%" x2="100%" y2="50%"/>',arrow:'<path d="M0 10H92M80 2L97 10L80 18" vector-effect="non-scaling-stroke"/>',text:""};
@@ -4349,7 +4359,7 @@ function clubShapeEvents(id,k){
   +grp("大きさ",btn("size","2","小")+btn("size","3","中")+btn("size","5","大"),3)
   +grp("文字・図形の色",COL.map(c=>dot("color",c[1],c[0])).join("")+pick("color","#e00000"),7)
   +grp("マスの塗り",[["黄","#fff176"],["桃","#ffc1d9"],["水","#b3e5fc"],["緑","#c8e6c9"],["橙","#ffd9a8"]].map(c=>dot("mark",c[1],c[0])).join("")+btn("mark","","✕",'class="dot none" title="塗りなし" aria-label="塗りなし"')+pick("mark","#d1c4e9"),7)
-  +grp("行・列",btn("row","","＋ 行")+btn("delrow","","－ 行")+btn("col","","＋ 列")+btn("delcol","","－ 列"))
+  +grp("行・列（マスを押してから）",btn("row","up","↑ 上に行")+btn("row","down","↓ 下に行")+btn("col","left","← 左に列")+btn("col","right","→ 右に列")+btn("delrow","","行を削除")+btn("delcol","","列を削除"))
   +grp("図形",btn("add","rect","□",'title="四角"')+btn("add","oval","○",'title="丸"')+btn("add","line","―",'title="線"')+btn("add","arrow","→",'title="矢印"')+btn("add","text","文字枠")+btn("del","","図形を削除"),4)
   +btn("cmd","removeFormat","書式を消す",'class="wide"');
  const wrap=document.createElement("div");wrap.id="club-wrap";
@@ -4383,14 +4393,23 @@ function clubShapeEvents(id,k){
   if(a==="mark")return fill(v);
   if(["row","col","delrow","delcol"].includes(a)){
    if(document.activeElement&&$("#club-sheet").contains(document.activeElement))document.activeElement.blur();
-   const X=clubX(clubId,k),cur=clubCur&&$(`#club-sheet [data-row="${clubCur.row}"]`)?clubCur.row:"";
-   if(a==="row"){const trs=[...document.querySelectorAll("#club-sheet tbody tr")],after=cur||trs[trs.length-1].dataset.row,id="r"+Date.now();
-    X.rows.filter(r=>r.after===after).forEach(r=>r.after=id);X.rows.push({id,after})}
-   if(a==="col"){if(X.cols.length>=3){toast("追加できる列は3つまでです");return}const name=prompt("列の見出しを入力してください","場所");if(name===null)return;X.cols.push({id:"c"+Date.now(),name})}
-   if(a==="delrow"){const r=X.rows.find(r=>r.id===cur);if(!r){toast("追加した行のマスを先に押してください（日付の行は消せません）");return}
-    X.rows.forEach(x=>{if(x.after===r.id)x.after=r.after});X.rows=X.rows.filter(x=>x!==r)}
-   if(a==="delcol"){const i=X.cols.findIndex(c=>clubCur&&c.id===clubCur.col);if(i<0){toast("追加した列のマスを先に押してください");return}X.cols.splice(i,1)}
-   clubCur=null;clubPut(clubId,`x/${k}`,X.rows.length||X.cols.length?X:null);return clubRender();
+   const X=clubX(clubId,k),cf=CLUBS.find(c=>c.id===clubId),row=clubCur&&clubCur.row,col=clubCur&&clubCur.col;
+   if(a==="row"||a==="delrow"){
+    const trs=[...document.querySelectorAll("#club-sheet tbody tr")],i=trs.findIndex(t=>t.dataset.row===row);
+    if(i<0){toast("先に、行のマスを押してください");return}
+    if(a==="delrow")X.hr.push(row);
+    else{const after=v==="down"?row:i?trs[i-1].dataset.row:"top",id="r"+Date.now();
+     X.rows.forEach(r=>{if(r.after===after)r.after=id});X.rows.push({id,after})}
+   }else{
+    const fs=clubCols(cf,X);
+    if(a==="delcol"){if(!fs.includes(col)){toast("先に、消したい列のマスを押してください（日と曜は消せません）");return}X.hc.push(col)}
+    else{if(!col){toast("先に、列のマスを押してください");return}
+     if(X.cols.length>=3){toast("追加できる列は3つまでです");return}
+     const name=prompt("列の見出しを入力してください","場所");if(name===null)return;
+     const id="c"+Date.now(),all=[...fs,...X.hc],i=all.indexOf(col);
+     all.splice(i<0?0:i+(v==="right"?1:0),0,id);X.cols.push({id,name});X.order=all}
+   }
+   clubCur=null;clubPut(clubId,`x/${k}`,X);return clubRender();
   }
   if(a==="color"&&clubList(clubId,k)[clubSel]){const L=clubList(clubId,k);L[clubSel].c=v;clubPut(clubId,`s/${k}`,L);return clubRender()}
   if(a==="add"||a==="del"){
@@ -4600,7 +4619,7 @@ if(QS.get("view")==="gym"){
 .cl td[contenteditable]:focus{outline:3px solid var(--c);background:#fffbe0}.cl td.hand{background:#ffe45c!important}.cl td.nt{text-align:left;font-size:13px}
 .cl .ft{white-space:pre-wrap;border:2px dashed #666;margin-top:8px;padding:6px 10px;font-size:14px}.cl textarea{width:100%;box-sizing:border-box;font:inherit}
 #clubprt{display:none}
-@media print{body.clubp>:not(#clubprt){display:none!important}body.clubp{background:#fff!important;margin:0;padding:0}body.clubp>#clubprt{display:block!important}
+@media print{body.clubp>:not(#clubprt){display:none!important}body.clubp{background:#fff!important;margin:0;padding:0}body.clubp>#clubprt#clubprt#clubprt{display:block!important}
 #clubprt .cl{max-width:none;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}#clubprt .cl:not(:last-child){break-after:page}
 #clubprt .cl h2{font-size:20pt;margin:0 0 2mm}#clubprt .cl td{height:6.4mm;padding:0 1.5mm;font-size:10pt;line-height:1.1}#clubprt .cl th{font-size:10pt;padding:1mm}#clubprt .cl .ft{font-size:9.5pt;margin-top:3mm;padding:2mm 3mm}}
 </style>
@@ -4646,6 +4665,8 @@ if(QS.get("view")==="gym"){
 #club-wrap #club-tools button.dot:hover{background:var(--d);transform:scale(1.15)}#club-wrap #club-tools button.none,#club-wrap #club-tools button.none:hover{background:#fff;font-size:12px}
 #club-tools .pick{position:relative;display:block;background:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)!important}#club-tools .pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 #club-wrap #club-tools .wide{width:100%;margin-top:10px}#club-wrap #club-tools[hidden]{display:none}
+.cl td.hand{background-image:none!important}.cl td[contenteditable]:focus{background-color:transparent}
+.cl tr.pick-row td{box-shadow:inset 0 2px #2e6e5e,inset 0 -2px #2e6e5e}
 </style>
 </body>
 </html>
