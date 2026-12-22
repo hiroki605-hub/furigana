@@ -763,7 +763,7 @@ body.emb{background:#fff;font-size:16px}
 <nav id="tabs">
  <div class="trow">
   <button class="grp on" data-grp="ev">行事・予定表</button>
-  <button class="grp" data-grp="tr">出張・年休</button><button data-tab="tk" id="tktab" hidden>🔄 時間割変更（教務）</button><button data-tab="gym">体育館使用表</button>
+  <button class="grp" data-grp="tr">出張・年休</button><button data-tab="tk" id="tktab" hidden>🔄 時間割変更（教務）</button><button data-tab="club">⚽ 部活動予定</button><button data-tab="gym">体育館使用表</button>
   <button class="gset" data-tab="set">設定</button>
   <button class="ur" id="undo" title="元に戻す（Ctrl+Z）">↶ 戻る</button><button class="ur" id="redo" title="やり直す（Ctrl+Y）">↷ 進む</button>
  </div>
@@ -775,6 +775,10 @@ body.emb{background:#fff;font-size:16px}
 <div id="gymbar"><button type="button" id="gym-prev">◀ 前の月</button><input type="month" id="gym-m"><button type="button" id="gym-next">次の月 ▶</button><button type="button" id="gym-print">この月を印刷</button></div>
 <fieldset id="gym-multi"><legend>まとめて印刷（<span id="gym-fy"></span>）</legend><div id="gym-months"></div><button type="button" id="gym-psel">選んだ月を印刷</button><button type="button" id="gym-pall">すべての月（4月〜3月）を印刷</button></fieldset>
 <p id="gym-help"></p><div id="gym-sheet"></div></div>
+  <div id="clubview" hidden>
+<div id="club-chips"></div>
+<div id="club-bar"><button type="button" id="club-prev">◀ 前の月</button><input type="month" id="club-m"><button type="button" id="club-next">次の月 ▶</button><button type="button" id="club-print" class="pr">🖨 この部をA4で印刷</button><button type="button" id="club-pall" class="pr">🖨 4つの部をまとめて印刷</button></div>
+<p id="club-help" class="hint"></p><div id="club-sheet"></div></div>
 <style>#gymbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}#gymbar>*{font:inherit;padding:8px 12px}
 .gs{background:#fff;color:#000;max-width:800px;padding:8px}.gs h2{text-align:center;margin:4px 0 10px;font-weight:normal}
 .gs table{width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:14px}.gs td{border:1px solid #000;text-align:center;padding:0}
@@ -1670,7 +1674,7 @@ const QS=new URLSearchParams(location.search),VIEWONLY=QS.get("view")==="1",EMBE
 let tab="in",sub="l",lastLock=null;
 const TABVIS={dev:["in","view","print","doc","ab","dy","gym","set"],staff:["in","view","print","doc"],mgr:["in","view","print","doc","ab","dy"],kyo:["in","view","print","doc","tk"],health:["in","view","print","doc","gym"]};
 const ROLEBYPASS=()=>VIEWONLY||EMBED||QS.get("view")==="gym";
-const tabOk=t=>ROLEBYPASS()||(TABVIS[myRole()]||[]).includes(t);
+const tabOk=t=>ROLEBYPASS()||t==="club"||(TABVIS[myRole()]||[]).includes(t);
 const firstTab=()=>(TABVIS[myRole()]||[])[0]||"in";
 const GUIDE={
  "dy":"管理者用：来校予定を入れると、埋め込みの「本日の連絡」に出ます。学校日誌は、日付を選ぶと自動で入り、直して印刷・PDF保存できます。",
@@ -1693,9 +1697,9 @@ function setTab(t,m){
  const lock=useFb&&!canEdit();lastLock=lock;   /* 管理者以外は「入力」タブで直接入れられない（依頼のみ） */
  const inM=tab==="in"&&sub==="m"&&!lock,aV=tab==="in"&&sub==="l"&&!lock;
  annEdit=aV;$("#nonadm").hidden=!(tab==="in"&&lock);
- $("#subin").hidden=true;$("#mview").hidden=!inM;$("#aview").hidden=!aV;$("#pview").hidden=tab!=="print";$("#vview").hidden=tab!=="view";$("#sview").hidden=tab!=="set";$("#abview").hidden=!(tab==="ab"||tab==="tk");$("#dyview").hidden=tab!=="dy";$("#gymview").hidden=tab!=="gym";if(tab==="gym")gymRender();$("#docview").hidden=tab!=="doc";
+ $("#subin").hidden=true;$("#mview").hidden=!inM;$("#aview").hidden=!aV;$("#pview").hidden=tab!=="print";$("#vview").hidden=tab!=="view";$("#sview").hidden=tab!=="set";$("#abview").hidden=!(tab==="ab"||tab==="tk");$("#dyview").hidden=tab!=="dy";$("#gymview").hidden=tab!=="gym";$("#clubview").hidden=tab!=="club";if(tab==="club")clubRender();if(tab==="gym")gymRender();$("#docview").hidden=tab!=="doc";
  $(".addwrap").hidden=!annEdit;
- $("#guide").textContent=(tab==="in"&&lock)?"":GUIDE[tab==="in"?"in:"+sub:tab];
+ $("#guide").textContent=(tab==="in"&&lock)?"":(GUIDE[tab==="in"?"in:"+sub:tab]||"");
  if(aV)annSub();else{asubs.forEach(f=>f());asubs=[]}
  styDoc=null;
  const sf=f=>{try{f()}catch(e){console.error("setTab:",e)}};
@@ -4183,6 +4187,88 @@ const gymBoxes=()=>[...document.querySelectorAll("#gym-months input")];
 $("#gym-print").onclick=()=>gymPrint([$("#gym-m").value]);
 $("#gym-psel").onclick=()=>gymPrint(gymBoxes().filter(c=>c.checked).map(c=>c.value));
 $("#gym-pall").onclick=()=>gymPrint(gymBoxes().map(c=>c.value));
+
+/* ==== 部活動予定（中学校の月予定の部活動○×から自動で作る。マスは直接書き換えられる） ==== */
+const CLUBS=[
+ {id:"tt",n:"卓球部",c:"#1f5fa8",am:"7:45〜8:20",amW:[2,3,5],pm:"〜17:15",sat:"9:00〜12:00",vac:"9:00〜12:00",foot:"※土日の練習は練習試合に変わり、時間を変更する場合があります。\n※平日の練習が顧問不在のため、急遽中止になる場合があります。"},
+ {id:"mu",n:"音楽部",c:"#7b45ab",am:"",amW:[],pm:"16:00〜17:00",sat:"地域クラブ",vac:"",foot:"・最終下校時刻は児童生徒とも17:00です。\n・欠席する場合は、あらかじめ顧問まで連絡して下さい。"},
+ {id:"rj",n:"陸上部",c:"#2f7d46",am:"",amW:[],pm:"放課後練習",sat:"※",vac:"",foot:"最終下校17:00（練習時間2時間以内。準備片付けは含まない）\n●時間厳守、ルールを守ろう。　●欠席する際は必ず連絡をしましょう。"},
+ {id:"hm",n:"ハンドメイド部",c:"#b4610f",am:"",amW:[],pm:"16:00〜17:00",sat:"×",vac:"",foot:"・最終下校時刻は17:00です。\n・欠席する場合は、あらかじめ顧問まで連絡して下さい。"}];
+let clubData={},clubOff=null,clubSeq=0,clubId="tt";
+const clubEditOk=()=>!VIEWONLY&&!EMBED;
+async function clubSrc(k){
+ const pk=prevYm(k),src={elem:{},mid:{}};
+ for(const q of[prevYm(pk),pk,k,nextYm(k)]){
+  const[c,md]=await Promise.all(["common","mid"].map(n=>dbGetRaw(`${ROOT}/${n}/${q}`)));
+  src.mid[q]={c:c||{},r:md||{}};
+ }
+ return src;
+}
+/* 1か月分の行（自動の値）。水曜・日曜は休み、土曜は部ごとの時間、平日は中学校の部活動○なら練習 */
+function clubRows(src,cf,y,m){
+ const k=y+"-"+pad(m),g=mkGet(src.mid),last=new Date(y,m,0).getDate(),rows=[];
+ for(let d=1;d<=last;d++){
+  const w=new Date(y,m-1,d).getDay(),dd=pad(d),x=((src.mid[k]||{}).r||{})[dd]||{},raw=g(y,m,d)||[],pl=raw.map(plainT);
+  const hol=pl.some(t=>RX_HOLI.test(t)||/閉庁|年末年始|元旦/.test(t));
+  const ef=eff("mid",x,w,autoInfo("mid",y,m,d,g)),c=clubAuto(x,ef.p,w,clubGap(g,y,m,d));
+  let am="",pm="",gray=false;
+  if(w===0||hol){pm="×";am=cf.am?"×":"";gray=true}
+  else if(w===6){pm=cf.sat;gray=true}
+  else if(c==="○"){pm=cf.pm;am=cf.am?(cf.amW.includes(w)?cf.am:"×"):""}
+  else if(c==="×"||w===3){pm="×";am=cf.am?"×":""}
+  else{pm=cf.vac||"×";am=cf.am?"×":"";gray=true}
+  const nt=raw.filter(t=>!t.startsWith("〈")&&schOf(plainT(t))!=="elem").map(plainT).join("、");
+  rows.push({d,dd,w,gray,a:{a:am,p:pm,n:nt}});
+ }
+ return rows;
+}
+const clubOv=(id,k,dd)=>(((clubData[id]||{}).m||{})[k]||{})[dd]||{};
+const clubFoot=cf=>{const f=(clubData[cf.id]||{}).foot;return f!==undefined?f:cf.foot};
+function clubHTML(cf,k,rows,edit){
+ const [y,m]=k.split("-").map(Number),th=cf.am?'<th>朝練</th><th>放課後・活動時間</th>':'<th>活動時間</th>';
+ let h=`<div class="cl" style="--c:${cf.c}"><h2>${cf.n}　${m}月予定表<small>${NAMES.mid}</small></h2><table><colgroup><col style="width:9%"><col style="width:8%">${cf.am?'<col style="width:19%">':''}<col style="width:${cf.am?24:30}%"><col></colgroup><thead><tr><th>日</th><th>曜</th>${th}<th>備考（行事など）</th></tr></thead><tbody>`;
+ for(const r of rows){
+  const ov=clubOv(cf.id,k,r.dd),cell=(f)=>{const v=ov[f]!==undefined?ov[f]:r.a[f],hand=ov[f]!==undefined&&ov[f]!==r.a[f];
+   return `<td class="${f==="n"?"nt":""}${hand&&edit?" hand":""}" data-f="${f}" data-d="${r.dd}" data-auto="${esc(r.a[f])}"${edit?' contenteditable="true"':""}>${esc(v)}</td>`};
+  h+=`<tr class="${r.gray?"g":""}"><td class="dn">${r.d}</td><td class="wk ${r.w===6?"sat":r.w===0?"sun":""}">${WD[r.w]}</td>${cf.am?cell("a"):""}${cell("p")}${cell("n")}</tr>`;
+ }
+ h+=`</tbody></table>`+(edit?`<textarea id="club-foot" rows="3">${esc(clubFoot(cf))}</textarea>`:`<div class="ft">${esc(clubFoot(cf))}</div>`)+`</div>`;
+ return h;
+}
+async function clubRender(force){
+ if(!clubOff){clubOff=true;dbOn(`${ROOT}/club`,v=>{clubData=v||{};if(tab==="club"&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#club-sheet")))clubRender()})}
+ const inp=$("#club-m");if(!inp.value){const t=new Date();inp.value=t.getFullYear()+"-"+pad(t.getMonth()+1)}
+ $("#club-chips").innerHTML=CLUBS.map(c=>`<button type="button" data-id="${c.id}" style="--c:${c.c}" class="${c.id===clubId?"on":""}">${c.n}</button>`).join("");
+ const k=inp.value,seq=++clubSeq,src=await clubSrc(k);if(seq!==clubSeq)return;
+ const cf=CLUBS.find(c=>c.id===clubId),[y,m]=k.split("-").map(Number),rows=clubRows(src,cf,y,m),edit=clubEditOk();
+ $("#club-sheet").innerHTML=clubHTML(cf,k,rows,edit)+(edit?`<p><button type="button" id="club-reset">この月の手直しを元に戻す</button></p>`:"");
+ $("#club-help").textContent=edit?"中学校の月予定の「部活動」○×と行事から自動で作ります。水曜・日曜は休みです。マスを直接書き換えられます（黄色は手直しした所。印刷には色が出ません）。":"閲覧と印刷ができます。";
+ if(!edit)return;
+ const sh=$("#club-sheet");
+ sh.onkeydown=e=>{if(e.key==="Enter"&&e.target.matches("td[contenteditable]")){e.preventDefault();e.target.blur()}};
+ sh.onfocusout=async e=>{
+  const t=e.target;
+  if(t.id==="club-foot"){await dbSet(`${ROOT}/club/${cf.id}/foot`,t.value===cf.foot?null:t.value);return}
+  if(!t.matches||!t.matches("td[contenteditable]"))return;
+  const v=t.textContent.trim(),a=t.dataset.auto;
+  await dbSet(`${ROOT}/club/${cf.id}/m/${k}/${t.dataset.d}/${t.dataset.f}`,v===a?null:v);
+};
+ $("#club-reset").onclick=async()=>{if(!confirm(`${cf.n}の${m}月の手直しを消して、自動に戻します。よろしいですか？`))return;await dbSet(`${ROOT}/club/${cf.id}/m/${k}`,null);toast("自動に戻しました");clubRender()};
+}
+$("#club-chips").onclick=e=>{const b=e.target.closest("button[data-id]");if(b){clubId=b.dataset.id;clubRender()}};
+$("#club-m").onchange=()=>clubRender();
+$("#club-prev").onclick=()=>{$("#club-m").value=prevYm($("#club-m").value);clubRender()};
+$("#club-next").onclick=()=>{$("#club-m").value=nextYm($("#club-m").value);clubRender()};
+async function clubPrint(list){
+ const k=$("#club-m").value,[y,m]=k.split("-").map(Number),src=await clubSrc(k),box=document.createElement("div");box.id="clubprt";
+ list.forEach(cf=>box.insertAdjacentHTML("beforeend",clubHTML(cf,k,clubRows(src,cf,y,m),false)));
+ const st=document.createElement("style");st.textContent="@page{size:A4 portrait;margin:10mm}";
+ document.body.append(box,st);document.body.classList.add("clubp");
+ addEventListener("afterprint",()=>{box.remove();st.remove();document.body.classList.remove("clubp")},{once:true});
+ setTimeout(()=>print(),50);
+}
+$("#club-print").onclick=()=>clubPrint([CLUBS.find(c=>c.id===clubId)]);
+$("#club-pall").onclick=()=>clubPrint(CLUBS);
 /* ?view=gym ：Googleサイトなどへの埋め込み用（体育館使用表の閲覧・印刷だけ） */
 if(QS.get("view")==="gym"){
  document.body.classList.add("gymv");setTab("gym");
@@ -4336,5 +4422,19 @@ if(QS.get("view")==="gym"){
 <style>#ab-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:640px;margin:8px auto 14px;text-align:center}
 #ab-cal[hidden]{display:none}#ab-cal button{font:inherit;min-height:58px;border-radius:8px;padding:2px;color:#222;cursor:pointer}
 #ab-cal button:disabled{color:#999;cursor:default}</style>
+<style>
+/* ==== 部活動予定 ==== */
+#club-chips{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}#club-chips button{font:inherit;font-weight:bold;font-size:18px;padding:12px 22px;border-radius:12px;border:3px solid var(--c);background:#fff;color:var(--c);cursor:pointer}#club-chips button.on{background:var(--c);color:#fff}
+#club-bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}#club-bar>*{font:inherit;padding:8px 12px}
+.cl{background:#fff;color:#000;max-width:760px;padding:8px}.cl h2{text-align:center;margin:4px 0 8px;font-size:24px}.cl h2 small{display:block;font-size:13px;font-weight:normal}
+.cl table{width:100%;border-collapse:collapse;table-layout:fixed}.cl th{background:var(--c);color:#fff;border:1px solid #000;padding:4px}.cl td{border:1px solid #000;text-align:center;padding:2px 4px;height:30px;font-size:15px;overflow-wrap:anywhere}
+.cl td.dn{width:44px}.cl td.wk{width:40px}.cl tr.g td{background:#c9c9c9}.cl td.sat{color:#1f5fa8}.cl td.sun{color:#c0392b}
+.cl td[contenteditable]:focus{outline:3px solid var(--c);background:#fffbe0}.cl td.hand{background:#ffe45c!important}.cl td.nt{text-align:left;font-size:13px}
+.cl .ft{white-space:pre-wrap;border:2px dashed #666;margin-top:8px;padding:6px 10px;font-size:14px}.cl textarea{width:100%;box-sizing:border-box;font:inherit}
+#clubprt{display:none}
+@media print{body.clubp>:not(#clubprt){display:none!important}body.clubp{background:#fff!important;margin:0;padding:0}body.clubp>#clubprt{display:block!important}
+#clubprt .cl{max-width:none;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}#clubprt .cl:not(:last-child){break-after:page}
+#clubprt .cl h2{font-size:20pt;margin:0 0 2mm}#clubprt .cl td{height:6.4mm;padding:0 1.5mm;font-size:10pt;line-height:1.1}#clubprt .cl th{font-size:10pt;padding:1mm}#clubprt .cl .ft{font-size:9.5pt;margin-top:3mm;padding:2mm 3mm}}
+</style>
 </body>
 </html>
