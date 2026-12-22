@@ -4217,7 +4217,7 @@ function clubRows(src,cf,y,m){
   else if(c==="○"){pm=cf.pm;am=cf.am?(cf.amW.includes(w)?cf.am:"×"):""}
   else if(c==="×"||w===3){pm="×";am=cf.am?"×":""}
   else{pm=cf.vac||"×";am=cf.am?"×":"";gray=true}
-  const nt=raw.filter(t=>!t.startsWith("〈")&&schOf(plainT(t))!=="elem").map(plainT).join("、");
+  const nt=raw.map(pubText).filter(t=>t&&schOf(plainT(t))!=="elem").join("、");   /* 保護者用の予定表と同じ（〈 〉の職員用の部分は出さない） */
   rows.push({d,dd,w,gray,a:{a:am,p:pm,n:nt}});
  }
  return rows;
