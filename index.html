@@ -4917,5 +4917,35 @@ body.picking.pick-ev #sub-ev{display:none!important}
  if(tab==="in")pickOpen("ev");
 })();
 </script>
+<script>
+/* ==== バックアップ：共有データ全体をファイルに保存（開発者の端末で週1回＋手動） ==== */
+(()=>{
+ if(VIEWONLY||EMBED||QS.get("view")==="gym")return;
+ const sv=document.getElementById("usr"),box=document.createElement("div");box.className="admonly";box.style.margin="10px 0 14px";
+ box.innerHTML='<b>💾 バックアップ</b><p class="hint">週に1回、開発者がその週に最初に開いたとき、自動で保存します（ダウンロードフォルダ）。大きな直しや取り込みの前は、下のボタンで保存してください。個人の情報も入るので、置き場所に気をつけてください。</p><button type="button" class="bigbtn" id="bk-now">今すぐバックアップ</button> <span class="hint" id="bk-last"></span>';
+ sv.after(box);
+ const p2=n=>String(n).padStart(2,"0"),ymd=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+ const week=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};   /* その週の月曜日 */
+ const show=()=>{const v=lsGet("bkAt");document.getElementById("bk-last").textContent=v?"この端末で最後に保存："+v:"この端末では、まだ保存していません"};
+ let busy=false;
+ async function backup(){
+  if(busy)return;busy=true;
+  try{
+   const data=await dbGetRaw(ROOT);
+   if(!data)throw new Error("データが空です");
+   const d=new Date(),t=p2(d.getHours())+p2(d.getMinutes()),a=document.createElement("a");
+   a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
+   a.download="行事予定バックアップ_"+ymd(d)+"_"+t+".json";
+   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+   lsSet("bkWeek",week());lsSet("bkAt",ymd(d)+" "+d.getHours()+":"+p2(d.getMinutes()));show();
+   toast("バックアップを保存しました（ダウンロードフォルダ）");
+  }catch(e){toast("バックアップできませんでした："+(e&&e.message||e))}
+  busy=false;
+ }
+ document.getElementById("bk-now").onclick=backup;show();
+ /* 自動：管理者の確認が済むのを待ってから、今週まだなら1回だけ */
+ const timer=setInterval(()=>{if(!isAdmin())return;clearInterval(timer);if(lsGet("bkWeek")!==week())backup()},5000);
+})();
+</script>
 </body>
 </html>
