@@ -4285,7 +4285,21 @@ if(QS.get("view")==="gym"){
  h2.textContent="行事を書く学校の枠に入力して、下の「完了」を押します";
  fold("まとめて入力・よく使う行事から選ぶ",easy);
  fold("出張・研修・注記を書く",other);
- ev.querySelectorAll(".res .tools").forEach(t=>fold("保護者用に出したくないとき",[t]));
+ /* 行事ごとのチェックボックス：外すと、その行事は保護者用に出ない（中身は〈 〉で保存） */
+ ev.querySelectorAll(".res .tools").forEach(t=>t.remove());
+ const ph=[...ev.querySelectorAll(".hint")].find(x=>x.textContent.includes("〈 〉で囲んだ"));if(ph)ph.textContent="行事ごとのチェックを外すと、その行事は保護者用の予定表に出ません。";
+ const whole=t=>/^〈[^〉]*〉$/.test(t),part=t=>!whole(t)&&/[〈〉]/.test(t);
+ const pubDraw=ta=>{
+  let box=ta.parentElement.querySelector(".pubs");if(!box){box=document.createElement("div");box.className="pubs";ta.after(box);
+   box.onchange=e=>{const cb=e.target.closest("input[data-i]");if(!cb)return;const L=segs(ta.value);const i=+cb.dataset.i,t=L[i];
+    L[i]=cb.checked?(whole(t)?t.slice(1,-1):t):"〈"+t.replace(/[〈〉]/g,"")+"〉";
+    ta.value=L.join(SEP);ta.dispatchEvent(new Event("input",{bubbles:true}));pubDraw(ta)}}
+  const L=segs(ta.value);box.dataset.v=ta.value;
+  box.innerHTML=L.length?`<div class="pubh">保護者用の予定表に出す行事（チェックを外すと出ません）</div>`+L.map((t,i)=>{const hid=whole(t),nm=hid?t.slice(1,-1):t;
+   return `<label class="pubrow${hid?" off":""}"><input type="checkbox" data-i="${i}"${hid?"":" checked"}><span>${esc(nm)}</span><em>${hid?"保護者には出ません":part(t)?"一部は出ません":"保護者に出ます"}</em></label>`}).join(""):"";
+ };
+ const pubAll=()=>ev.querySelectorAll(".res textarea").forEach(ta=>{const b=ta.parentElement.querySelector(".pubs");if(!b||b.dataset.v!==ta.value)pubDraw(ta)});
+ setInterval(()=>{if(!$("#ed").hidden)pubAll()},300);
  for(const sch of SCH2){
   const sum=$("#ed-dt-"+sch),card=sum.closest(".card"),dt=$("#ed-g-"+sch).closest("details");
   const first=$("#ed-p-"+sch).closest(".card").querySelector(":scope>label.l");
@@ -4436,5 +4450,9 @@ if(QS.get("view")==="gym"){
 #clubprt .cl{max-width:none;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}#clubprt .cl:not(:last-child){break-after:page}
 #clubprt .cl h2{font-size:20pt;margin:0 0 2mm}#clubprt .cl td{height:6.4mm;padding:0 1.5mm;font-size:10pt;line-height:1.1}#clubprt .cl th{font-size:10pt;padding:1mm}#clubprt .cl .ft{font-size:9.5pt;margin-top:3mm;padding:2mm 3mm}}
 </style>
+<style>.pubs{margin-top:8px}.pubh{font-size:14px;color:#555;margin-bottom:4px}
+.pubrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:2px solid #2f7d46;border-radius:10px;margin:6px 0;background:#f1f8f3;font-size:18px;cursor:pointer}
+.pubrow input{width:24px;height:24px;flex:none}.pubrow span{flex:1;overflow-wrap:anywhere}.pubrow em{font-style:normal;font-size:13px;color:#2f7d46;white-space:nowrap}
+.pubrow.off{border-color:#c0392b;background:#fbeeee}.pubrow.off span{color:#777;text-decoration:line-through}.pubrow.off em{color:#c0392b;font-weight:bold}</style>
 </body>
 </html>
