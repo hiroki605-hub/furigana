@@ -5326,5 +5326,30 @@ document.addEventListener("click",e=>{const b=e.target.closest("#kb button");if(
 window.kbHtml=()=>`<div id="kb" class="dtip" hidden><b style="display:block">忌引の日数を調べる</b><select>${["<option value=''>続柄を選ぶ</option>",...KB.map((x,i)=>`<option value="${i}">${x[0]}</option>`)].join("")}</select><label class="ck"><input type="checkbox"> 姻族で、生計を一にしていた（血族と同じ扱い）</label><b style="display:block;font-size:20px;margin:6px 0"></b><button type="button" class="hbtn">理由の欄に入れる</button><div class="hint">遠方の葬祭は、実際の往復日数を加算できます。会葬御礼等（出せないときは申立書）を添付してください。</div></div>`;
 })();
 </script>
+<style>
+@media screen{
+#clubview #club-sheet{overflow-x:auto}
+#clubview #club-sheet .cl{width:190mm;max-width:none;padding:0;margin:10mm auto 14mm;line-height:normal;box-shadow:0 0 0 10mm #fff,0 0 12px 10mm rgba(0,0,0,.25)}
+#clubview #club-sheet .cl h2{font-size:20pt;margin:0 0 2mm}
+#clubview #club-sheet .cl td{height:6.4mm;padding:0 1.5mm;font-size:10pt;line-height:1.1}
+#clubview #club-sheet .cl th{font-size:10pt;padding:1mm}
+#clubview #club-sheet .cl .goal{border:0;outline:1px dashed #9aa5b1}
+#clubview #club-sheet #club-foot{display:block;margin-top:3mm;padding:2mm 3mm;font-size:9.5pt;line-height:normal;border:2px dashed #666;border-radius:0!important;field-sizing:content;resize:none;overflow:hidden}
+}
+</style>
+<script>
+/* 部活動予定の印刷：用紙の余白を0にして日付・URLを出さず、内側に余白を取る */
+clubPrint=async list=>{
+ const k=$("#club-m").value,[y,m]=k.split("-").map(Number),src=await clubSrc(k),box=document.createElement("div");
+ box.id="clubprt";
+ list.forEach(cf=>box.insertAdjacentHTML("beforeend",'<div class="clpg">'+clubHTML(cf,k,clubRows(src,cf,y,m),false)+'</div>'));
+ const st=document.createElement("style");
+ st.textContent="@page{size:A4 portrait;margin:0}@media print{#clubprt .clpg{padding:10mm}#clubprt .clpg:not(:last-child){break-after:page}}";
+ document.body.append(box,st);
+ document.body.classList.add("clubp");
+ addEventListener("afterprint",()=>{box.remove();st.remove();document.body.classList.remove("clubp")},{once:true});
+ setTimeout(()=>print(),50);
+};
+</script>
 </body>
 </html>
