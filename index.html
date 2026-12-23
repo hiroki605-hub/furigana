@@ -3641,7 +3641,16 @@ function dPrint(){
  dDoPrint(L);
 }
 $("#dc-new-sp").onclick=()=>openDoc("sp");$("#dc-new-st").onclick=()=>openDoc("st");$("#dc-new-fr").onclick=()=>openDoc("fr");
-$("#dc-new-tr").onclick=()=>openDoc("tr");$("#dc-new-nk").onclick=()=>openDoc("nk");$("#dc-new-ka").onclick=()=>openDoc("ka");$("#dc-new-tk").onclick=openTk;
+/* 時間割変更の希望を押したら、先に出張の届出を出したか確認する */
+function askTkFirst(){
+ const m=document.createElement("div");m.className="rqm";m.style.zIndex=80;
+ m.innerHTML=`<div class="rbox" role="dialog" aria-modal="true" style="max-width:480px"><h4 style="font-size:20px;margin:0 0 10px">まず、出張の届出は出しましたか？</h4>
+ <div class="rbtn" style="flex-direction:column"><button type="button" class="pri" data-a="tr">まだ出していない<br>→ 出張の届出へ</button><button type="button" class="pri" data-a="tk">出した／時間割変更の希望だけ<br>→ 時間割変更の希望へ</button><button type="button" data-a="no">やめる</button></div></div>`;
+ document.body.appendChild(m);
+ m.onclick=e=>{const b=e.target.closest("button");if(!b&&e.target!==m)return;const a=b&&b.dataset.a;m.remove();
+  if(a==="tr")$("#dc-new-tr").click();else if(a==="tk")openTk()};
+}
+$("#dc-new-tr").onclick=()=>openDoc("tr");$("#dc-new-nk").onclick=()=>openDoc("nk");$("#dc-new-ka").onclick=()=>openDoc("ka");$("#dc-new-tk").onclick=askTkFirst;
 $("#dc-setname").onclick=()=>openReg();
 $("#dpv-print").onclick=dPrint;$("#dpv-close").onclick=()=>{$("#dpv").hidden=true};
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#dpv").hidden)$("#dpv").hidden=true;else if(!$("#docm").hidden)$("#docm").hidden=true;else if(!$("#rqm").hidden)$("#rqm").hidden=true;else if(!$("#inbm").hidden)$("#inbm").hidden=true});
