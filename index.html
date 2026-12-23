@@ -2551,7 +2551,7 @@ function rqSetPlace(p){p=p||"";const o=p&&!PLACES.includes(p);$("#rq-w").value=o
 /* 自分の申請の編集 */
 let rqEdit=null;
 function rqEditOpen(id){
- const r=RQS[id];if(!r||r.done||r.seen||r.seenTk)return;
+ const r=RQS[id];if(!r||(r.kind==="ab"&&(r.done||r.seen||r.seenTk)))return;
  openReq();rqEdit=id;const ab=r.kind==="ab",v=(k,x)=>$(k).value=x||"";
  rqTitle(ab);rqSetMode(ab?"ab":"ev");
  if(ab){v("#ab-d",r.date);v("#ab-k",r.cat);v("#ab-s",r.st);v("#ab-e",r.en);v("#ab-p",r.period);v("#ab-n",r.note);$("#ab-all").checked=!!r.allday;abAllChg()}
@@ -2613,8 +2613,12 @@ async function sendReq(){
  if(rec.title)saveNames(rec.title);
  if(rqEdit){
   try{const p=`${RQP}/${rqEdit}`,cur=await dbGetRaw(p);
-   if(!cur||cur.done||cur.seen||cur.seenTk){toast("管理者が確認済みか、取り消されたため編集できません");return}
-   await rawSet(p,{...cur,...rec,at:cur.at,by:cur.by,edited:Date.now()});rqEdit=null;$("#rqm").hidden=true;toast("修正して送りました")}
+   const was=cur&&(cur.done||cur.seen||cur.seenTk);
+    if(!cur||(was&&cur.kind==="ab")){toast("管理者が確認済みか、取り消されたため編集できません");return}
+   const next={...cur,...rec,at:cur.at,by:cur.by,edited:Date.now()};
+    /* 確認済みを直したら、確認待ちに戻して、前の内容を管理者に伝える */
+    if(was){delete next.done;delete next.seen;delete next.seenTk;delete next.hid;next.note=[`【修正】前は ${rqDate(cur.date)}「${cur.title}」`,String(rec.note||"").replace(/【修正】前は [^」]*」\s*/g,"")].filter(Boolean).join(" ")}
+    await rawSet(p,next);rqEdit=null;$("#rqm").hidden=true;toast("修正して送りました")}
   catch(e){toast("修正できませんでした："+(e&&e.message||e))}
   return}
  try{await rawSet(`${RQP}/${id}`,rec);toast("管理者に送りました");rqSetPlace("");
@@ -2624,16 +2628,26 @@ async function sendReq(){
 function drawMine(el=$("#rq-mine"),evOnly=false){
  /* 送る画面では、時間割変更の希望のときだけ一覧を出す（行事は「行事を入れる」タブで見る） */
  if(el.id==="rq-mine"&&!rqTk){el.innerHTML="";return}
- const mine=rqList().filter(r=>r.by===ME()&&!isOldImp(r)&&(evOnly?r.kind!=="ab":r.kind==="ab"&&(!r.doc||!!r.period))).sort((a,b)=>(b.at||0)-(a.at||0));
+ const mine=rqList().filter(r=>r.by===ME()&&!r.hid&&!isOldImp(r)&&(evOnly?r.kind!=="ab":r.kind==="ab"&&(!r.doc||!!r.period))).sort((a,b)=>(b.at||0)-(a.at||0));
  el.innerHTML=mine.length?`<label style="display:block;margin-top:18px;font-weight:bold">${evOnly?"自分が申請した行事":"自分が送ったもの"}（新しい順）</label>`+mine.map(r=>{
   const st=r.done||r.seen||r.seenTk?'<span class="st ok">管理者が確認済み</span>':'<span class="st">確認待ち</span>';
   const head=r.kind==="ab"?esc(r.cat||"")+"　"+esc(rqDate(r.date)):esc(r.title||"")+'<div class="rm">'+esc(rqDate(r.date))+'</div>';
   const det=r.kind==="ab"?'<div class="rm">'+[rqAbTime(r),r.period?"授業を入れない時限または指定の時限："+esc(r.period):"",r.note?esc(r.note):""].filter(Boolean).join("　")+'</div>':"";
-  return `<div class="rc"><b>${head}</b>${st}${det}${r.doc?`<div class="rr"><button type="button" data-o="${esc(r.doc)}">${esc(r.cat||"届出")}の書類を開いて直す</button></div>`:r.done||r.seen||r.seenTk?"":`<div class="rr"><button type="button" data-e="${esc(r.id)}">編集する</button> <button type="button" data-c="${esc(r.id)}">取り消す</button></div>`}</div>`}).join(""):'<p class="hint" style="margin-top:14px">まだ送ったものはありません。</p>';
- if(el.id==="rq-mine")dupBox(el);
+return `<div class="rc"><b>${head}</b>${st}${det}${rqBtns(r)}</div>`}).join(""):'<p class="hint" style="margin-top:14px">まだ送ったものはありません。</p>';
+  el.querySelectorAll("button[data-h]").forEach(x=>x.onclick=async()=>{if(!confirm("この記録を、自分の一覧から削除しますか？\n（予定表や管理者の記録は消えません）"))return;try{const p=`${RQP}/${x.dataset.h}`,cur=await dbGetRaw(p);if(cur)await rawSet(p,{...cur,hid:true});toast("削除しました")}catch(e){toast("削除できませんでした："+(e&&e.message||e))}});
+  if(el.id==="rq-mine")dupBox(el);
  dupWireOpen(el);
  el.querySelectorAll("button[data-e]").forEach(b=>b.onclick=()=>rqEditOpen(b.dataset.e));
  el.querySelectorAll("button[data-c]").forEach(b=>b.onclick=async()=>{if(!confirm("これを取り消しますか？"))return;try{await rawSet(`${RQP}/${b.dataset.c}`,null)}catch(e){toast("取り消せませんでした："+(e&&e.message||e))}});
+}
+function rqBtns(r){
+  const ok=r.done||r.seen||r.seenTk,n=new Date(),past=r.date<`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
+  const btn=(a,t)=>`<button type="button" data-${a}="${esc(a==="o"?r.doc:r.id)}">${t}</button> `;
+  let h="";
+  if(r.doc)h=btn("o",esc(r.cat||"届出")+"の書類を開いて直す")+(ok||past?btn("h","削除する"):"");
+  else if(!ok)h=btn("e","編集する")+btn("c","取り消す");
+  else h=(r.kind==="ab"?"":btn("e","編集する"))+btn("h","削除する");
+  return `<div class="rr">${h}</div>`;
 }
 async function rqDone(r){const{id,...v}=r;try{await rawSet(`${RQP}/${id}`,{...v,done:Date.now()})}catch(e){toast("更新できませんでした："+(e&&e.message||e));return false}return true}
 /* 教務の画面：時限を 1〜6・昼 の並びで表示（該当の時限に色） */
