@@ -5088,7 +5088,18 @@ css.textContent=`#jmview{padding:14px;overflow:auto}#jmview .bar{display:flex;ga
 #jmview th{background:#d9d9d9;text-align:center}#jmview td.l{text-align:left}#jmview input,#jmview select{font:inherit;padding:3px}#jmview input[type=number]{width:64px;text-align:right}
 #jmview .ttl{font-size:20px;margin:10px 0}#jmview td.c{text-align:center}
 #jmview .top{display:flex;gap:24px;align-items:center;flex-wrap:wrap}#jmview .box{display:inline-block;border:2px solid #333;background:#fff;padding:6px 18px;min-width:40px;text-align:center;font-size:18px}
-#jmview .tot{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}`;
+#jmview .tot{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
+#hg-mine,#reqbtn{display:none!important}
+#jmview{--c:#c62828}#jmview.sp{--c:#c85a00}
+#jmview .bar [data-a="nk"].on{background:#c62828;color:#fff}#jmview .bar [data-a="sp"].on{background:#c85a00;color:#fff}
+#jmview .bar [data-a="undo"],#jmview .bar [data-a="redo"]{border:2px solid #1f4e9a;color:#1f4e9a;font-weight:bold}#jmview .bar button:disabled{opacity:.35;cursor:default}
+#jmview .ttl{border-left:10px solid var(--c);padding:6px 12px;background:#fff}
+#jmview th{background:#e3ece8;color:#14261f;border-color:#667}#jmview th.u{background:#ffd8a8}#jmview th.z{background:#b9d7ff}
+#jmview td{font-size:17px}#jmview tr:nth-child(even) td{background:#f6f8f7}
+#jmview .list td:nth-child(6),#jmview .list td:nth-child(7),#jmview .led td:nth-child(3),#jmview .led td:nth-child(4),#jmview .sum td:nth-child(-n+2){background:#fff2e0}
+#jmview .list td:nth-child(n+8):nth-child(-n+10),#jmview .led td:nth-child(n+5):nth-child(-n+7),#jmview .sum td:nth-child(n+3){background:#e6f1ff;font-weight:bold}
+#jmview table.sum{margin:10px 0}#jmview .sum th{font-size:18px;min-width:84px}#jmview .sum td{font-size:32px;font-weight:bold;padding:8px 14px}
+#jmview .led td{min-width:64px}#jmview .tot .box{border-color:var(--c);min-width:56px}`;
 document.head.appendChild(css);
 const v=$("#jmview");
 let P={},DOCS={},off=null,cur=null,mode="nk",flt="",OUT=[],G={};
@@ -5110,7 +5121,7 @@ const table=rows=>`<table>${rows.map((r,i)=>`<tr>${r.map(c=>i?`<td>${esc(c)}</td
 const sel=(n,val,opts)=>`<select data-f="${n}">${["",...opts].map(o=>`<option${o===val?" selected":""}>${o}</option>`).join("")}</select>`;
 const num=(n,val,step="any")=>`<input type="number" step="${step}" data-f="${n}" value="${esc(val)}">`;
 const tabs=()=>[["nk","年休"],["sp","特休"]].map(([m,t])=>`<button class="hbtn${mode===m?" on":""}" data-a="${m}">${t}</button>`).join("");
-const out=`<button class="hbtn" data-a="print">🖨 印刷</button><button class="hbtn" data-a="csv">⬇ ダウンロード</button><button class="hbtn" data-a="copy">📋 全体をコピー</button>`;
+const out=`<button class="hbtn" data-a="undo">↶ 戻る</button><button class="hbtn" data-a="redo">↷ 進む</button><button class="hbtn" data-a="print">🖨 印刷</button><button class="hbtn" data-a="csv">⬇ ダウンロード</button><button class="hbtn" data-a="copy">📋 全体をコピー</button>`;
 const year=()=>{const n=new Date();return n.getMonth()<3?n.getFullYear()-1:n.getFullYear()};
 const th=(t,a="")=>`<th ${a}>${t}</th>`;
  const title=()=>cur?`${P[cur].full} ${mode==="nk"?"年休":"特休"}`:`${year()}年度　${mode==="nk"?"年休":"特休"}管理${flt?"（"+flt+"学校）":""}`;
@@ -5118,11 +5129,11 @@ function list(){
  const nk=mode==="nk",R=Object.keys(G).map(row).filter(r=>!flt||r.sch===flt).sort((a,b)=>a.sch.localeCompare(b.sch,"ja")||a.name.localeCompare(b.name,"ja"));
   const tn=nk?"総年休日数":"総特休日数";
   OUT=[["","氏名","所属","負担",tn,"取得合計","","残り","",""],["","","","","","日","時間","日","時間","分"],...R.map((r,i)=>[i+1,r.name,r.sch,r.pay,r.total,r.ud,r.ut,...r.r])];
-  const head=`<tr>${["","氏名","所属","負担",tn].map(h=>th(h,"rowspan=2")).join("")}${th("取得合計","colspan=2")}${th("残り","colspan=3")}<th rowspan=2 class="np"></th></tr><tr>${["日","時間","日","時間","分"].map(h=>th(h)).join("")}</tr>`;
+  const head=`<tr>${["","氏名","所属","負担",tn].map(h=>th(h,"rowspan=2")).join("")}${th("取得合計","colspan=2 class=u")}${th("残り","colspan=3 class=z")}<th rowspan=2 class="np"></th></tr><tr>${["日","時間"].map(h=>th(h,"class=u")).join("")}${["日","時間","分"].map(h=>th(h,"class=z")).join("")}</tr>`;
  v.innerHTML=`<div class="bar">${tabs()}<span>　</span>${[["","小中すべて"],["小","小学校"],["中","中学校"]].map(([f,t])=>`<button class="hbtn${flt===f?" on":""}" data-a="flt" data-v="${f}">${t}</button>`).join("")}<span>　</span>${out}</div>
  <div class="bar"><b>＋先生を追加</b><input id="jm-n" placeholder="氏名（例：山田 花子）">${sel("nsch",flt,["小","中"])}<button class="hbtn" data-a="add">追加</button></div>
  <p class="hint">直したら行の「保存」。名前を押すと個人票で、取得日を手入力できます。</p><h3 class="ttl">${esc(title())}</h3>
- <table class="sheet">${head}${R.map((r,i)=>`<tr data-k="${esc(r.k)}"><td>${i+1}</td><td class="l"><a href="#" data-a="one">${esc(r.name)}</a></td><td>${sel("sch",r.sch,["小","中"])}</td><td>${sel("pay",r.pay,["県","市"])}</td><td>${num("total",r.total)}</td><td>${r.ud}</td><td>${r.ut}</td>${nk?`<td>${num("d",r.r[0])}</td><td>${num("h",r.r[1])}</td><td>${num("m",r.r[2])}</td>`:r.r.map(x=>`<td>${x}</td>`).join("")}<td class="np"><button class="hbtn" data-a="save">保存</button></td></tr>`).join("")}</table>`;
+ <table class="sheet list">${head}${R.map((r,i)=>`<tr data-k="${esc(r.k)}"><td>${i+1}</td><td class="l"><a href="#" data-a="one">${esc(r.name)}</a></td><td>${sel("sch",r.sch,["小","中"])}</td><td>${sel("pay",r.pay,["県","市"])}</td><td>${num("total",r.total)}</td><td>${r.ud}</td><td>${r.ut}</td>${nk?`<td>${num("d",r.r[0])}</td><td>${num("h",r.r[1])}</td><td>${num("m",r.r[2])}</td>`:r.r.map(x=>`<td>${x}</td>`).join("")}<td class="np"><button class="hbtn" data-a="save">保存</button></td></tr>`).join("")}</table>`;
 }
 function one(){
  const p=P[cur],nk=mode==="nk",B=p.nkBase,total=(nk?p.nkTotal:p.spTotal)??"";
@@ -5137,37 +5148,47 @@ function one(){
   OUT=[["氏名","職",tn+" 日","時間","分","取得合計 日","時間","残り 日","時間","分"],[p.full,p.job||"",...all,ud,ut,...now],[],["","取得日","取得時間・日数","","残日数・時間","",""],["","","日","時間（〇:〇）","日","時間","分"],...lines];
   const box=x=>`<span class="box">${esc(x)}</span>`;
   v.innerHTML=`<div class="bar">${tabs()}<span>　</span>${out}</div><h3 class="ttl">${esc(title())}</h3>
-  <div class="sheet"><div class="top">${box(p.full)}<span>${esc(p.job||"")}</span><button class="hbtn np" data-a="back">BACK</button>
-  <table><tr>${th("取得合計","colspan=2")}${th("残り","colspan=3")}</tr><tr>${["日","時間","日","時間","分"].map(h=>th(h)).join("")}</tr><tr>${[ud,ut,...now].map(c=>`<td class="c">${esc(c)}</td>`).join("")}</tr></table></div>
+  <div class="sheet"><div class="top">${box(p.full)}<span>${esc(p.job||"")}</span><button class="hbtn np" data-a="back">BACK</button></div>
+  <table class="sum"><tr>${th("取得合計","colspan=2 class=u")}${th("残り","colspan=3 class=z")}</tr><tr>${["日","時間"].map(h=>th(h,"class=u")).join("")}${["日","時間","分"].map(h=>th(h,"class=z")).join("")}</tr><tr>${[ud,ut,...now].map(c=>`<td class="c">${esc(c)}</td>`).join("")}</tr></table>
+  ${total===""?`<p class="hint np">残りは、一覧で${tn}を入れて「保存」すると出ます。</p>`:""}
   <div class="tot"><b>${tn}</b>${box(all[0])}日${box(all[1])}時間${box(all[2])}分</div></div>
   <div class="bar"><b>手入力</b><input type="date" data-f="date">日${num("days","")}時間${num("hours","")}分${num("min","")}${nk?"":`<input data-f="why" placeholder="理由（例：忌引）">`}<button class="hbtn" data-a="ent">追加</button></div>
-  <table class="sheet"><tr>${th("","rowspan=3")}${th("取得日","rowspan=3")}${th("取得時間・日数","colspan=2")}${th("残日数・時間","colspan=3")}<th rowspan=3 class="np"></th></tr><tr>${th("日","rowspan=2")}${th("時間")}${["日","時間","分"].map(h=>th(h,"rowspan=2")).join("")}</tr><tr>${th("（〇:〇）")}</tr>${lines.map((r,i)=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}<td class="np">${ids[i]?`<button class="hbtn" data-a="del" data-v="${esc(ids[i])}">消す</button>`:""}</td></tr>`).join("")}</table>`;
+  <table class="sheet led"><tr>${th("","rowspan=3")}${th("取得日","rowspan=3")}${th("取得時間・日数","colspan=2 class=u")}${th("残日数・時間","colspan=3 class=z")}<th rowspan=3 class="np"></th></tr><tr>${th("日","rowspan=2 class=u")}${th("時間","class=u")}${["日","時間","分"].map(h=>th(h,"rowspan=2 class=z")).join("")}</tr><tr>${th("（〇:〇）","class=u")}</tr>${lines.map((r,i)=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}<td class="np">${ids[i]?`<button class="hbtn" data-a="del" data-v="${esc(ids[i])}">消す</button>`:""}</td></tr>`).join("")}</table>`;
  }
-const draw=()=>{group();if(cur&&!P[cur])cur=null;cur?one():list()};
+const UN=[],RE=[],KEYS=["nkSch","nkPay","nkTotal","spTotal","nkBase"];
+ const draw=()=>{group();if(cur&&!P[cur])cur=null;v.classList.toggle("sp",mode==="sp");cur?one():list();v.querySelector('[data-a="undo"]').disabled=!UN.length;v.querySelector('[data-a="redo"]').disabled=!RE.length};
+ const log=(k,id,a,b)=>{UN.push({k,id,a,b});RE.length=0};
+ /* 先生の情報は、この画面で直す項目だけを戻す（本人が直した他の項目は残す） */
+ const apply=async(x,val)=>{if(x.id){await rawSet(`${ROOT}/docs/${x.k}/${x.id}`,val);const m=DOCS[x.k]=DOCS[x.k]||{};if(val)m[x.id]=val;else delete m[x.id]}
+  else if(!x.a||!val){await rawSet(`${ROOT}/profiles/${x.k}`,val);if(val)P[x.k]=val;else delete P[x.k]}
+  else{const np={...P[x.k]};KEYS.forEach(f=>{if(val[f]===undefined)delete np[f];else np[f]=val[f]});await putP(x.k,np)}};
+ let busy=false;
 const redraw=()=>{if(!v.hidden&&!(v.contains(document.activeElement)&&document.activeElement.matches("input,select")))draw()};
 window.jmShow=()=>{if(!off)off=[dbOn(`${ROOT}/profiles`,x=>{P=x||{};redraw()}),dbOn(`${ROOT}/docs`,x=>{DOCS=x||{};redraw()})];draw()};
 const putP=async(k,np)=>{await rawSet(`${ROOT}/profiles/${k}`,np);P[k]=np};
 v.onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;e.preventDefault();const a=b.dataset.a,tr=b.closest("tr[data-k]"),f=(n,el=v)=>el.querySelector(`[data-f="${n}"]`).value;
  try{
- if(a==="one"){cur=tr.dataset.k;draw()}
+ if(a==="undo"||a==="redo"){const from=a==="undo"?UN:RE,to=a==="undo"?RE:UN,x=from[from.length-1];if(!x||busy)return;busy=true;
+   try{await apply(x,a==="undo"?x.a:x.b);from.pop();to.push(x)}finally{busy=false}b.blur();toast(a==="undo"?"元に戻しました":"やり直しました");draw()}
+  else if(a==="one"){cur=tr.dataset.k;draw()}
  else if(a==="back"){cur=null;draw()}
  else if(a==="nk"||a==="sp"){mode=a;draw()}
  else if(a==="flt"){flt=b.dataset.v;draw()}
  else if(a==="add"){const name=$("#jm-n").value.trim(),s=f("nsch");if(!name||!s){toast("氏名と小・中を入れてください");return}
   if(Object.values(P).some(p=>p&&norm(p.full)===norm(name))){toast("同じ名前の先生が、もう一覧にいます");return}
-  const [sei,...mei]=name.split(/\s+/);await putP(name.replace(/[.#$\/\[\]\s]/g,"_"),{full:name,sei,mei:mei.join(""),sch:s==="小"?"elem":"mid",nkSch:s,manual:1});b.blur();toast(name+"さんを追加しました");draw()}
+  const [sei,...mei]=name.split(/\s+/);const nk_=name.replace(/[.#$\/\[\]\s]/g,"_"),rec={full:name,sei,mei:mei.join(""),sch:s==="小"?"elem":"mid",nkSch:s,manual:1};await putP(nk_,rec);log(nk_,null,null,rec);b.blur();toast(name+"さんを追加しました");draw()}
  else if(a==="save"){const k=tr.dataset.k,np={...P[k]},nk=mode==="nk",old=row(k),total=f("total",tr),key=nk?"nkTotal":"spTotal";
   np.nkSch=f("sch",tr);np.nkPay=f("pay",tr);if(total==="")delete np[key];else np[key]=+total;
   if(nk){const now=[f("d",tr),f("h",tr),f("m",tr)];
    /* 残りを書き換えたときだけ基準を作り直す。残りが空で基準もなければ、総日数から始める */
    if(now.join()!==old.r.join())np.nkBase={d:dToday(),at:Date.now(),days:+now[0]||0,hours:(+now[1]||0)+(+now[2]||0)/60};
    else if(!np.nkBase&&total!=="")np.nkBase={d:dToday(),at:0,days:+total,hours:0}}
-  await putP(k,np);b.blur();toast(np.full+"さんを保存しました");draw()}
+  const was=P[k];await putP(k,np);log(k,null,was,np);b.blur();toast(np.full+"さんを保存しました");draw()}
  else if(a==="ent"){const date=f("date"),days=+f("days")||0,hours=(+f("hours")||0)+(+f("min")||0)/60;if(!date||!(days||hours)){toast("取得日と、日か時間を入れてください");return}
   const id="m"+Date.now().toString(36),rec={id,t:mode==="nk"?"nk":"sp",d1:date,days:days||"",hours:hours||"",manual:1,at:Date.now(),reason:mode==="nk"?"":f("why")};
-  await rawSet(`${ROOT}/docs/${cur}/${id}`,rec);(DOCS[cur]=DOCS[cur]||{})[id]=rec;b.blur();toast("追加しました");draw()}
+  await rawSet(`${ROOT}/docs/${cur}/${id}`,rec);(DOCS[cur]=DOCS[cur]||{})[id]=rec;log(cur,id,null,rec);b.blur();toast("追加しました");draw()}
  else if(a==="del"){const [k,id]=b.dataset.v.split("/");if(b.textContent!=="本当に消す"){b.textContent="本当に消す";return}
-  await rawSet(`${ROOT}/docs/${k}/${id}`,null);delete DOCS[k][id];draw()}
+  const was=DOCS[k][id];await rawSet(`${ROOT}/docs/${k}/${id}`,null);delete DOCS[k][id];log(k,id,was,null);draw()}
  else if(a==="copy"){await navigator.clipboard.writeText(OUT.map(r=>r.map(c=>String(c).replace(/\s+/g," ")).join("\t")).join("\n"));toast("コピーしました。Excelに貼り付けできます")}
  else if(a==="csv"){const t="\ufeff"+OUT.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\r\n"),l=document.createElement("a");l.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));l.download=title()+".csv";l.click()}
  else if(a==="print"){const w=window.open("","_blank");if(!w){toast("ポップアップを許可してください");return}
