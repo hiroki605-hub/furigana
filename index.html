@@ -757,7 +757,7 @@ body.emb{background:#fff;font-size:16px}
 <header>
  <h1>行事予定 共有ツール</h1>
  <div class="tabs" style="display:none"><button id="t-elem" class="on">小学校</button><button id="t-mid">中学校</button></div>
- <span id="who"></span><span class="hgrp mine" id="hg-mine" hidden><small>✍ 自分用</small><button id="reqbtn" class="hbtn" type="button" hidden>📝 行事を追加</button></span><span class="hgrp inbox" id="hg-inbox" hidden><small>📥 みんなから届いたもの</small><button id="inbtn" class="hbtn" type="button" hidden>📝 行事追加の依頼（0）</button><button id="inbtn2" class="hbtn" type="button" hidden>🔄 時間割変更の希望（0）</button></span><button id="rolebtn" class="hbtn" type="button" hidden>🎭 役割</button><button id="admbtn" class="hbtn" type="button" hidden>🔑 開発者</button>
+ <span id="who"></span><span class="hgrp mine" id="hg-mine" hidden><small>✍ 自分用</small><button id="reqbtn" class="hbtn" type="button" hidden>📝 行事を追加</button></span><span class="hgrp inbox" id="hg-inbox" hidden><small>📥 みんなから届いたもの</small><button id="inbtn" class="hbtn" type="button" hidden>📝 行事追加の依頼（0）</button><button id="inbtn2" class="hbtn" type="button" hidden>🔄 時間割変更の希望（0）</button></span><button id="rolebtn" class="hbtn" type="button" hidden>🎭 役割</button><button id="jmbtn" class="hbtn" type="button" hidden>📊 年休・特休の管理</button><button id="admbtn" class="hbtn" type="button" hidden>🔑 開発者</button>
  <span id="st"></span>
 </header>
 <nav id="tabs">
@@ -902,7 +902,8 @@ body.gymp>#gymprt#gymprt{display:block!important}
   <div class="admonly" style="margin:10px 0 14px"><b>👥 役割の合言葉（開発者だけが決められます）</b><p class="hint">管理職・教務の先生が、ヘッダーの「🎭 役割」から登録するときの合言葉です。変えると、登録済みの人は入り直しになります。</p>
    <div style="margin:4px 0"><input id="rl-p-mgr" type="password" placeholder="管理職の合言葉（4文字以上）"> <button class="bigbtn" id="rl-set-mgr" type="button">管理職の合言葉を決める</button></div>
    <div style="margin:4px 0"><input id="rl-p-kyo" type="password" placeholder="教務の合言葉（4文字以上）"> <button class="bigbtn" id="rl-set-kyo" type="button">教務の合言葉を決める</button></div>
-   <div style="margin:4px 0"><input id="rl-p-health" type="password" placeholder="健康づくり部の合言葉（4文字以上）"> <button class="bigbtn" id="rl-set-health" type="button">健康づくり部の合言葉を決める</button></div></div>
+   <div style="margin:4px 0"><input id="rl-p-health" type="password" placeholder="健康づくり部の合言葉（4文字以上）"> <button class="bigbtn" id="rl-set-health" type="button">健康づくり部の合言葉を決める</button></div>
+  <div style="margin:4px 0"><input id="rl-p-jimu" type="password" placeholder="事務の合言葉（4文字以上）"> <button class="bigbtn" id="rl-set-jimu" type="button">事務の合言葉を決める</button></div></div>
   <div class="admonly">
   <h3>下校時刻の基準（いま選んでいる学校の分）</h3>
   <div id="tset"></div>
@@ -1142,7 +1143,7 @@ const isAdmin=()=>!useFb||(!!ADMH&&lsGet("adm")===ADMH);
 /* ---- 役割：dev＝開発者（いままでの管理者・全部の画面）／mgr＝管理職／kyo＝教務／staff＝一般の先生 ---- */
 let ROLEH={};
 const canEdit=()=>{const r=myRole();return r==="dev"||r==="mgr"||r==="kyo"};
-const myRole=()=>{if(isAdmin())return "dev";const r=lsGet("role");return((r==="mgr"||r==="kyo"||r==="health")&&ROLEH[r]&&lsGet("roleh")===ROLEH[r])?r:"staff"};
+const myRole=()=>{if(isAdmin())return "dev";const r=lsGet("role");return((r==="mgr"||r==="kyo"||r==="health"||r==="jimu")&&ROLEH[r]&&lsGet("roleh")===ROLEH[r])?r:"staff"};
 async function sha(t){const b=new TextEncoder().encode("gyoji:"+t);if(window.crypto&&crypto.subtle){const h=await crypto.subtle.digest("SHA-256",b);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}let h=5381;for(const c of t)h=((h<<5)+h+c.charCodeAt(0))>>>0;return"w"+h.toString(16)}
 const hk=t=>{let h=5381;for(const c of String(t).trim())h=((h<<5)+h+c.charCodeAt(0))>>>0;return h.toString(36)};
 let toastT;function toast(m){const e=document.querySelector("#toast");if(!e){alert(m);return}e.textContent=m;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,6000)}
@@ -1672,7 +1673,7 @@ function annSub(){
 /* 他の先生向けの「見るだけ」表示：index.html?view=1 （Googleサイトへの埋め込み・リンク用）  ?view=1&aud=p で保護者用、&sch=mid で中学校 */
 const QS=new URLSearchParams(location.search),VIEWONLY=QS.get("view")==="1",EMBED=QS.get("view")==="today";var EMB_READY=false;
 let tab="in",sub="l",lastLock=null;
-const TABVIS={dev:["in","view","print","doc","ab","dy","gym","set"],staff:["in","view","print","doc"],mgr:["in","view","print","doc","ab","dy"],kyo:["in","view","print","doc","tk"],health:["in","view","print","doc","gym"]};
+const TABVIS={dev:["in","view","print","doc","ab","dy","gym","set"],staff:["in","view","print","doc"],mgr:["in","view","print","doc","ab","dy"],kyo:["in","view","print","doc","tk"],health:["in","view","print","doc","gym"],jimu:["in","view","print","doc"]};
 const ROLEBYPASS=()=>VIEWONLY||EMBED||QS.get("view")==="gym";
 const tabOk=t=>ROLEBYPASS()||t==="club"||(TABVIS[myRole()]||[]).includes(t);
 const firstTab=()=>(TABVIS[myRole()]||[])[0]||"in";
@@ -3077,7 +3078,7 @@ function dForm(t){
   <div class="r2"><div>${dF("days","日間（空なら自動）","number","","min=\"0\"")}</div><div>${dF("hours","時間（時間休のとき）","number","","min=\"0\" step=\"0.5\"")}</div></div>
   <div class="r2"><div>${dF("t1","開始時刻（時間休のとき）","time")}</div><div>${dF("t2","終了時刻","time")}</div></div>
   <h5 class="sec">休暇地</h5>${dF("place","休暇地","text","例：自宅")}${dChips("place",["自宅","病院"])}
-  <h5 class="sec">理由</h5><textarea data-k="reason" rows="3" placeholder="例：子の看病のため"></textarea>
+  <h5 class="sec">理由</h5>${window.kbHtml()}<textarea data-k="reason" rows="4" placeholder="例：子の看病のため"></textarea>
   ${dChips("reason",["子の看病のため（発熱）","子の看病のため（通院）","子の看病のため（学級閉鎖等）","家族の看病のため","忌引のため","結婚のため"])}${dAB()}`;
  if(t==="st")return `<input type="hidden" data-k="link"><div id="st-link-note" class="dtip" hidden>📎 特別休暇願と<b>セット</b>で印刷されます（期間と理由は、特別休暇願から自動で入っています）。</div><h5 class="sec">あなたの情報</h5>${head}<h5 class="sec">特別休暇をとった期間</h5>
   <div class="r2"><div>${dFW("d1","はじめの日（必須）")}</div><div>${dF("t1","はじめの時刻","time")}</div></div>
@@ -3634,7 +3635,7 @@ function applyRole(){
  $("#reqbtn").hidden=!nm||!(dev||st);$("#reqbtn").textContent=dev?"✍ 自分で行事を追加":"📝 行事を追加（申請）";
  $("#inbtn").hidden=!dev;$("#inbtn2").hidden=!(dev||r==="kyo");
  $("#hg-mine").hidden=$("#reqbtn").hidden;$("#hg-inbox").hidden=$("#inbtn").hidden&&$("#inbtn2").hidden;
- $("#rolebtn").hidden=!(useFb&&nm&&!dev);$("#rolebtn").textContent="🎭 役割："+({mgr:"管理職",kyo:"教務",health:"健康づくり部"}[r]||"一般");
+ $("#rolebtn").hidden=!(useFb&&nm&&!dev);$("#jmbtn").hidden=!(nm&&(r==="jimu"||dev));$("#rolebtn").textContent="🎭 役割："+({mgr:"管理職",kyo:"教務",health:"健康づくり部",jimu:"事務"}[r]||"一般");
  $("#admbtn").hidden=!(useFb&&nm&&!dev);
  /* 印刷の設定（用紙・文字・テキストボックス）は開発者が決めたものを、みんなが同じように使う */
  {const pe=dev||!useFb;["#addbox","#sttool","#bxhint"].forEach(q=>{const e=$(q);if(e)e.hidden=!pe});if(!pe){const b=$("#bxtool");if(b)b.hidden=true}
@@ -3645,10 +3646,10 @@ function openRole(){
  if(!ME()){$("#namebox").hidden=false;return}
  const m=document.createElement("div");m.className="rqm";m.style.zIndex=90;
  m.innerHTML=`<div class="rbox" role="dialog" aria-modal="true" style="max-width:440px"><h4 style="font-size:20px;margin:0 0 10px">🎭 役割を登録</h4><p class="hint">役割によって、見える画面が変わります。一般の先生は合言葉はいりません。管理職・教務・健康づくり部は、開発者が決めた合言葉が必要です。</p>
- <select id="rl-s" style="font:inherit;font-size:17px;padding:8px;width:100%;margin:6px 0"><option value="staff">一般の先生（行事の申請・自分の出張／年休）</option><option value="mgr">管理職（予定表の編集・届出の一覧・学校日誌）</option><option value="kyo">教務（予定表の編集・時間割変更の希望）</option><option value="health">健康づくり部（一般の先生の画面＋体育館使用表）</option></select>
+ <select id="rl-s" style="font:inherit;font-size:17px;padding:8px;width:100%;margin:6px 0"><option value="staff">一般の先生（行事の申請・自分の出張／年休）</option><option value="mgr">管理職（予定表の編集・届出の一覧・学校日誌）</option><option value="kyo">教務（予定表の編集・時間割変更の希望）</option><option value="health">健康づくり部（一般の先生の画面＋体育館使用表）</option><option value="jimu">事務（年休・特休の管理）</option></select>
  <input id="rl-p" type="password" placeholder="合言葉" style="font:inherit;font-size:17px;padding:8px;width:100%;box-sizing:border-box;margin:6px 0">
  <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="bigbtn pr" id="rl-ok">登録する</button><button type="button" class="bigbtn" id="rl-x">やめる</button></div></div>`;
- document.body.appendChild(m);const cur=lsGet("role");if(cur==="mgr"||cur==="kyo")m.querySelector("#rl-s").value=cur;
+ document.body.appendChild(m);const cur=lsGet("role");if(["mgr","kyo","health","jimu"].includes(cur))m.querySelector("#rl-s").value=cur;
  const rs=m.querySelector("#rl-s"),rp=m.querySelector("#rl-p"),rpUp=()=>{rp.hidden=rs.value==="staff"};rs.onchange=rpUp;rpUp();
  m.querySelector("#rl-x").onclick=()=>m.remove();
  m.querySelector("#rl-ok").onclick=async()=>{
@@ -3658,7 +3659,7 @@ function openRole(){
   m.remove();refreshWho();setTab(firstTab());toast("役割を登録しました");
  };
 }
-["mgr","kyo","health"].forEach(k=>{const b=$("#rl-set-"+k);if(b)b.onclick=async()=>{const v=$("#rl-p-"+k).value;if(v.length<4){toast("合言葉は4文字以上にしてください");return}if(!isAdmin())return;try{await rawSet(`${ROOT}/meta/roleHash/${k}`,await sha(v));$("#rl-p-"+k).value="";toast("決めました")}catch(e){toast("決められませんでした："+(e&&e.message||e))}}});
+["mgr","kyo","health","jimu"].forEach(k=>{const b=$("#rl-set-"+k);if(b)b.onclick=async()=>{const v=$("#rl-p-"+k).value;if(v.length<4){toast("合言葉は4文字以上にしてください");return}if(!isAdmin())return;try{await rawSet(`${ROOT}/meta/roleHash/${k}`,await sha(v));$("#rl-p-"+k).value="";toast("決めました")}catch(e){toast("決められませんでした："+(e&&e.message||e))}}});
 /* ---- 名前・管理者の画面 ---- */
 function refreshWho(){if(tab==="gym")gymRender();
  const adm=isAdmin(),nm=ME();
@@ -3670,7 +3671,7 @@ function refreshWho(){if(tab==="gym")gymRender();
  
  [["#inbtn","ev","📝 行事追加の依頼"],["#inbtn2",myRole()==="kyo"?"tkk":"tkd","🔄 時間割変更の希望"]].forEach(([id,k,label])=>{const n=rqList().filter(r=>inbWait(r,k)).length,b=$(id);b.textContent=`${label}（${n}）`;b.classList.toggle("hot",n>0)});
  if(!$("#inbm").hidden)drawInbox();
- $("#who").textContent=useFb?(nm?"👤 "+nm+(adm?"（開発者）":({mgr:"（管理職）",kyo:"（教務）",health:"（健康づくり部）"}[myRole()]||"")):"👤 名前未設定"):"";
+ $("#who").textContent=useFb?(nm?"👤 "+nm+(adm?"（開発者）":({mgr:"（管理職）",kyo:"（教務）",health:"（健康づくり部）",jimu:"（事務）"}[myRole()]||"")):"👤 名前未設定"):"";
  document.querySelectorAll(".admonly").forEach(e=>e.hidden=!adm);applyRole();
  if(document.activeElement!==$("#u-name"))$("#u-name").value=nm;
  $("#adm-state").textContent=!useFb?"（テストモード：すべての操作ができます）":adm?"✔ 管理者になっています":"管理者ではありません（行事や出張等は「📝 行事を追加（管理者へ）」から送れます）";
@@ -5075,5 +5076,79 @@ body:has(#clubview:not([hidden])) #tabs button{padding:5px 8px!important;font-si
 })();
 </script>
 <style>#docm .mrow:has([data-k="method"]):not(:has([data-k="method"]:checked))>:not(:first-child){display:none!important}</style>
+<script>
+/* ==== 事務：年休・特休の管理 ／ 忌引の日数案内 ==== */
+(()=>{
+const css=document.createElement("style");
+css.textContent=`#jmv{position:fixed;inset:0;background:#fff;z-index:75;overflow:auto;padding:14px}#jmv[hidden]{display:none}
+#jmv .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}#jmv table{border-collapse:collapse;margin-bottom:12px}
+#jmv th,#jmv td{border:1px solid #555;padding:4px 8px;text-align:right;white-space:nowrap}#jmv th{background:#d9d9d9;text-align:center}#jmv td.l{text-align:left}
+#jmv input{width:64px;font:inherit;text-align:right}#jmv select{font:inherit}`;
+document.head.appendChild(css);
+const v=document.createElement("div");v.id="jmv";v.hidden=true;document.body.appendChild(v);
+let P={},DOCS={},off=[],cur=null,mode="nk",OUT=[];
+const split=h=>{if(h==null)return["","",""];const s=h<0?-1:1;let t=Math.round(Math.abs(h)*60);const d=Math.floor(t/465);t-=d*465;return[s*d,s*Math.floor(t/60),s*(t%60)]};
+const hm=h=>{const t=Math.round(h*60);return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+const docs=(k,types)=>Object.values(DOCS[k]||{}).filter(d=>d&&types.includes(d.t)&&docDate(d)).sort((a,b)=>docDate(a).localeCompare(docDate(b)));
+const rem=k=>{const B=P[k].nkBase;if(!B||!B.d)return null;return docs(k,["nk"]).filter(d=>d.d1>B.d).reduce((r,d)=>r-nkAmt(d).h,(+B.days||0)*NKH+(+B.hours||0))};
+const row=k=>{const p=P[k],r=rem(k),total=p.nkTotal??"",u=r!=null&&total!==""?total*NKH-r:null,[ud,uh,um]=split(u);
+ return{k,name:p.full,sch:p.nkSch||"",pay:p.nkPay||"",total,ud,ut:u==null?"":hm(uh+um/60),r:split(r)}};
+const table=(rows)=>`<table>${rows.map((r,i)=>`<tr>${r.map(c=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join("")}</tr>`).join("")}</table>`;
+const sel=(n,val,opts)=>`<select data-f="${n}">${["",...opts].map(o=>`<option${o===val?" selected":""}>${o}</option>`).join("")}</select>`;
+const num=(n,val,step=1)=>`<input type="number" step="${step}" data-f="${n}" value="${esc(val)}">`;
+const bar=(extra="")=>`<div class="bar">${extra}<button class="hbtn" data-a="print">🖨 印刷</button><button class="hbtn" data-a="csv">⬇ ダウンロード</button><button class="hbtn" data-a="copy">📋 全体をコピー</button><button class="hbtn" data-a="close">✕ 閉じる</button></div>`;
+const year=()=>{const n=new Date();return n.getMonth()<3?n.getFullYear()-1:n.getFullYear()};
+function list(){
+ const R=Object.keys(P).filter(k=>P[k]&&P[k].full).map(row).sort((a,b)=>a.sch.localeCompare(b.sch,"ja")||a.name.localeCompare(b.name,"ja"));
+ OUT=[["No","名前","所属","負担","総年休日数","取得 日","取得 時間","残り 日","残り 時間","残り 分"],...R.map((r,i)=>[i+1,r.name,r.sch,r.pay,r.total,r.ud,r.ut,...r.r])];
+ v.innerHTML=bar(`<h3>${year()}年度 年休管理</h3>`)+`<p class="hint">直したら、その行の「保存」を押すと本人の画面に反映されます。残りを直すと、今日より後の日付の年休届が、そこから引かれます。名前を押すと個人票（年休・特休）。</p>
+ <table><tr>${OUT[0].map(h=>`<th>${h}</th>`).join("")}<th></th></tr>${R.map((r,i)=>`<tr data-k="${esc(r.k)}"><td>${i+1}</td><td class="l"><a href="#" data-a="one">${esc(r.name)}</a></td><td>${sel("sch",r.sch,["中","小"])}</td><td>${sel("pay",r.pay,["県","市"])}</td><td>${num("total",r.total,"any")}</td><td>${r.ud}</td><td>${r.ut}</td><td>${num("d",r.r[0])}</td><td>${num("h",r.r[1])}</td><td>${num("m",r.r[2],15)}</td><td><button class="hbtn" data-a="save">保存</button></td></tr>`).join("")}</table>`;
+}
+function one(){
+ const p=P[cur],nk=mode==="nk",B=p.nkBase,total=nk?(p.nkTotal??""):(p.spTotal??"");
+ const D=docs(cur,nk?["nk"]:["sp","ka"]);let left=nk?(B?(+B.days||0)*NKH+(+B.hours||0):null):(total===""?null:total*NKH),sum=0;
+ const lines=[];
+ D.forEach(d=>{const items=d.t==="ka"?dKaDates(d).map(x=>[x,1,0]):[[d.d1+(d.d2&&d.d2!==d.d1?"〜"+d.d2:""),nkAmt(d).dy,nkAmt(d).hrs]];
+  items.forEach(([date,dy,hr])=>{const h=dy*NKH+hr,count=!nk||(B&&d.d1>B.d);sum+=h;if(left!=null&&count)left-=h;
+   lines.push([lines.length+1,date.replace(/-/g,"/"),...(nk?[]:[d.t==="ka"?"夏季":d.reason||"特休"]),dy||"",hr?hm(hr):"",...split(count?left:null)])})});
+ const cols=["No","取得日",...(nk?[]:["理由"]),"日","時間","残 日","残 時間","残 分"];
+ while(lines.length<30)lines.push([lines.length+1,...Array(cols.length-1).fill("")]);
+ const [ud,uh,um]=split(sum),now=nk?rem(cur):left;
+ const head=[["名前","職","総日数","取得合計 日","取得合計 時間","残り 日","残り 時間","残り 分"],[p.full,p.job||"",total,ud,hm(uh+um/60),...split(now)]];
+ OUT=[...head,[],cols,...lines];
+ v.innerHTML=bar(`<button class="hbtn" data-a="back">← 一覧</button><button class="hbtn" data-a="nk">${nk?"●":""}年休</button><button class="hbtn" data-a="sp">${nk?"":"●"}特休</button>${nk?"":`総日数 ${num("sp",total,"any")} <button class="hbtn" data-a="sptotal">保存</button>`}`)+`<h3>${esc(p.full)}　${nk?"年休":"特休"}</h3>`+table(head)+table([cols,...lines]);
+}
+const draw=()=>cur&&P[cur]?one():list();
+const redraw=()=>{if(!v.hidden&&!v.contains(document.activeElement?.closest("input,select")))draw()};
+const close=()=>{v.hidden=true;off.forEach(f=>f());off=[]};
+$("#jmbtn").onclick=()=>{v.hidden=false;cur=null;off=[dbOn(`${ROOT}/profiles`,x=>{P=x||{};redraw()}),dbOn(`${ROOT}/docs`,x=>{DOCS=x||{};redraw()})];draw()};
+v.onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;e.preventDefault();const a=b.dataset.a,tr=b.closest("tr[data-k]");
+ try{
+ if(a==="close")close();
+ else if(a==="one"){cur=tr.dataset.k;mode="nk";one()}
+ else if(a==="back"){cur=null;list()}
+ else if(a==="nk"||a==="sp"){mode=a;one()}
+ else if(a==="save"){const k=tr.dataset.k,g=n=>tr.querySelector(`[data-f="${n}"]`).value,np={...P[k]};
+  const old=row(k);np.nkSch=g("sch");np.nkPay=g("pay");if(g("total")==="")delete np.nkTotal;else np.nkTotal=+g("total");
+  /* 残りを書き換えたときだけ、基準を今日にする */
+  if([g("d"),g("h"),g("m")].join()!==old.r.join())np.nkBase={d:dToday(),days:+g("d")||0,hours:(+g("h")||0)+(+g("m")||0)/60};
+  await rawSet(`${ROOT}/profiles/${k}`,np);P[k]=np;toast(np.full+"さんを保存しました");b.blur();list()}
+ else if(a==="sptotal"){const x=v.querySelector('[data-f="sp"]').value,np={...P[cur]};if(x==="")delete np.spTotal;else np.spTotal=+x;await rawSet(`${ROOT}/profiles/${cur}`,np);P[cur]=np;toast("保存しました");one()}
+ else if(a==="copy"){await navigator.clipboard.writeText(OUT.map(r=>r.map(c=>String(c).replace(/\s+/g," ")).join("\t")).join("\n"));toast("コピーしました。Excelに貼り付けできます")}
+ else if(a==="csv"){const t="\ufeff"+OUT.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\r\n"),l=document.createElement("a");l.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));l.download=(cur?P[cur].full+(mode==="nk"?"_年休":"_特休"):year()+"年度_年休管理")+".csv";l.click()}
+ else if(a==="print"){const w=window.open("","_blank");if(!w){toast("ポップアップを許可してください");return}
+  const i=OUT.findIndex(r=>!r.length),body=i<0?table(OUT):table(OUT.slice(0,i))+table(OUT.slice(i+1));
+  w.document.write(`<meta charset="utf-8"><title>年休・特休</title><style>@page{size:A4;margin:10mm}body{font:11px sans-serif}table{border-collapse:collapse;margin-bottom:8px;width:100%}th,td{border:1px solid #000;padding:2px 4px;text-align:center;height:15px}</style><h3>${esc(cur?P[cur].full+(mode==="nk"?" 年休":" 特休"):year()+"年度 年休管理")}</h3>${body}`);w.document.close();w.focus();w.print()}
+ }catch(err){toast("できませんでした："+(err&&err.message||err))}
+};
+/* 忌引：[続柄, 日数] */
+const KB=[["配偶者",10],["血族：父母",7],["血族：子",7],["血族：祖父母",3],["血族：孫",1],["血族：兄弟姉妹",3],["血族：伯叔父母",1],["姻族：父母",5,7],["姻族：子",1,7],["姻族：祖父母",1,3],["姻族：兄弟姉妹",1,3],["姻族：伯叔父母",1,1]];
+document.addEventListener("change",e=>{const box=e.target.closest("#kb");if(!box)return;const x=KB[box.querySelector("select").value],same=box.querySelector("input").checked;
+ box.querySelector("b").textContent=x?`特休は ${same&&x[2]?x[2]:x[1]}日 までです`:""});
+document.addEventListener("click",e=>{const b=e.target.closest("#kb button");if(!b)return;const box=b.closest("#kb"),x=KB[box.querySelector("select").value];if(!x){toast("続柄を選んでください");return}
+ const t=document.querySelector('#docm textarea[data-k="reason"]');t.value=`忌引のため（${x[0]}）\n氏名：\n死亡日：\n葬儀の日時・場所：`;t.dispatchEvent(new Event("input",{bubbles:true}))});
+window.kbHtml=()=>`<div id="kb" class="dtip"><b style="display:block">忌引の日数を調べる</b><select>${["<option value=''>続柄を選ぶ</option>",...KB.map((x,i)=>`<option value="${i}">${x[0]}</option>`)].join("")}</select><label class="ck"><input type="checkbox"> 姻族で、生計を一にしていた（血族と同じ扱い）</label><b style="display:block;font-size:20px;margin:6px 0"></b><button type="button" class="hbtn">理由の欄に入れる</button><div class="hint">遠方の葬祭は、実際の往復日数を加算できます。会葬御礼等（出せないときは申立書）を添付してください。</div></div>`;
+})();
+</script>
 </body>
 </html>
