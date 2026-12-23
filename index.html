@@ -763,11 +763,11 @@ body.emb{background:#fff;font-size:16px}
 <nav id="tabs">
  <div class="trow">
   <button class="grp on" data-grp="ev">行事・予定表</button>
-  <button class="grp" data-grp="tr">出張・年休</button><button data-tab="tk" id="tktab" hidden>🔄 時間割変更（教務）</button><button data-tab="club">⚽ 部活動予定</button><button data-tab="gym">体育館使用表</button>
+  <button class="grp" data-grp="tr">出張・年休</button><button data-tab="tk" id="tktab" hidden>🔄 時間割変更（教務）</button><button data-tab="jm">📊 年休・特休の管理</button><button data-tab="club">⚽ 部活動予定</button><button data-tab="gym">体育館使用表</button>
   <button class="gset" data-tab="set">設定</button>
   <button class="ur" id="undo" title="元に戻す（Ctrl+Z）">↶ 戻る</button><button class="ur" id="redo" title="やり直す（Ctrl+Y）">↷ 進む</button>
  </div>
- <div class="trow trow2" id="sub-ev"><button class="sub on" data-tab="in">行事を入れる</button><button class="sub" data-tab="view">予定表を見る</button><button class="sub" data-tab="print">印刷・保存</button><button class="sub" data-tab="jm">📊 年休・特休の管理</button></div>
+ <div class="trow trow2" id="sub-ev"><button class="sub on" data-tab="in">行事を入れる</button><button class="sub" data-tab="view">予定表を見る</button><button class="sub" data-tab="print">印刷・保存</button></div>
  <div class="trow trow2" id="sub-tr" hidden><button class="sub mine" data-tab="doc">✍ 出張・休暇の届出</button><button class="sub adm" data-tab="ab" id="abtab">📥 みんなの届出一覧（確認用）</button><button class="sub adm" data-tab="dy" id="dytab">📓 学校日誌・来校予定</button></div>
 </nav>
 <main>
@@ -1687,7 +1687,7 @@ const GUIDE={
   "ab":"先生から届いた出張・年休・特休などを、月ごとに確認する画面です。時間割を変更したら、右の「未確認」を押して「済み」にします。",
   "print":"出したいものを選んで、印刷またはPDF保存します。","tk":"授業を入れない時限または指定の時限が入っている連絡だけを、月ごとに表示しています。時間割を変更したら、右の「未確認」を押して「済み」にします。",
  "set":"下校時刻の基準・最終下校時刻・年間行事の取り込みなどの設定です。"};
-const TGRP={in:"ev",view:"ev",print:"ev",doc:"tr",ab:"tr",dy:"tr",jm:"ev"},lastTab={ev:"in",tr:"doc"};
+const TGRP={in:"ev",view:"ev",print:"ev",doc:"tr",ab:"tr",dy:"tr"},lastTab={ev:"in",tr:"doc"};
 function evUi(ed){
   const card=$("#nonadm .nacard"),wrap=$(".addwrap");if(!card||!wrap)return;
   const mk=(id,txt,v,put)=>{let b=$("#"+id);if(!b){b=document.createElement("button");b.id=id;b.type="button";b.textContent=txt;b.style.cssText="font:inherit;padding:10px 18px;margin:6px 0;border-radius:8px;border:1px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer";b.onclick=()=>{window.evList=v;setTab()};put(b)}b.hidden=!ed};
@@ -5085,7 +5085,10 @@ body:has(#clubview:not([hidden])) #tabs button{padding:5px 8px!important;font-si
 const css=document.createElement("style");
 css.textContent=`#jmview{padding:14px;overflow:auto}#jmview .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}#jmview .bar .on{background:#2f6f5e;color:#fff}
 #jmview table{border-collapse:collapse;margin-bottom:12px;background:#fff}#jmview th,#jmview td{border:1px solid #555;padding:4px 8px;text-align:right;white-space:nowrap}
-#jmview th{background:#d9d9d9;text-align:center}#jmview td.l{text-align:left}#jmview input,#jmview select{font:inherit;padding:3px}#jmview input[type=number]{width:64px;text-align:right}`;
+#jmview th{background:#d9d9d9;text-align:center}#jmview td.l{text-align:left}#jmview input,#jmview select{font:inherit;padding:3px}#jmview input[type=number]{width:64px;text-align:right}
+#jmview .ttl{font-size:20px;margin:10px 0}#jmview td.c{text-align:center}
+#jmview .top{display:flex;gap:24px;align-items:center;flex-wrap:wrap}#jmview .box{display:inline-block;border:2px solid #333;background:#fff;padding:6px 18px;min-width:40px;text-align:center;font-size:18px}
+#jmview .tot{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}`;
 document.head.appendChild(css);
 const v=$("#jmview");
 let P={},DOCS={},off=null,cur=null,mode="nk",flt="",OUT=[],G={};
@@ -5109,30 +5112,37 @@ const num=(n,val,step="any")=>`<input type="number" step="${step}" data-f="${n}"
 const tabs=()=>[["nk","年休"],["sp","特休"]].map(([m,t])=>`<button class="hbtn${mode===m?" on":""}" data-a="${m}">${t}</button>`).join("");
 const out=`<button class="hbtn" data-a="print">🖨 印刷</button><button class="hbtn" data-a="csv">⬇ ダウンロード</button><button class="hbtn" data-a="copy">📋 全体をコピー</button>`;
 const year=()=>{const n=new Date();return n.getMonth()<3?n.getFullYear()-1:n.getFullYear()};
-const title=()=>cur?`${P[cur].full} ${mode==="nk"?"年休":"特休"}`:`${year()}年度 ${mode==="nk"?"年休":"特休"}管理${flt?"（"+flt+"学校）":""}`;
+const th=(t,a="")=>`<th ${a}>${t}</th>`;
+ const title=()=>cur?`${P[cur].full} ${mode==="nk"?"年休":"特休"}`:`${year()}年度　${mode==="nk"?"年休":"特休"}管理${flt?"（"+flt+"学校）":""}`;
 function list(){
  const nk=mode==="nk",R=Object.keys(G).map(row).filter(r=>!flt||r.sch===flt).sort((a,b)=>a.sch.localeCompare(b.sch,"ja")||a.name.localeCompare(b.name,"ja"));
- OUT=[["No","名前","所属","負担",nk?"総年休日数":"特休 総日数","取得 日","取得 時間","残り 日","残り 時間","残り 分"],...R.map((r,i)=>[i+1,r.name,r.sch,r.pay,r.total,r.ud,r.ut,...r.r])];
+  const tn=nk?"総年休日数":"総特休日数";
+  OUT=[["","氏名","所属","負担",tn,"取得合計","","残り","",""],["","","","","","日","時間","日","時間","分"],...R.map((r,i)=>[i+1,r.name,r.sch,r.pay,r.total,r.ud,r.ut,...r.r])];
+  const head=`<tr>${["","氏名","所属","負担",tn].map(h=>th(h,"rowspan=2")).join("")}${th("取得合計","colspan=2")}${th("残り","colspan=3")}<th rowspan=2 class="np"></th></tr><tr>${["日","時間","日","時間","分"].map(h=>th(h)).join("")}</tr>`;
  v.innerHTML=`<div class="bar">${tabs()}<span>　</span>${[["","小中すべて"],["小","小学校"],["中","中学校"]].map(([f,t])=>`<button class="hbtn${flt===f?" on":""}" data-a="flt" data-v="${f}">${t}</button>`).join("")}<span>　</span>${out}</div>
  <div class="bar"><b>＋先生を追加</b><input id="jm-n" placeholder="氏名（例：山田 花子）">${sel("nsch",flt,["小","中"])}<button class="hbtn" data-a="add">追加</button></div>
- <h3>${esc(title())}</h3><p class="hint">直したら行の「保存」。名前を押すと個人票で、取得日を手入力できます。</p>
- <table><tr>${OUT[0].map(h=>`<th>${h}</th>`).join("")}<th></th></tr>${R.map((r,i)=>`<tr data-k="${esc(r.k)}"><td>${i+1}</td><td class="l"><a href="#" data-a="one">${esc(r.name)}</a></td><td>${sel("sch",r.sch,["小","中"])}</td><td>${sel("pay",r.pay,["県","市"])}</td><td>${num("total",r.total)}</td><td>${r.ud}</td><td>${r.ut}</td>${nk?`<td>${num("d",r.r[0])}</td><td>${num("h",r.r[1])}</td><td>${num("m",r.r[2])}</td>`:r.r.map(x=>`<td>${x}</td>`).join("")}<td><button class="hbtn" data-a="save">保存</button></td></tr>`).join("")}</table>`;
+ <p class="hint">直したら行の「保存」。名前を押すと個人票で、取得日を手入力できます。</p><h3 class="ttl">${esc(title())}</h3>
+ <table class="sheet">${head}${R.map((r,i)=>`<tr data-k="${esc(r.k)}"><td>${i+1}</td><td class="l"><a href="#" data-a="one">${esc(r.name)}</a></td><td>${sel("sch",r.sch,["小","中"])}</td><td>${sel("pay",r.pay,["県","市"])}</td><td>${num("total",r.total)}</td><td>${r.ud}</td><td>${r.ut}</td>${nk?`<td>${num("d",r.r[0])}</td><td>${num("h",r.r[1])}</td><td>${num("m",r.r[2])}</td>`:r.r.map(x=>`<td>${x}</td>`).join("")}<td class="np"><button class="hbtn" data-a="save">保存</button></td></tr>`).join("")}</table>`;
 }
 function one(){
  const p=P[cur],nk=mode==="nk",B=p.nkBase,total=(nk?p.nkTotal:p.spTotal)??"";
  let left=nk?(B?(+B.days||0)*NKH+(+B.hours||0):null):(total===""?null:total*NKH),sum=0;
  const lines=[],ids=[];
  docs(cur,nk?["nk"]:["sp","ka"]).forEach(d=>items(d).forEach(([date,dy,hr])=>{const h=dy*NKH+hr,count=!nk||(B&&nkAfter(d,B));sum+=h;if(left!=null&&count)left-=h;
-  ids.push(d.manual?d._k+"/"+d._id:"");lines.push([lines.length+1,date.replace(/-/g,"/"),...(nk?[]:[d.t==="ka"?"夏季":d.reason||"特休"]),dy||"",hr?hm(hr):"",...split(count?left:null)])}));
- const cols=["No","取得日",...(nk?[]:["理由"]),"日","時間","残 日","残 時間","残 分"];
- while(lines.length<30)lines.push([lines.length+1,...Array(cols.length-1).fill("")]);
- const [ud,uh,um]=split(sum);
- const head=[["名前","職","総日数","取得合計 日","取得合計 時間","残り 日","残り 時間","残り 分"],[p.full,p.job||"",total,ud,hm(uh+um/60),...split(nk?rem(cur):left)]];
- OUT=[...head,[],cols,...lines];
- v.innerHTML=`<div class="bar"><button class="hbtn" data-a="back">← 一覧</button>${tabs()}<span>　</span>${out}</div><h3>${esc(title())}</h3>${table(head)}
- <div class="bar"><b>手入力</b><input type="date" data-f="date">日${num("days","")}時間${num("hours","")}分${num("min","")}${nk?"":`<input data-f="why" placeholder="理由（例：忌引）">`}<button class="hbtn" data-a="ent">追加</button></div>
- <table><tr>${cols.map(c=>`<th>${c}</th>`).join("")}<th></th></tr>${lines.map((r,i)=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}<td>${ids[i]?`<button class="hbtn" data-a="del" data-v="${esc(ids[i])}">消す</button>`:""}</td></tr>`).join("")}</table>`;
-}
+  ids.push(d.manual?d._k+"/"+d._id:"");lines.push([lines.length+1,date.replace(/-0?/g,"/"),dy||"",hr?hm(hr):"",...split(count?left:null)])}));
+  while(lines.length<30)lines.push([lines.length+1,"","","","","",""]);
+  const [ud,uh,um]=split(sum),ut=hm(uh+um/60),now=split(nk?rem(cur):left),all=split(total===""?null:total*NKH),tn=nk?"総年休日数":"総特休日数";
+  /* 紙の表と同じく、空いた行にも今の残りを出す */
+  lines.forEach(r=>{if(!r[1])r.splice(4,3,...now)});
+  OUT=[["氏名","職",tn+" 日","時間","分","取得合計 日","時間","残り 日","時間","分"],[p.full,p.job||"",...all,ud,ut,...now],[],["","取得日","取得時間・日数","","残日数・時間","",""],["","","日","時間（〇:〇）","日","時間","分"],...lines];
+  const box=x=>`<span class="box">${esc(x)}</span>`;
+  v.innerHTML=`<div class="bar">${tabs()}<span>　</span>${out}</div><h3 class="ttl">${esc(title())}</h3>
+  <div class="sheet"><div class="top">${box(p.full)}<span>${esc(p.job||"")}</span><button class="hbtn np" data-a="back">BACK</button>
+  <table><tr>${th("取得合計","colspan=2")}${th("残り","colspan=3")}</tr><tr>${["日","時間","日","時間","分"].map(h=>th(h)).join("")}</tr><tr>${[ud,ut,...now].map(c=>`<td class="c">${esc(c)}</td>`).join("")}</tr></table></div>
+  <div class="tot"><b>${tn}</b>${box(all[0])}日${box(all[1])}時間${box(all[2])}分</div></div>
+  <div class="bar"><b>手入力</b><input type="date" data-f="date">日${num("days","")}時間${num("hours","")}分${num("min","")}${nk?"":`<input data-f="why" placeholder="理由（例：忌引）">`}<button class="hbtn" data-a="ent">追加</button></div>
+  <table class="sheet"><tr>${th("","rowspan=3")}${th("取得日","rowspan=3")}${th("取得時間・日数","colspan=2")}${th("残日数・時間","colspan=3")}<th rowspan=3 class="np"></th></tr><tr>${th("日","rowspan=2")}${th("時間")}${["日","時間","分"].map(h=>th(h,"rowspan=2")).join("")}</tr><tr>${th("（〇:〇）")}</tr>${lines.map((r,i)=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}<td class="np">${ids[i]?`<button class="hbtn" data-a="del" data-v="${esc(ids[i])}">消す</button>`:""}</td></tr>`).join("")}</table>`;
+ }
 const draw=()=>{group();if(cur&&!P[cur])cur=null;cur?one():list()};
 const redraw=()=>{if(!v.hidden&&!(v.contains(document.activeElement)&&document.activeElement.matches("input,select")))draw()};
 window.jmShow=()=>{if(!off)off=[dbOn(`${ROOT}/profiles`,x=>{P=x||{};redraw()}),dbOn(`${ROOT}/docs`,x=>{DOCS=x||{};redraw()})];draw()};
@@ -5161,8 +5171,8 @@ v.onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;e.preventD
  else if(a==="copy"){await navigator.clipboard.writeText(OUT.map(r=>r.map(c=>String(c).replace(/\s+/g," ")).join("\t")).join("\n"));toast("コピーしました。Excelに貼り付けできます")}
  else if(a==="csv"){const t="\ufeff"+OUT.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\r\n"),l=document.createElement("a");l.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));l.download=title()+".csv";l.click()}
  else if(a==="print"){const w=window.open("","_blank");if(!w){toast("ポップアップを許可してください");return}
-  const i=OUT.findIndex(r=>!r.length),body=i<0?table(OUT):table(OUT.slice(0,i))+table(OUT.slice(i+1));
-  w.document.write(`<meta charset="utf-8"><title>${esc(title())}</title><style>@page{size:A4;margin:10mm}body{font:11px sans-serif}table{border-collapse:collapse;margin-bottom:8px;width:100%}th,td{border:1px solid #000;padding:2px 4px;text-align:center;height:15px}</style><h3>${esc(title())}</h3>${body}`);w.document.close();w.focus();w.print()}
+     const body=[...v.querySelectorAll(".sheet")].map(el=>{const c=el.cloneNode(true),src=el.querySelectorAll("input,select");c.querySelectorAll("input,select").forEach((x,i)=>x.replaceWith(src[i].value));c.querySelectorAll(".np").forEach(x=>x.remove());return c.outerHTML}).join("");
+w.document.write(`<meta charset="utf-8"><title>${esc(title())}</title><style>@page{size:A4;margin:10mm}body{font:11px sans-serif}table{border-collapse:collapse;margin-bottom:8px;width:100%}th,td{border:1px solid #000;padding:2px 4px;text-align:center;height:15px}th{background:#d9d9d9;-webkit-print-color-adjust:exact;print-color-adjust:exact}.top{display:flex;gap:30px;align-items:center}.box{display:inline-block;border:1px solid #000;padding:3px 14px;min-width:30px;text-align:center}.tot{display:flex;gap:6px;align-items:center;margin-bottom:8px}</style><h3>${esc(title())}</h3>${body}`);w.document.close();w.focus();w.print()}
  }catch(err){toast("できませんでした："+(err&&err.message||err))}
 };
 /* 忌引：[続柄, 日数] */
