@@ -3154,7 +3154,7 @@ function placeSuggest(inp,adr,PB){
  reg.innerHTML=`<button type="button" style="font:inherit;font-size:14px;font-weight:bold;padding:8px 14px;border:2px solid #2f6f5e;border-radius:8px;background:#fff;color:#2f6f5e;cursor:pointer">📌 この住所で登録</button><a href="#" target="_blank" rel="noopener" style="font-size:14px">🗺 Googleマップで住所を確かめる</a>`;
  adr.insertAdjacentElement("afterend",reg);
  /* 貼り付けた住所の郵便番号は、すぐ消す */
- adr.addEventListener("change",()=>{const a=noZip(adr.value);if(a!==adr.value.trim()){adr.value=a;adr.dispatchEvent(new Event("input"))}});
+ adr.addEventListener("input",e=>{if(e.isComposing)return;const a=noZip(adr.value);if(a!==adr.value.trim())adr.value=a});
  reg.querySelector("a").onclick=e=>{const q=inp.value.trim();if(!q){e.preventDefault();toast("先に用務先を入れてください");return}e.currentTarget.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q)};
  reg.querySelector("button").onclick=async()=>{const n=inp.value.trim(),a=noZip(adr.value);adr.value=a;
   if(!n||!a){toast("用務先と住所の両方を入れてください");return}
