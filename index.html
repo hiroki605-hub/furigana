@@ -1020,7 +1020,7 @@ body.gymp>#gymprt#gymprt{display:block!important}
   <label>連絡事項など（あれば）</label><textarea id="rq-n" rows="2" placeholder="例：外部講師が来ます、1年生は事前指導あり"></textarea>
  </div>
  <div id="rq-ab-box" hidden>
-  <p class="hint" style="margin-top:8px"><b>年休・特休・代休は、<a href="#" id="rq-to-doc">「出張・休暇の届出」</a>で書類を作ると、管理者に自動で届きます。</b>ここは、代休・会議・打ち合わせなど、書類がないもの用です。<br>出張は、書類を保存したあとに「希望する」を押すと、この画面が開きます。<br>校内の会議や打ち合わせ、行事などで時間割に変更が必要なときもここから送ってください。</p>
+  <p class="hint" style="margin-top:8px"><b>年休・特休・代休は、<a href="#" id="rq-to-doc">「出張・休暇の届出」</a>で書類を作ると、管理者に自動で届きます。</b>ここは、代休・会議・打ち合わせなど、書類がないもの用です。<br>出張・年休・特休・代休は、書類を保存したあとに「希望する」を押すと、この画面が開きます。<br>校内の会議や打ち合わせ、行事などで時間割に変更が必要なときもここから送ってください。</p>
   <label>日にち（必須）</label><input type="date" id="ab-d">
   <label>区分（必須）</label><select id="ab-k"><option value="">選んでください</option><option>出張</option><option>年休</option><option>特休</option><option>代休</option><option>会議・打ち合わせ</option><option>行事</option><option>その他</option></select>
   <label class="ck"><input type="checkbox" id="ab-all"> 終日</label>
@@ -3075,14 +3075,14 @@ function dForm(t){
   <div class="r2"><div>${dF("d1","はじめの日（必須）","date")}</div><div>${dF("d2","おわりの日（1日だけなら空）","date")}</div></div>
   <div class="r2"><div>${dF("days","日間（空なら自動）","number","","min=\"0\"")}</div><div>${dF("hours","時間（時間休のとき）","number","","min=\"0\" step=\"0.5\"")}</div></div>
   <div class="r2"><div>${dF("t1","開始時刻（時間休のとき）","time")}</div><div>${dF("t2","終了時刻","time")}</div></div>
-  <label>備考</label><textarea data-k="note" rows="2"></textarea>${dAB()}`;
+  <label>備考</label><textarea data-k="note" rows="2"></textarea>`;
  if(t==="sp")return `<div class="dtip">💡 理由に「子の看病」「発熱」などと入れて保存すると、<b>申立書もつくりますか？</b>と聞きます（特別休暇願とセットで印刷できます）。</div><h5 class="sec">あなたの情報</h5>${head}<h5 class="sec">期日</h5>
   <div class="r2"><div>${dFW("d1","はじめの日（必須）")}</div><div>${dFW("d2","おわりの日（1日だけなら空）")}</div></div>
   <div class="r2"><div>${dF("days","日間（空なら自動）","number","","min=\"0\"")}</div><div>${dF("hours","時間（時間休のとき）","number","","min=\"0\" step=\"0.5\"")}</div></div>
   <div class="r2"><div>${dF("t1","開始時刻（時間休のとき）","time")}</div><div>${dF("t2","終了時刻","time")}</div></div>
   <h5 class="sec">休暇地</h5>${dF("place","休暇地","text","例：自宅")}${dChips("place",["自宅","病院"])}
   <h5 class="sec">理由</h5>${window.kbHtml()}<textarea data-k="reason" rows="4" placeholder="例：子の看病のため"></textarea>
-  ${dChips("reason",["子の看病のため（発熱）","子の看病のため（通院）","子の看病のため（学級閉鎖等）","家族の看病のため","忌引のため","結婚のため"])}${dAB()}`;
+  ${dChips("reason",["子の看病のため（発熱）","子の看病のため（通院）","子の看病のため（学級閉鎖等）","家族の看病のため","忌引のため","結婚のため"])}`;
  if(t==="st")return `<input type="hidden" data-k="link"><div id="st-link-note" class="dtip" hidden>📎 特別休暇願と<b>セット</b>で印刷されます（期間と理由は、特別休暇願から自動で入っています）。</div><h5 class="sec">あなたの情報</h5>${head}<h5 class="sec">特別休暇をとった期間</h5>
   <div class="r2"><div>${dFW("d1","はじめの日（必須）")}</div><div>${dF("t1","はじめの時刻","time")}</div></div>
   <div class="r2"><div>${dFW("d2","おわりの日")}</div><div>${dF("t2","おわりの時刻","time")}</div></div>
@@ -3096,11 +3096,11 @@ function dForm(t){
    <div class="r2"><div>${dFW(`e${i}_post`,"かわりに休む日")}</div><div>${kind(`e${i}_pok`,"休む長さ")}<div class="kbody r2" data-when="e${i}_pok=h"><div>${dF(`e${i}_poh`,"時間","number","","min=\"0\"")}</div><div>${dF(`e${i}_pom`,"分","number","","min=\"0\" max=\"59\"")}</div></div></div></div>
    ${dF(`e${i}_note`,"備考（あれば）")}</div>`;
   return `<div class="dtip">📆 土・日などの<b>週休日に仕事をした日</b>と、<b>かわりに休む日</b>を入れます（3件まで）。印刷は横向きの「週休日の振替命令簿」です。</div><h5 class="sec">あなたの情報</h5>${dF("sub","提出する日付","date")}${dF("name","氏名（フルネーム）")}${dF("job","職","text","","list=\"dl-job\"")}
-  <h5 class="sec">振替の内容</h5>${one(0)}<details class="more"><summary>＋ もう1件入れる</summary>${one(1)}</details><details class="more"><summary>＋ もう1件入れる</summary>${one(2)}</details>${dAB()}`;
+  <h5 class="sec">振替の内容</h5>${one(0)}<details class="more"><summary>＋ もう1件入れる</summary>${one(1)}</details><details class="more"><summary>＋ もう1件入れる</summary>${one(2)}</details>`;
  }
  return `<h5 class="sec">あなたの情報</h5>${head}<h5 class="sec">期日（7日まで）</h5>
   <div class="r4">${[0,1,2,3,4,5,6].map(i=>`<div>${dF("d"+i,(i+1)+"日目","date")}</div>`).join("")}</div>
-  <label>備考</label><textarea data-k="note" rows="2"></textarea>${dAB()}`;
+  <label>備考</label><textarea data-k="note" rows="2"></textarea>`;
 }
 function docDefaults(t){
  const D={t,sub:dToday(),name:MYPROF.full||"",job:MYPROF.job||"教諭",school:MYPROF.school||DEFSCH};
@@ -3322,8 +3322,8 @@ async function dSave(thenPrint){
  const id=dEd.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  const rec={...D,at:dEd.at||Date.now(),upd:Date.now(),by:ME()};
  const old=dEd.id&&MYDOCS[dEd.id];
- if(t==="tr"&&old&&old.ab_period)rec.ab_period=old.ab_period;
-  if(t==="tr"&&old&&old.ab_memo)rec.ab_memo=old.ab_memo;
+ if(t!=="st"&&old&&old.ab_period)rec.ab_period=old.ab_period;
+  if(t!=="st"&&old&&old.ab_memo)rec.ab_memo=old.ab_memo;
   if(old&&old.ab_none&&!rec.ab_period)rec.ab_none=true;
   if(old&&old.ab_memo&&rec.ab_period)rec.ab_memo=old.ab_memo;
  const ask=t!=="st"&&(!old||JSON.stringify(abRecs(id,old))!==JSON.stringify(abRecs(id,rec)));
@@ -3338,35 +3338,27 @@ async function dSave(thenPrint){
  renderDocList();
  toast(t==="st"?"保存しました。特別休暇願とセットで印刷できます":t==="tr"?"保存しました。月予定にもすぐ反映されます":"保存しました。届出の一覧にも届いています");
  const needSt=t==="sp"&&stNeed(rec.reason)&&!spStOf(id)&&(!old||!stNeed(old.reason)||window._stWant===id);
- let mkSt=false;
- if(t==="tr"){
-   const sent=rqList().some(r=>r.kind==="ab"&&!r.doc&&r.by===ME()&&r.cat==="出張"&&r.date===rec.d1);
-   if(!rec.ab_period&&!sent){
-    const want=await askTrTk();
-    if(want)delete rec.ab_none;else rec.ab_none=true;
-    try{await rawSet(`${ROOT}/docs/${pkey()}/${id}`,rec);await syncAb(id,rec)}catch(e){toast("保存できませんでした："+(e&&e.message||e))}
-    MYDOCS[id]=rec;
-    if(want){
-     openTk();$("#ab-d").value=rec.d1||"";$("#ab-k").value="出張";
-     if(thenPrint){const m=$("#rqm"),o=new MutationObserver(()=>{if(m.hidden){o.disconnect();dPreview(rec,id)}});o.observe(m,{attributes:true,attributeFilter:["hidden"]})}
-     return;
+   let mkSt=false;
+  if(needSt)mkSt=(await askSt(rec))==="make";
+  const cat={tr:"出張",nk:"年休",sp:"特休",ka:"特休",fr:"代休"}[t];
+  /* 出張・年休・特休・代休とも同じ：保存後に「時間割変更を希望しますか？」 */
+  const after=()=>{if(mkSt){window._stWant=null;openDoc("st",null,stPreset(id,rec))}else if(thenPrint)dPreview(rec,id)};
+  if(cat){
+    const day=docDate(rec),sent=rqList().some(r=>r.kind==="ab"&&!r.doc&&r.by===ME()&&r.cat===cat&&r.date===day);
+    if(!rec.ab_period&&!sent){
+     const want=await askTrTk();
+     if(want)delete rec.ab_none;else rec.ab_none=true;
+     try{await rawSet(`${ROOT}/docs/${pkey()}/${id}`,rec);await syncAb(id,rec)}catch(e){toast("保存できませんでした："+(e&&e.message||e))}
+     MYDOCS[id]=rec;
+     if(want){
+      openTk();$("#ab-d").value=day;$("#ab-k").value=cat;
+      if(mkSt||thenPrint){const m=$("#rqm"),o=new MutationObserver(()=>{if(m.hidden){o.disconnect();after()}});o.observe(m,{attributes:true,attributeFilter:["hidden"]})}
+      return;
+     }
     }
-   }
-  }else if(ask){
-   const r=needSt?await askTkSt(rec):{a:await askTk(rec.ab_period),st:false},a=r.a;mkSt=r.st;
-  if(a==="back"){
-   if(mkSt)window._stWant=id;
-   MYDOCS[id]=rec;openDoc(rec.t,id);
-   const f=$('#docm [data-k="ab_period"]');if(f){f.scrollIntoView({block:"center"});f.focus()}
-   return;
   }
-  if(a==="none"){
-   rec.ab_none=true;
-   try{await rawSet(`${ROOT}/docs/${pkey()}/${id}`,rec);await syncAb(id,rec)}catch(e){toast("保存できませんでした："+(e&&e.message||e))}
-  }
- }else if(needSt){mkSt=(await askSt(rec))==="make"}
- if(mkSt){window._stWant=null;openDoc("st",null,stPreset(id,rec));return}
- if(thenPrint)dPreview(rec,id);
+  after();
+
 }
 function askTkSt(rec){
  const period=rec.ab_period,m=document.createElement("div");m.className="rqm";m.id="tkm";m.style.zIndex=80;
@@ -5080,6 +5072,42 @@ body:has(#clubview:not([hidden])) #tabs button{padding:5px 8px!important;font-si
 </script>
 <style>#docm .mrow:has([data-k="method"]):not(:has([data-k="method"]:checked))>:not(:first-child){display:none!important}</style>
 <script>
+/* 書式つきExcel：特休は紙の表と同じ白黒、年休は色つき */
+function buildXlsx(X,OUT,title,isOne,nk){
+ const wb=new X.Workbook(),ws=wb.addWorksheet(title.replace(/[\\\/?*\[\]:]/g,"").slice(0,31),{pageSetup:{paperSize:9,orientation:"portrait",fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,margins:{left:.4,right:.4,top:.5,bottom:.5,header:0,footer:0}}});
+ const C=nk?{h:"E3ECE8",u:"FFD8A8",z:"B9D7FF",ub:"FFF2E0",zb:"E6F1FF",n:"FFE3E3"}:{h:"BFBFBF",u:"BFBFBF",z:"BFBFBF",ub:"FFFFFF",zb:"FFFFFF",n:"FFFFFF"};
+ const line=s=>({top:{style:s},left:{style:s},bottom:{style:s},right:{style:s}});
+ const put=(range,value,o={})=>{const [a,b]=range.split(":");if(b)ws.mergeCells(range);const c=ws.getCell(a);c.value=value===""?null:value;
+  c.font={name:"游ゴシック",size:o.size||11,bold:!!o.bold};c.alignment={horizontal:o.h||"center",vertical:"middle",wrapText:true};
+  if(o.fill)c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF"+o.fill}};if(o.line!==0)c.border=line(o.line||"thin")};
+ const widths=w=>w.forEach((x,i)=>ws.getColumn(i+1).width=x);
+ if(isOne){
+  const [name,job,td,th,tm,ud,ut,rd,rh,rm]=OUT[1],big={size:16,bold:true};
+  widths([11,15,9,11,9,9,9,10,11,10,10,10]);
+  [12,22,22,22,38,14,20,18,18].forEach((h,i)=>ws.getRow(i+1).height=h);
+  put("A2:B3",name,{...big,line:"medium",fill:C.n});put("C2:D3",job,{size:14,bold:true,line:0});
+  put("H2:I3","取得合計",{fill:C.u,bold:true});put("J2:L3","残り",{fill:C.z,bold:true});
+  ["日","時間","日","時間","分"].forEach((t,i)=>put("HIJKL"[i]+"4",t,{fill:i<2?C.u:C.z,bold:true}));
+  [ud,ut,rd,rh,rm].forEach((t,i)=>put("HIJKL"[i]+"5",t,{...big,h:"right",fill:i<2?C.ub:C.zb}));
+  put("A5",nk?"総年休\n日数":"総特休\n日数",{bold:true,line:0});
+  [["B",td],["D",th],["F",tm]].forEach(([c,t])=>put(c+"5",t,{...big,h:"right",line:"medium"}));
+  [["C","日"],["E","時間"],["G","分"]].forEach(([c,t])=>put(c+"5",t,{bold:true,h:"left",line:0}));
+  const H=(r,t,f)=>put(r,t,{fill:f,bold:true});
+  H("A7:A9","",C.h);H("B7:B9","取得日",C.h);H("C7:D7","取得時間・日数",C.u);H("E7:G7","残日数・時間",C.z);
+  H("C8:C9","日",C.u);H("D8","時間",C.u);H("D9","（〇:〇〇）",C.u);H("E8:E9","日",C.z);H("F8:F9","時間",C.z);H("G8:G9","分",C.z);
+  OUT.slice(5).forEach((row,i)=>{ws.getRow(10+i).height=18;row.forEach((t,j)=>put("ABCDEFG"[j]+(10+i),t,{h:"right",fill:j<2?"FFFFFF":j<4?C.ub:C.zb}))});
+  ws.pageSetup.printArea="A1:L"+(ws.rowCount);
+ }else{
+  widths([6,18,7,7,14,8,9,8,8,8]);
+  put("A1:J1",title,{size:16,bold:true,line:0});ws.getRow(1).height=30;
+  ["","氏名","所属","負担",nk?"総年休日数":"総特休日数"].forEach((t,i)=>put(`${"ABCDE"[i]}2:${"ABCDE"[i]}3`,t,{fill:C.h,bold:true}));
+  put("F2:G2","取得合計",{fill:C.u,bold:true});put("H2:J2","残り",{fill:C.z,bold:true});
+  ["日","時間","日","時間","分"].forEach((t,i)=>put("FGHIJ"[i]+"3",t,{fill:i<2?C.u:C.z,bold:true}));
+  OUT.slice(2).forEach((row,i)=>{ws.getRow(4+i).height=20;row.forEach((t,j)=>put("ABCDEFGHIJ"[j]+(4+i),t,{h:j<4?"center":"right",fill:j<5?"FFFFFF":j<7?C.ub:C.zb}))});
+  ws.pageSetup.printTitlesRow="2:3";
+ }
+ return wb;
+}
 /* ==== 事務：年休・特休の管理 ／ 忌引の日数案内 ==== */
 (()=>{
 const css=document.createElement("style");
@@ -5089,7 +5117,7 @@ css.textContent=`#jmview{padding:14px;overflow:auto}#jmview .bar{display:flex;ga
 #jmview .ttl{font-size:20px;margin:10px 0}#jmview td.c{text-align:center}
 #jmview .top{display:flex;gap:24px;align-items:center;flex-wrap:wrap}#jmview .box{display:inline-block;border:2px solid #333;background:#fff;padding:6px 18px;min-width:40px;text-align:center;font-size:18px}
 #jmview .tot{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
-#hg-mine,#reqbtn{display:none!important}
+#hg-mine,#reqbtn,#kb[hidden]{display:none!important}
 #jmview{--c:#c62828}#jmview.sp{--c:#c85a00}
 #jmview .bar [data-a="nk"].on{background:#c62828;color:#fff}#jmview .bar [data-a="sp"].on{background:#c85a00;color:#fff}
 #jmview .bar [data-a="undo"],#jmview .bar [data-a="redo"]{border:2px solid #1f4e9a;color:#1f4e9a;font-weight:bold}#jmview .bar button:disabled{opacity:.35;cursor:default}
@@ -5190,19 +5218,25 @@ v.onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;e.preventD
  else if(a==="del"){const [k,id]=b.dataset.v.split("/");if(b.textContent!=="本当に消す"){b.textContent="本当に消す";return}
   const was=DOCS[k][id];await rawSet(`${ROOT}/docs/${k}/${id}`,null);delete DOCS[k][id];log(k,id,was,null);draw()}
  else if(a==="copy"){await navigator.clipboard.writeText(OUT.map(r=>r.map(c=>String(c).replace(/\s+/g," ")).join("\t")).join("\n"));toast("コピーしました。Excelに貼り付けできます")}
- else if(a==="csv"){const t="\ufeff"+OUT.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\r\n"),l=document.createElement("a");l.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));l.download=title()+".csv";l.click()}
- else if(a==="print"){const w=window.open("","_blank");if(!w){toast("ポップアップを許可してください");return}
+ else if(a==="csv"){
+   if(!window.ExcelJS)await new Promise((ok,ng)=>{const t=document.createElement("script");t.src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";t.onload=ok;t.onerror=()=>{t.remove();ng(new Error("Excelの部品を読み込めません。ネットワークを確認してください"))};document.head.appendChild(t)});
+   const data=await buildXlsx(ExcelJS,OUT,title(),!!cur,mode==="nk").xlsx.writeBuffer(),l=document.createElement("a");
+   l.href=URL.createObjectURL(new Blob([data],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));l.download=title()+".xlsx";l.click()}
+else if(a==="print"){const w=window.open("","_blank");if(!w){toast("ポップアップを許可してください");return}
      const body=[...v.querySelectorAll(".sheet")].map(el=>{const c=el.cloneNode(true),src=el.querySelectorAll("input,select");c.querySelectorAll("input,select").forEach((x,i)=>x.replaceWith(src[i].value));c.querySelectorAll(".np").forEach(x=>x.remove());return c.outerHTML}).join("");
 w.document.write(`<meta charset="utf-8"><title>${esc(title())}</title><style>@page{size:A4;margin:10mm}body{font:11px sans-serif}table{border-collapse:collapse;margin-bottom:8px;width:100%}th,td{border:1px solid #000;padding:2px 4px;text-align:center;height:15px}th{background:#d9d9d9;-webkit-print-color-adjust:exact;print-color-adjust:exact}.top{display:flex;gap:30px;align-items:center}.box{display:inline-block;border:1px solid #000;padding:3px 14px;min-width:30px;text-align:center}.tot{display:flex;gap:6px;align-items:center;margin-bottom:8px}</style><h3>${esc(title())}</h3>${body}`);w.document.close();w.focus();w.print()}
  }catch(err){toast("できませんでした："+(err&&err.message||err))}
 };
+const kbSync=()=>{const k=document.getElementById("kb"),t=document.querySelector('#docm textarea[data-k="reason"]');if(!k||!t)return;const h=!/忌引|きびき/.test(t.value);if(k.hidden!==h)k.hidden=h};
+["input","change","click"].forEach(n=>document.addEventListener(n,()=>setTimeout(kbSync)));
+new MutationObserver(kbSync).observe(document.body,{childList:true,subtree:true});
 /* 忌引：[続柄, 日数] */
 const KB=[["配偶者",10],["血族：父母",7],["血族：子",7],["血族：祖父母",3],["血族：孫",1],["血族：兄弟姉妹",3],["血族：伯叔父母",1],["姻族：父母",5,7],["姻族：子",1,7],["姻族：祖父母",1,3],["姻族：兄弟姉妹",1,3],["姻族：伯叔父母",1,1]];
 document.addEventListener("change",e=>{const box=e.target.closest("#kb");if(!box)return;const x=KB[box.querySelector("select").value],same=box.querySelector("input").checked;
  box.querySelector("b").textContent=x?`特休は ${same&&x[2]?x[2]:x[1]}日 までです`:""});
 document.addEventListener("click",e=>{const b=e.target.closest("#kb button");if(!b)return;const box=b.closest("#kb"),x=KB[box.querySelector("select").value];if(!x){toast("続柄を選んでください");return}
  const t=document.querySelector('#docm textarea[data-k="reason"]');t.value=`忌引のため（${x[0]}）\n氏名：\n死亡日：\n葬儀の日時・場所：`;t.dispatchEvent(new Event("input",{bubbles:true}))});
-window.kbHtml=()=>`<div id="kb" class="dtip"><b style="display:block">忌引の日数を調べる</b><select>${["<option value=''>続柄を選ぶ</option>",...KB.map((x,i)=>`<option value="${i}">${x[0]}</option>`)].join("")}</select><label class="ck"><input type="checkbox"> 姻族で、生計を一にしていた（血族と同じ扱い）</label><b style="display:block;font-size:20px;margin:6px 0"></b><button type="button" class="hbtn">理由の欄に入れる</button><div class="hint">遠方の葬祭は、実際の往復日数を加算できます。会葬御礼等（出せないときは申立書）を添付してください。</div></div>`;
+window.kbHtml=()=>`<div id="kb" class="dtip" hidden><b style="display:block">忌引の日数を調べる</b><select>${["<option value=''>続柄を選ぶ</option>",...KB.map((x,i)=>`<option value="${i}">${x[0]}</option>`)].join("")}</select><label class="ck"><input type="checkbox"> 姻族で、生計を一にしていた（血族と同じ扱い）</label><b style="display:block;font-size:20px;margin:6px 0"></b><button type="button" class="hbtn">理由の欄に入れる</button><div class="hint">遠方の葬祭は、実際の往復日数を加算できます。会葬御礼等（出せないときは申立書）を添付してください。</div></div>`;
 })();
 </script>
 </body>
