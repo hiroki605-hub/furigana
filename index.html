@@ -2776,7 +2776,7 @@ function renderProf(){
  const ok=profOk();
  $("#dc-main .dgrid").hidden=!ok;$("#dc-list").hidden=!ok;
  if(ok&&!profEdit){
-  el.innerHTML=`<div class="dcard"><b>👤 ${esc(MYPROF.full)}</b>　${esc(MYPROF.job||"")}　／　${esc(MYPROF.school||DEFSCH)}　／　職務の級：<b>${esc(MYPROF.grade||"未選択")}</b>　<span class="hint">AI検索：${MYPROF.gmkey?"使えます":"未設定"}</span>　<button id="dp-edit" class="hbtn" type="button">変更</button></div>`;
+  el.innerHTML=`<div class="dcard"><b>👤 ${esc(MYPROF.full)}</b>　${esc(MYPROF.job||"")}　／　${esc(MYPROF.school||DEFSCH)}　／　職務の級：<b>${esc(MYPROF.grade||"未選択")}</b>　<button id="dp-edit" class="hbtn" type="button">変更</button></div>`;
   $("#dp-edit").onclick=()=>{profEdit=true;profG=MYPROF.grade||"";renderProf()};return;
  }
  if(!profEdit&&!profG)profG=MYPROF.grade||"";
@@ -2792,20 +2792,9 @@ function renderProf(){
   <div style="display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center"><input id="dp-nkd" type="number" min="0" step="1" inputmode="numeric" placeholder="例：12" value="${MYPROF.nkBase&&MYPROF.nkBase.days!=null?esc(MYPROF.nkBase.days):""}" style="width:96px"> 日 <input id="dp-nkh" type="number" min="0" step="0.25" inputmode="decimal" placeholder="例：3.5" value="${MYPROF.nkBase&&+MYPROF.nkBase.hours?esc(MYPROF.nkBase.hours):""}" style="width:96px"> 時間　<input id="dp-nkdt" type="date" value="${esc(MYPROF.nkBase&&MYPROF.nkBase.d||dToday())}" style="width:auto"> 時点</div>
   <div class="hint" style="margin-top:2px">1日＝7時間45分。この日より<b>あと</b>に出した年休届を、自動で引いていきます。年が変わって年休が増えたら入れ直してください。</div>
   <div style="margin-top:6px;font-size:14px">今年の数え方：<select id="dp-nkm" style="width:auto;font-size:14px;padding:3px"><option value="cal"${MYPROF.nkMode==="fy"?"":" selected"}>暦年（1〜12月）</option><option value="fy"${MYPROF.nkMode==="fy"?" selected":""}>年度（4〜3月）</option></select></div>
-<label class="dl">AI検索のキー（Gemini）<span class="hint">　入れると、出張伺いの用務先をAIが探してくれます。なくても使えます</span></label>
- <div style="display:flex;gap:6px"><input id="dp-gm" type="password" value="${esc(MYPROF.gmkey||"")}" placeholder="コピーした長い文字を貼り付け（AIza… や AQ.… で始まります）" autocomplete="off" style="font-size:14px"><button type="button" class="hbtn" id="dp-gmv" style="white-space:nowrap">表示</button></div>
- <details style="margin-top:6px"><summary style="cursor:pointer;color:#2f6f5e;font-weight:bold">キーの作り方（1回だけ・無料）</summary>
- <ol style="margin:6px 0 0;padding-left:22px;line-height:1.9;font-size:14px">
-  <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="font-weight:bold">ここをクリック</a>して、Googleの画面を開きます（個人のGoogleアカウントでログイン。学校のアカウントで開けないときは個人のアカウントで）。</li>
-  <li>「<b>APIキーを作成</b>」（英語なら「Create API key」）を押します。「同意しますか？」と出たら同意します。</li>
-  <li>「プロジェクト」を聞かれたら、<b>新しいプロジェクトで作成</b>（Create API key in new project）を選びます。</li>
-  <li>「APIキー」の欄の長い文字（<b>AIza…</b> や <b>AQ.…</b> で始まります）の横の、<b>コピーのマーク</b>を押します。</li>
-  <li>この画面にもどり、上の枠をクリックして <b>Ctrl＋V</b> で貼り付け、下の「保存」を押します。</li>
- </ol><div class="hint" style="margin-top:4px">※キーは、パスワードのようなものです。他の人に教えないでください。自分の分だけで、ほかの先生には見えません。</div></details>
  <div style="margin-top:12px;display:flex;gap:8px"><button id="dp-save" class="bigbtn pr" type="button">保存して閉じる</button>${ok?'<button id="dp-cancel" class="bigbtn" type="button">閉じる</button>':""}</div></div>`;
  $("#dp-job").onchange=e=>{$("#dp-job2").hidden=e.target.value!=="その他"};
  el.querySelectorAll("#dp-g button").forEach(b=>b.onclick=()=>{profG=b.dataset.g;el.querySelectorAll("#dp-g button").forEach(x=>x.classList.toggle("on",x===b))});
- $("#dp-gmv").onclick=e=>{const i=$("#dp-gm"),h=i.type==="password";i.type=h?"text":"password";e.target.textContent=h?"隠す":"表示"};
  if(ok)$("#dp-cancel").onclick=()=>{profEdit=false;renderProf()};
  $("#dp-save").onclick=async()=>{
   const full=$("#dp-full").value.trim();if(!full){toast("氏名をフルネームで入れてください");$("#dp-full").focus();return}
@@ -2816,7 +2805,7 @@ function renderProf(){
   const nd=$("#dp-nkd").value.trim(),nh=$("#dp-nkh").value.trim();
    if((nd!==""&&!(+nd>=0))||(nh!==""&&!(+nh>=0))){toast("年休の残りは、0以上の数字で入れてください");return}
    const np={...MYPROF,full,job,school:$("#dp-school").value.trim()||DEFSCH,grade:profG||"",nkMode:$("#dp-nkm").value};
-   {const gk=$("#dp-gm").value.trim().replace(/\s+/g,"");if(gk&&!/^[0-9A-Za-z_.\-]{20,}$/.test(gk)){toast("AI検索のキーの形がちがいます。コピーした長い文字を、そのまま貼り付けてください（空にしてもOK）");return}if(gk)np.gmkey=gk;else delete np.gmkey}
+   delete np.gmkey;
    if(nd!==""||nh!=="")np.nkBase={d:$("#dp-nkdt").value||dToday(),days:nd===""?0:+nd,hours:nh===""?0:+nh};else delete np.nkBase;
    try{await rawSet(`${ROOT}/profiles/${pkey()}`,np);profEdit=false;renderProf();toast("保存しました")}
   catch(e){toast("保存できませんでした："+(e&&e.message||e))}
@@ -2997,7 +2986,11 @@ function renderDocList(){
 /* ---- 場所の候補：保存した出張伺いから自動で覚える（最近使った順）。まちがいは「候補から消す」で外せる ---- */
 /* 住所を確かめた施設：過去の入力や検索結果より、こちらの住所を使う */
 const FIXNAMES=["奈良県立教育研究所","奈良県教育研究所","県立教育研究所","教育研究所"],FIXADDR="磯城郡田原本町秦庄22-1";
-const fixOf=n=>FIXNAMES.includes(n)?FIXADDR:n==="香芝市役所"?"香芝市本町1397":"";
+/* 「この住所で登録」した住所（全員で共有。いちばん優先） */
+const REG=new Map();
+const regKey=n=>encodeURIComponent(n).replace(/\./g,"%2E");
+try{dbOn(`${ROOT}/places`,v=>{REG.clear();Object.values(v||{}).forEach(x=>{if(x&&x.n&&x.a)REG.set(x.n,x.a)})})}catch(e){}
+const fixOf=n=>REG.get(n)||(FIXNAMES.includes(n)?FIXADDR:n==="香芝市役所"?"香芝市本町1397":"");
 function placeBook(){
  const hp=MYPROF.hidePl,hide=new Set(Array.isArray(hp)?hp:Object.values(hp||{}));
  const m=new Map();
@@ -3010,6 +3003,7 @@ function placeBook(){
  FACS.forEach(([n,a])=>{if(hide.has(n))return;const o=m.get(n);if(!o)m.set(n,{a,u:0,own:0});else if(!o.a)o.a=a});
  FIXNAMES.forEach(n=>{if(hide.has(n))return;const o=m.get(n);if(o)o.a=FIXADDR;else if(n===FIXNAMES[0])m.set(n,{a:FIXADDR,u:0,own:0})});
   {const n="香芝市役所",o=m.get(n);if(!hide.has(n)){if(o)o.a=fixOf(n);else m.set(n,{a:fixOf(n),u:0,own:0})}}
+ REG.forEach((a,n)=>{const o=m.get(n);if(o)o.a=a;else m.set(n,{a,u:0,own:0})});
  const list=[...m.entries()].sort((x,y)=>y[1].u-x[1].u).map(([n,o])=>[n,o.a,o.u,o.own]);
  const map={},addrs=new Set();list.forEach(([n,a])=>{map[n]=a;if(a)addrs.add(a)});
  return{list,map,addrs};
@@ -3116,18 +3110,6 @@ const hav=(a,b)=>{const r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]),h=Mat
 async function gsiQ(q){const r=await fetch("https://msearch.gsi.go.jp/address-search/AddressSearch?q="+encodeURIComponent(q));const j=await r.json();return(j||[]).map(x=>({title:x.properties.title,ll:[x.geometry.coordinates[1],x.geometry.coordinates[0]]}))}
 function schoolLL(){if(!GEO.school)GEO.school=gsiQ(SCH_ADDR).then(a=>a[0]?a[0].ll:SCH_FB).catch(()=>SCH_FB);return GEO.school}
 function addrLL(addr){if(!addr)return Promise.resolve(null);if(!GEO.cache.has(addr))GEO.cache.set(addr,gsiQ(/[都道府県]/.test(addr.slice(0,4))?addr:"奈良県"+addr).then(a=>a[0]?a[0].ll:null).catch(()=>null));return GEO.cache.get(addr)}
-let GMOK=0,GMWAIT=0;
-/* Googleマップ（Places API）の検索キー。課金につながるので、このパソコンの中だけに保存する */
-const mapKey=()=>{try{return localStorage.getItem("gmapsKey")||""}catch(e){return""}};
-async function mapsQ(q,ll){
- const r=await fetch("https://places.googleapis.com/v1/places:searchText",{method:"POST",headers:{"Content-Type":"application/json","X-Goog-Api-Key":mapKey(),"X-Goog-FieldMask":"places.displayName,places.formattedAddress,places.location,places.googleMapsUri"},body:JSON.stringify({textQuery:q,languageCode:"ja",regionCode:"JP",pageSize:8,locationBias:{circle:{center:{latitude:ll[0],longitude:ll[1]},radius:50000}}})});
- const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);
- return(j.places||[]).map(p=>({name:p.displayName&&p.displayName.text||"",addr:String(p.formattedAddress||"").replace(/^日本、\s*/,"").replace(/^〒\s*[0-9０-９]{3}[-－‐][0-9０-９]{4}\s*/,"").replace(/^奈良県/,""),ll:p.location?[p.location.latitude,p.location.longitude]:null,map:p.googleMapsUri||"",gm:1}));
-}
-const GM_TRIES=[["gemini-3.5-flash-lite",2],["gemini-3.5-flash",2],["gemini-3.5-flash-lite",1],["gemini-3.5-flash",1],["gemini-flash-latest",1],["gemini-2.5-flash",1],["gemini-3.5-flash-lite",0],["gemini-flash-latest",0]];
-function gmBody(b,lv,ll){b=Object.assign({},b);if(lv===0)delete b.tools;else if(lv===2){b.tools=[{google_search:{}},{googleMaps:{}}];if(ll)b.toolConfig={retrievalConfig:{latLng:{latitude:ll[0],longitude:ll[1]}}}}return b}
-function gmMapLinks(j){try{return((j.candidates||[])[0].groundingMetadata.groundingChunks||[]).map(c=>c.maps).filter(Boolean)}catch(e){return[]}}
-const gmKey=()=>String((MYPROF&&MYPROF.gmkey)||"").trim();
 /* ---- 用務（何をしに行くか）：先生方が今まで入れた用務が、よく使われる順に候補で出る ---- */
 const TASKS=new Map();
 function taskAdd(d,mine){if(!d||d.t!=="tr")return;const u=d.upd||d.at||0;[0,1,2].forEach(i=>{const t=String(d["r"+i+"_task"]||"").trim();if(!t||t.length>60)return;const o=TASKS.get(t)||{n:0,u:0};o.n++;o.u=Math.max(o.u,u);TASKS.set(t,o)})}
@@ -3151,112 +3133,61 @@ function taskSuggest(inp){
   else if(e.key==="Enter"&&hi>=0){e.preventDefault();pick(items[hi])}
   else if(e.key==="Escape")hide()});
 }
-async function gmFixAddr(adr,name,base){
- const key=gmKey();if(!key)return;
- adr.style.background="#fff6dd";adr.title="番地をAIで調べています…";
- try{
-  const body={contents:[{parts:[{text:`日本の「${name}」（所在地の目安：${base}）の正確な住所を、Googleマップと検索で確かめて、番地まで含めて返してください。次のJSONだけを返し、説明やコードブロックは付けないこと：{"addr":"都道府県から番地まで"}。番地が確認できなければ{"addr":""}。`}]}],tools:[{google_search:{}}]};
-  const tries=GM_TRIES,sch0=await schoolLL();
-  let r,j;
-  for(let t=Math.min(GMOK,tries.length-1);t<tries.length;t++){
-   const b=gmBody(body,tries[t][1],sch0);
-   r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+tries[t][0]+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(b)});
-   j=await r.json();if(r.ok)break;
-   if(r.status===401||/API key not valid|API_KEY_INVALID/i.test((j.error&&j.error.message)||""))break;
-  }
-  if(!r.ok)return;
-  const txt=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||"").join("");
-  const m=txt.match(/\{[\s\S]*\}/);if(!m)return;
-  const a=String(JSON.parse(m[0]).addr||"").trim().replace(/^奈良県/,"");
-  if(!/[0-9０-９]/.test(a))return;
-  const core=base.replace(/^(.*?[市町村])/,"$1").slice(0,Math.min(base.length,6));
-  if(!a.includes(core.slice(0,4)))return;
-  if(adr.value===base){adr.value=a;adr.dataset.auto=a;adr.dispatchEvent(new Event("change"));toast("番地をAIで調べて入れました。念のため確認してください")}
- }catch(e){}
- finally{adr.style.background="";adr.title=""}
-}
 function inNara(it){if(it.ll)return it.ll[0]>=33.85&&it.ll[0]<=34.8&&it.ll[1]>=135.52&&it.ll[1]<=136.25;return!/^(北海道|東京都|大阪府|京都府|(?!奈良).{2,3}県)/.test(it.addr||"")}
 function placeSuggest(inp,adr,PB){
  const wrap=document.createElement("div");wrap.style.position="relative";inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
  const box=document.createElement("div");
  box.style.cssText="display:none;position:absolute;left:0;right:0;top:100%;z-index:60;background:#fff;border:1px solid #2f6f5e;border-radius:8px;box-shadow:0 6px 16px rgba(0,0,0,.18);max-height:300px;overflow:auto;text-align:left";
  wrap.appendChild(box);
- let seq=0,timer=null,items=[],hi=-1,aiItems=[],view=[],wide=false;
+ let seq=0,timer=null,items=[],hi=-1,view=[],wide=false;
  const hide=()=>{box.style.display="none"};
  const rank=n=>{const q=inp.value.trim(),v=[q,q.replace(/高校$/,"高等学校").replace(/中$/,"中学校").replace(/小$/,"小学校"),q.replace(/高等学校$/,"高校")];n=String(n||"");return v.includes(n)?0:v.some(x=>n.startsWith(x))?1:v.some(x=>n.includes(x))?2:3};
  const byFit=(x,y)=>rank(x.name)-rank(y.name)||(x.km==null)-(y.km==null)||x.km-y.km;
  /* 用務先を打ち直したら、自動で入った前の住所は消す（違う場所の住所が残らないように） */
  const dropOld=()=>{const a=adr.value.trim();if(a&&(a===adr.dataset.auto||PB.addrs.has(a))){adr.value="";adr.dataset.auto=""}};
  inp.addEventListener("input",dropOld);
- const pick=it=>{inp.value=it.name;if(!it.addr)dropOld();if(it.addr){adr.value=it.addr;adr.dataset.auto=it.addr;hide();adr.dispatchEvent(new Event("change"));if(!/[0-9０-９]/.test(it.addr)&&gmKey())gmFixAddr(adr,it.name,it.addr);return}
-  if(gmKey()){aiRun();return}hide()};
+ const pick=it=>{inp.value=it.name;if(!it.addr)dropOld();if(it.addr){adr.value=it.addr;adr.dataset.auto=it.addr;adr.dispatchEvent(new Event("change"))}hide()};
+ /* 正しい住所を登録するボタン */
+ const reg=document.createElement("div");reg.style.cssText="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px";
+ reg.innerHTML=`<button type="button" style="font:inherit;font-size:14px;font-weight:bold;padding:8px 14px;border:2px solid #2f6f5e;border-radius:8px;background:#fff;color:#2f6f5e;cursor:pointer">📌 この住所で登録</button><a href="#" target="_blank" rel="noopener" style="font-size:14px">🗺 Googleマップで住所を確かめる</a>`;
+ adr.insertAdjacentElement("afterend",reg);
+ reg.querySelector("a").onclick=e=>{const q=inp.value.trim();if(!q){e.preventDefault();toast("先に用務先を入れてください");return}e.currentTarget.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q)};
+ reg.querySelector("button").onclick=async()=>{const n=inp.value.trim(),a=adr.value.trim();
+  if(!n||!a){toast("用務先と住所の両方を入れてください");return}
+  try{await rawSet(`${ROOT}/places/${regKey(n)}`,{n,a,at:Date.now()});REG.set(n,a);adr.dataset.auto=a;PB.addrs.add(a);toast(`登録しました：${n}（${a}）`)}
+  catch(e){toast("登録できませんでした："+(e&&e.message||e))}};
  const draw=(note)=>{
-  items=items.map(x=>fixOf(x.name)?{...x,addr:fixOf(x.name),ai:0}:x);
+  items=items.map(x=>fixOf(x.name)?{...x,addr:fixOf(x.name)}:x);
   view=wide?items:items.filter(inNara);
   if(!note&&!view.length&&inp.value.trim().length>=2)note=wide?"見つかりませんでした。住所は自分で入れてください":"奈良県内では見つかりませんでした。下のボタンで全国から探せます";
-  box.innerHTML=view.map((it,i)=>`<div data-i="${i}" style="padding:7px 10px;cursor:pointer;border-bottom:1px solid #eee;${i===hi?"background:#e3f0ea":""}"><b>${esc(it.name)}</b>${it.ai?`<span style="font-size:11px;background:#fde9c8;border-radius:4px;padding:1px 5px;margin-left:6px">AI・要確認</span>`:""}${it.map?`<a data-maplink="1" href="${esc(it.map)}" target="_blank" rel="noopener" style="font-size:12px;margin-left:8px">Googleマップで見る</a>`:""}${it.km!=null?`<span style="float:right;color:#2f6f5e;font-size:13px">葛中から約${it.km<10?it.km.toFixed(1):Math.round(it.km)}km</span>`:""}<div style="font-size:13px;color:#666">${esc(it.addr||"（住所は入りません。自分で入れてください）")}</div></div>`).join("")+(note?`<div style="padding:6px 10px;font-size:12px;color:#888">${esc(note)}</div>`:"")+(inp.value.trim().length>=2?`<div data-wide="1" style="padding:9px 10px;cursor:pointer;background:#f3efe2;color:#6b5a1e;font-weight:bold">${wide?"↩ 奈良県内だけにもどす":"🔍 奈良県以外も探す（全国から）"}</div>`:"")+(inp.value.trim().length>=2&&!gmKey()?`<div data-ai="1" style="padding:9px 10px;cursor:pointer;background:#eef4f1;color:#2f6f5e;font-weight:bold">🔍 AI（Gemini）でも探したい　→　「あなたの情報」でキーを入れる</div>`:"");
+  box.innerHTML=view.map((it,i)=>`<div data-i="${i}" style="padding:7px 10px;cursor:pointer;border-bottom:1px solid #eee;${i===hi?"background:#e3f0ea":""}"><b>${esc(it.name)}</b>${REG.has(it.name)?`<span style="font-size:11px;background:#d9efe3;border-radius:4px;padding:1px 5px;margin-left:6px">✔ 登録済み</span>`:""}${it.km!=null?`<span style="float:right;color:#2f6f5e;font-size:13px">葛中から約${it.km<10?it.km.toFixed(1):Math.round(it.km)}km</span>`:""}<div style="font-size:13px;color:#666">${esc(it.addr||"（住所は入りません。自分で入れてください）")}</div></div>`).join("")+(note?`<div style="padding:6px 10px;font-size:12px;color:#888">${esc(note)}</div>`:"")+(inp.value.trim().length>=2?`<div data-wide="1" style="padding:9px 10px;cursor:pointer;background:#f3efe2;color:#6b5a1e;font-weight:bold">${wide?"↩ 奈良県内だけにもどす":"🔍 奈良県以外も探す（全国から）"}</div>`:"");
   if(inp.value.trim().length>=2){box.insertAdjacentHTML("beforeend",`<div style="padding:7px 10px;font-size:13px;display:flex;gap:14px;flex-wrap:wrap;border-top:1px solid #eee"><a data-maplink="1" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(inp.value.trim())}">🗺 Googleマップで開いて確かめる</a></div>`);
-   (box.querySelector("[data-mapkey]")||{}).onmousedown=e=>{e.preventDefault();const v=prompt("Google Maps Platform の APIキー（Places API (New) を有効にしたもの）を貼ってください。空にしてOKを押すと消えます。",mapKey());if(v===null)return;try{v.trim()?localStorage.setItem("gmapsKey",v.trim()):localStorage.removeItem("gmapsKey")}catch(x){}aiItems=[];run()}}
+  }
   box.style.display=(view.length||note||inp.value.trim().length>=2)?"block":"none";
-  const ab=box.querySelector("[data-ai]");if(ab)ab.onmousedown=e=>{e.preventDefault();hide();$("#docm").hidden=true;profEdit=true;profG=MYPROF.grade||"";renderProf();setTimeout(()=>{const t=$("#dc-prof");if(t)t.scrollIntoView({behavior:"smooth"})},50);toast("下の「AI検索のキー」の欄に入れてください")};
   box.querySelectorAll("[data-i]").forEach(d=>d.onmousedown=e=>{e.preventDefault();pick(view[+d.dataset.i])});
   box.querySelectorAll("[data-maplink]").forEach(a=>a.onmousedown=e=>e.stopPropagation());
-  const wb=box.querySelector("[data-wide]");if(wb)wb.onmousedown=e=>{e.preventDefault();wide=!wide;aiItems=[];run()};
+  const wb=box.querySelector("[data-wide]");if(wb)wb.onmousedown=e=>{e.preventDefault();wide=!wide;run()};
  };
- async function aiRun(){
-  const key=gmKey();if(!key)return;
-  const q=inp.value.trim(),my=++seq;items=items.slice();draw("AI（Gemini）が探しています…（5〜10秒）");
-  try{
-   const body={contents:[{parts:[{text:`日本の「${q}」という施設（学校・会館・役所など）の正式名称と所在地を、Google検索で確かめてください。同名が複数ある場合は最大3件。Googleマップで確認できて、番地まで分かるものを優先してください。${wide?"":"奈良県内にある施設を最優先にし、奈良県内になければ他県のものを出してください。"}次のJSON配列だけを返してください。説明文やコードブロックは付けないこと。形式：[{"name":"正式名称","addr":"都道府県から番地まで"}]。番地が確認できないときは、わかるところまでで止めてください。見つからなければ[]。`}]}],tools:[{google_search:{}}]};
-   if(Date.now()<GMWAIT){draw("AIは、使用量の上限のため少し休み中です（しばらくしてから、もう一度文字を入れてください）");return}
-   let r,j,lastErr="";
-   const tries=GM_TRIES,sch0=await schoolLL();
-   let all429=true;
-   for(let t=GMOK;t<tries.length;t++){
-    const [md,lv]=tries[t],b=gmBody(body,lv,sch0);
-    r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+md+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(b)});
-    j=await r.json();
-    if(r.ok){GMOK=t;break}
-    lastErr=(j.error&&j.error.message)||String(r.status);
-    if(r.status!==429)all429=false;
-    if(r.status===401||/API key not valid|API_KEY_INVALID|API key expired/i.test(lastErr))break;
-   }
-   if(!r.ok){if(all429)GMWAIT=Date.now()+60000;const er=new Error(all429?"無料の使用量の上限に達しました。しばらく待つか、時間をおいて試してください":lastErr);er.quota=all429;throw er}
-   const txt=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||"").join("");
-   const m=txt.match(/\[[\s\S]*\]/);const arr=m?JSON.parse(m[0]):[];
-   const sch=await schoolLL();
-   const mlk=gmMapLinks(j);
-   aiItems=await Promise.all(arr.slice(0,3).map(async x=>{const l=await addrLL(x.addr);return{name:String(x.name||""),addr:String(x.addr||"").replace(/^奈良県/,""),ll:l,km:l?hav(sch,l):null,ai:1,map:((mlk.find(c=>c.title&&(String(x.name||"").includes(c.title)||c.title.includes(String(x.name||"").slice(0,5))))||{}).uri)||""}}));
-   if(my!==seq)return;
-   {const by=byFit;items=items.filter(x=>!x.ai&&!aiItems.some(a=>a.name===x.name)).sort(by).slice(0,7).concat(aiItems).sort(by)};hi=-1;draw(aiItems.length?"AIが調べた結果です。住所は、念のため確かめてください":"AIでも見つかりませんでした。住所は自分で入れてください");
-  }catch(e){draw("AI検索できませんでした："+(e&&e.message||e)+(e&&e.quota?"":"（キーが違うかもしれません。「あなたの情報」の「変更」で、キーを確かめてください）"))}
- }
  async function run(){
   const my=++seq,q=inp.value.trim(),sch=await schoolLL();
   const qv0=[q,q.replace(/高校$/,"高等学校").replace(/中$/,"中学校").replace(/小$/,"小学校"),q.replace(/高等学校$/,"高校")];
-  const loc=PB.list.concat(FACS.filter(f=>!PB.map[f[0]]).map(f=>[f[0],f[1]])).filter(([n,a])=>!q||qv0.some(v=>n.includes(v))||(a||"").includes(q));
+  const all=new Map(PB.list.map(x=>[x[0],x[1]]));FACS.forEach(([n,a])=>{if(!all.get(n))all.set(n,a)});REG.forEach((a,n)=>all.set(n,a));
+  const loc=[...all].filter(([n,a])=>!q||qv0.some(v=>n.includes(v))||(a||"").includes(q));
   const seen=new Set(),ll=await Promise.all(loc.map(x=>addrLL(x[1])));
   if(my!==seq)return;
   const mk=(n,a,l)=>({name:n,addr:a,ll:l,km:l?hav(sch,l):null});
   const merge=arr=>{const m=new Map();arr.forEach(it=>{const k=it.name;if(!m.has(k)||(!m.get(k).addr&&it.addr))m.set(k,it)});return[...m.values()].sort(byFit).filter(x=>wide||inNara(x)).slice(0,10)};
   let base=loc.map((x,i)=>mk(x[0],x[1],ll[i]));
-  items=merge(base);hi=-1;draw(q.length>=2&&gmKey()?"AI（Gemini）が探しています…":"");
+  items=merge(base);hi=-1;draw();
   if(q.length<2)return;
-  let online=[],note="";
-  if(mapKey()){
-   try{const found=(await mapsQ(q,sch)).map(x=>({...x,km:x.ll?hav(sch,x.ll):null}));if(my!==seq)return;
-    /* Googleマップの結果は、マップの順（名前が合う順）のまま上に出す */
-    const names=new Set(found.map(x=>x.name));items=found.concat(merge(base).filter(x=>!names.has(x.name)));wide=wide||found.some(x=>!inNara(x));hi=-1;draw(found.length?"上は、Googleマップの検索結果です":"Googleマップでは見つかりませんでした");return}
-   catch(e){if(my!==seq)return;note="Googleマップ検索ができませんでした："+(e&&e.message||e)}
-  }
+  const online=[];
   if(/丁目|番地|[0-9０-９]+[-−－‐][0-9０-９]+|[市町村].*[0-9０-９]/.test(q)){
    try{(await gsiQ(q)).slice(0,3).forEach(x=>online.push(mk(x.title,x.title.replace(/^奈良県/,""),x.ll)))}catch(e){}
   }
   if(my!==seq)return;
-  items=merge(base.concat(online,aiItems));hi=-1;draw(note||(items.length||gmKey()?"":"見つかりませんでした。住所は自分で入れてください"));
-  if(!note&&gmKey()&&!aiItems.length)aiRun();
+  items=merge(base.concat(online));hi=-1;draw();
  }
- const go=()=>{aiItems=[];clearTimeout(timer);timer=setTimeout(run,500)};
+ const go=()=>{clearTimeout(timer);timer=setTimeout(run,500)};
  inp.addEventListener("input",go);inp.addEventListener("focus",()=>{if(!inp.value.trim())run()});
  inp.addEventListener("blur",()=>setTimeout(hide,150));
  inp.addEventListener("keydown",e=>{
