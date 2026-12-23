@@ -2988,8 +2988,10 @@ function renderDocList(){
 const FIXNAMES=["奈良県立教育研究所","奈良県教育研究所","県立教育研究所","教育研究所"],FIXADDR="磯城郡田原本町秦庄22-1";
 /* 「この住所で登録」した住所（全員で共有。いちばん優先） */
 const REG=new Map();
+/* 住所の先頭の「日本、」と郵便番号を取る */
+const noZip=a=>String(a||"").trim().replace(/^日本、\s*/,"").replace(/^(〒\s*[0-9０-９]{3}[-－‐−ー]?[0-9０-９]{4}|[0-9０-９]{3}[-－‐−ー][0-9０-９]{4}(?![-－‐−ー0-9０-９]))\s*/,"");
 const regKey=n=>encodeURIComponent(n).replace(/\./g,"%2E");
-try{dbOn(`${ROOT}/places`,v=>{REG.clear();Object.values(v||{}).forEach(x=>{if(x&&x.n&&x.a)REG.set(x.n,x.a)})})}catch(e){}
+try{dbOn(`${ROOT}/places`,v=>{REG.clear();Object.values(v||{}).forEach(x=>{if(x&&x.n&&x.a)REG.set(x.n,noZip(x.a))})})}catch(e){}
 const fixOf=n=>REG.get(n)||(FIXNAMES.includes(n)?FIXADDR:n==="香芝市役所"?"香芝市本町1397":"");
 function placeBook(){
  const hp=MYPROF.hidePl,hide=new Set(Array.isArray(hp)?hp:Object.values(hp||{}));
@@ -3151,8 +3153,10 @@ function placeSuggest(inp,adr,PB){
  const reg=document.createElement("div");reg.style.cssText="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px";
  reg.innerHTML=`<button type="button" style="font:inherit;font-size:14px;font-weight:bold;padding:8px 14px;border:2px solid #2f6f5e;border-radius:8px;background:#fff;color:#2f6f5e;cursor:pointer">📌 この住所で登録</button><a href="#" target="_blank" rel="noopener" style="font-size:14px">🗺 Googleマップで住所を確かめる</a>`;
  adr.insertAdjacentElement("afterend",reg);
+ /* 貼り付けた住所の郵便番号は、すぐ消す */
+ adr.addEventListener("change",()=>{const a=noZip(adr.value);if(a!==adr.value.trim()){adr.value=a;adr.dispatchEvent(new Event("input"))}});
  reg.querySelector("a").onclick=e=>{const q=inp.value.trim();if(!q){e.preventDefault();toast("先に用務先を入れてください");return}e.currentTarget.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q)};
- reg.querySelector("button").onclick=async()=>{const n=inp.value.trim(),a=adr.value.trim();
+ reg.querySelector("button").onclick=async()=>{const n=inp.value.trim(),a=noZip(adr.value);adr.value=a;
   if(!n||!a){toast("用務先と住所の両方を入れてください");return}
   try{await rawSet(`${ROOT}/places/${regKey(n)}`,{n,a,at:Date.now()});REG.set(n,a);adr.dataset.auto=a;PB.addrs.add(a);toast(`登録しました：${n}（${a}）`)}
   catch(e){toast("登録できませんでした："+(e&&e.message||e))}};
