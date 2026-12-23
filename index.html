@@ -767,7 +767,7 @@ body.emb{background:#fff;font-size:16px}
   <button class="gset" data-tab="set">設定</button>
   <button class="ur" id="undo" title="元に戻す（Ctrl+Z）">↶ 戻る</button><button class="ur" id="redo" title="やり直す（Ctrl+Y）">↷ 進む</button>
  </div>
- <div class="trow trow2" id="sub-ev"><button class="sub on" data-tab="in">行事を入れる</button><button class="sub" data-tab="view">予定表を見る</button><button class="sub" data-tab="print">印刷・保存</button></div>
+ <div class="trow trow2" id="sub-ev"><button class="sub on" data-tab="in">行事を入れる</button><button class="sub" data-tab="hj">👩‍🏫 非常勤講師の登録</button><button class="sub" data-tab="view">予定表を見る</button><button class="sub" data-tab="print">印刷・保存</button></div>
  <div class="trow trow2" id="sub-tr" hidden><button class="sub mine" data-tab="doc">✍ 出張・休暇の届出</button><button class="sub adm" data-tab="ab" id="abtab">📥 みんなの届出一覧（確認用）</button><button class="sub adm" data-tab="dy" id="dytab">📓 学校日誌・来校予定</button></div>
 </nav>
 <main>
@@ -800,7 +800,12 @@ body.gymp>#gymprt#gymprt{display:block!important}
 #gymprt .gs .n{font-size:10pt;line-height:1.4}#gymprt .gs{max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
 <div id="seedbar" hidden><b>2026年度の年間行事計画（PDF）を取り込めます</b><div>小学校・中学校・共通の行事と、休みの日がまとめて入ります。</div><button id="seedb2">取り込む</button><button id="seedx">あとで</button></div>
  <div id="subin" hidden></div>
-  <div id="jmview" hidden></div>
+  <div id="hjview" hidden></div>
+<style>#hjview{padding:14px}#hjview .hjf{display:flex;gap:14px;flex-wrap:wrap;align-items:end;margin-bottom:14px}#hjview input:not([type=checkbox]),#hjview select{display:block;font:inherit;padding:7px}
+.hjd{margin-right:12px;font-size:18px}#hjview table,.hjt{border-collapse:collapse;background:#fff}#hjview th,#hjview td{border:1px solid #999;padding:6px 12px}#hjview th{background:#e3ece8}
+.hjw{overflow:auto;max-height:70vh}#dyview .hjt{width:auto}#dyview .hjt th{background:#e3ece8;min-width:90px}#dyview .hjt th.job{background:#e5d8f2}#dyview .hjt td{text-align:center}#dyview .hjt input{width:22px;height:22px}
+.hjt small{display:block;font-weight:normal}.hjt tr:first-child th{position:sticky;top:0;z-index:1}.hjt tr.sun>*{background:#fde4e4!important}.hjt tr.sat>*{background:#e3eeff!important}.hjm{font-size:20px;margin:0 10px}
+.hj2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}</style>
   <div id="nonadm" hidden><div class="nacard"><h3>何を予定に入れますか？</h3><div id="na-big"></div><p class="hint">ボタンを押して日にちと名前を入れると、管理者に届きます。確認後、予定に反映されます。<br>出張・年休・特休・代休は、上の「出張・休暇の届出」タブから出してください。</p><button id="na-req" type="button" style="display:none"></button></div><div id="na-mine"></div></div>
  <div id="guide"></div>
  <div id="aview" hidden>
@@ -877,7 +882,8 @@ body.gymp>#gymprt#gymprt{display:block!important}
  </div>
  <div id="dyview" hidden>
  <style>#dyview table{border-collapse:collapse;width:100%;margin:4px 0}#dyview td,#dyview th{border:1px solid #bbb;padding:3px;font-size:14px}#dyview input,#dyview textarea{font:inherit;font-size:14px;width:100%;box-sizing:border-box;padding:4px}#dyview .dyb button{font:inherit;padding:7px 12px;margin:2px;border:1px solid var(--ac);border-radius:8px;background:#fff;color:var(--ac);cursor:pointer}#dyview .dyb button.on,#dyview .dyb button.pri{background:var(--ac);color:#fff}#dyview .dyb input{width:auto}#dyview h4{margin:14px 0 2px}</style>
- <div class="dyb"><button id="dy-m-v" class="on">🚪 来校予定</button><button id="dy-m-d">📓 学校日誌</button>　日付 <input type="date" id="dy-d"><button id="dy-prev">◀ 前の日</button><button id="dy-today">今日</button><button id="dy-next">次の日 ▶</button></div>
+ <div class="dyb"><button id="dy-m-v" class="on">🚪 来校予定</button><button id="dy-m-d">📓 学校日誌</button><button id="dy-m-h">👩‍🏫 非常勤の来校一覧</button><span id="dy-nav">　日付 <input type="date" id="dy-d"><button id="dy-prev">◀ 前の日</button><button id="dy-today">今日</button><button id="dy-next">次の日 ▶</button></span></div>
+ <div id="dy-h" hidden></div>
  <div id="dy-v"><div class="dyb"><input id="dy-vt" placeholder="時間 例 14:00" style="width:110px"> <input id="dy-vc" list="dy-cats" placeholder="分類" style="width:110px"> <input id="dy-vr" placeholder="来校理由" style="width:200px"> <input id="dy-vw" placeholder="来校者" style="width:200px"> <button class="pri" id="dy-vadd">追加</button></div><datalist id="dy-cats"><option>修繕<option>点検<option>訪問<option>その他<option>高校関係<option>工事<option>講師<option>打合せ<option>環境整備</datalist><div id="dy-vl"></div>
   <details style="margin-top:14px"><summary>スプレッドシートの「来校予定管理」をまとめて貼り付ける</summary><p class="hint">シートの行（A列の8桁の日付〜来校者まで）をコピーして貼ってください。同じ内容は重複しません。</p><textarea id="dy-paste" rows="4"></textarea><div class="dyb"><button id="dy-pgo">取り込む</button></div></details></div>
  <div id="dy-diary" hidden></div>
@@ -1674,7 +1680,7 @@ function annSub(){
 /* 他の先生向けの「見るだけ」表示：index.html?view=1 （Googleサイトへの埋め込み・リンク用）  ?view=1&aud=p で保護者用、&sch=mid で中学校 */
 const QS=new URLSearchParams(location.search),VIEWONLY=QS.get("view")==="1",EMBED=QS.get("view")==="today";var EMB_READY=false;
 let tab="in",sub="l",lastLock=null;
-const TABVIS={dev:["in","view","print","doc","ab","dy","gym","set","jm"],staff:["in","view","print","doc"],mgr:["in","view","print","doc","ab","dy"],kyo:["in","view","print","doc","tk"],health:["in","view","print","doc","gym"],jimu:["in","view","print","doc","jm"]};
+const TABVIS={dev:["in","view","print","doc","ab","dy","gym","set","jm","hj"],staff:["in","view","print","doc"],mgr:["in","view","print","doc","ab","dy","hj"],kyo:["in","view","print","doc","tk"],health:["in","view","print","doc","gym"],jimu:["in","view","print","doc","jm"]};
 const ROLEBYPASS=()=>VIEWONLY||EMBED||QS.get("view")==="gym";
 const tabOk=t=>ROLEBYPASS()||t==="club"||(TABVIS[myRole()]||[]).includes(t);
 const firstTab=()=>(TABVIS[myRole()]||[])[0]||"in";
@@ -1687,7 +1693,7 @@ const GUIDE={
   "ab":"先生から届いた出張・年休・特休などを、月ごとに確認する画面です。時間割を変更したら、右の「未確認」を押して「済み」にします。",
   "print":"出したいものを選んで、印刷またはPDF保存します。","tk":"授業を入れない時限または指定の時限が入っている連絡だけを、月ごとに表示しています。時間割を変更したら、右の「未確認」を押して「済み」にします。",
  "set":"下校時刻の基準・最終下校時刻・年間行事の取り込みなどの設定です。"};
-const TGRP={in:"ev",view:"ev",print:"ev",doc:"tr",ab:"tr",dy:"tr"},lastTab={ev:"in",tr:"doc"};
+const TGRP={in:"ev",view:"ev",print:"ev",doc:"tr",ab:"tr",dy:"tr",hj:"ev"},lastTab={ev:"in",tr:"doc"};
 function evUi(ed){
   const card=$("#nonadm .nacard"),wrap=$(".addwrap");if(!card||!wrap)return;
   const mk=(id,txt,v,put)=>{let b=$("#"+id);if(!b){b=document.createElement("button");b.id=id;b.type="button";b.textContent=txt;b.style.cssText="font:inherit;padding:10px 18px;margin:6px 0;border-radius:8px;border:1px solid var(--ac);background:#fff;color:var(--ac);cursor:pointer";b.onclick=()=>{window.evList=v;setTab()};put(b)}b.hidden=!ed};
@@ -1714,7 +1720,7 @@ function setTab(t,m){
  const big=tab==="in"&&(lock||!window.evList);evUi(!lock);
   const inM=tab==="in"&&sub==="m"&&!big,aV=tab==="in"&&sub==="l"&&!big;
  annEdit=aV;$("#nonadm").hidden=!big;
- $("#subin").hidden=true;$("#mview").hidden=!inM;$("#aview").hidden=!aV;$("#pview").hidden=tab!=="print";$("#vview").hidden=tab!=="view";$("#sview").hidden=tab!=="set";$("#abview").hidden=!(tab==="ab"||tab==="tk");$("#dyview").hidden=tab!=="dy";$("#gymview").hidden=tab!=="gym";$("#clubview").hidden=tab!=="club";$("#jmview").hidden=tab!=="jm";if(tab==="jm"&&window.jmShow)jmShow();if(tab==="club")clubRender();if(tab==="gym")gymRender();$("#docview").hidden=tab!=="doc";
+ $("#subin").hidden=true;$("#mview").hidden=!inM;$("#aview").hidden=!aV;$("#pview").hidden=tab!=="print";$("#vview").hidden=tab!=="view";$("#sview").hidden=tab!=="set";$("#abview").hidden=!(tab==="ab"||tab==="tk");$("#dyview").hidden=tab!=="dy";$("#gymview").hidden=tab!=="gym";$("#clubview").hidden=tab!=="club";$("#jmview").hidden=tab!=="jm";$("#hjview").hidden=tab!=="hj";if(tab==="hj")hjForm();if(tab==="jm"&&window.jmShow)jmShow();if(tab==="club")clubRender();if(tab==="gym")gymRender();$("#docview").hidden=tab!=="doc";
  $(".addwrap").hidden=!annEdit;
  $("#guide").textContent=big?"":(GUIDE[tab==="in"?"in:"+sub:tab]||"");
  if(aV)annSub();else{asubs.forEach(f=>f());asubs=[]}
@@ -3874,6 +3880,51 @@ const dyVis=d=>Object.entries(VIS).filter(([i,v])=>v&&v.date===d).map(([id,v])=>
 const dyHs=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))|0;return (h>>>0).toString(36)};
 function eVisHtml(d){const L=dyVis(d);return L.length?`<ul class="evs">${L.map(v=>`<li><b>${esc(v.t||"時間未定")}</b> ${v.c?`<span class="eb">${esc(v.c)}</span> `:""}${esc(v.r||"")}${v.w?"　（"+esc(v.w)+"）":""}</li>`).join("")}</ul>`:'<div class="e-none">来校予定は、ありません。</div>'}
 dbOn(`${ROOT}/visitors`,v=>{VIS=v||{};try{if(tab==="dy"&&dyMode==="v")dyRenderV()}catch(e){}if(EMBED&&EMB_READY)embRender()});
+/* ==== 非常勤講師：登録・来校一覧（${ROOT}/hj/t=先生、hj/c=手で直したチェック） ==== */
+let HJ={},HJC={},hjM="",hjId=null;
+const HJW="日月火水木金土";
+function hjGroups(){const g=new Map();Object.entries(HJ).filter(([,t])=>t&&t.name).map(([id,t])=>({id,...t})).sort((a,b)=>(a.ord||0)-(b.ord||0)).forEach(t=>{if(!g.has(t.job))g.set(t.job,[]);g.get(t.job).push(t)});return [...g.values()]}
+function hjHoli(ds){try{const o=eDayInfo(ds);return [...o.common,...Object.values(o.s).flatMap(x=>x.ev)].some(t=>RX_HOLI.test(plainT(t)))}catch(e){return false}}
+const hjDef=(t,ds,holi)=>!holi&&String(t.days||"").includes(String(new Date(ds.replace(/-/g,"/")).getDay()));
+function hjOn(t,ds,holi=hjHoli(ds)){const v=((HJC[ds.slice(0,7)]||{})[t.id]||{})["d"+ds.slice(8)];return v===undefined?hjDef(t,ds,holi):!!v}
+function hjToday(ds){const h=hjHoli(ds),L=hjGroups().flat().filter(t=>hjOn(t,ds,h));return L.length?`<ul class="evs">${L.map(t=>`<li><span class="eb">${esc(t.job)}</span> <b>${esc(t.name)}</b></li>`).join("")}</ul>`:'<div class="e-none">本日の来校はありません。</div>'}
+function hjForm(){
+ const v=$("#hjview"),t=HJ[hjId]||{},jobs=[...new Set(["非常勤講師","ALT","スクールカウンセラー","支援員",...Object.values(HJ).map(x=>x&&x.job).filter(Boolean)])];
+ v.innerHTML=`<h3>👩‍🏫 非常勤講師の登録</h3><div class="hjf">
+ <label>職<input id="hj-job" list="hj-jobs" value="${esc(t.job||"")}"></label><datalist id="hj-jobs">${jobs.map(j=>`<option value="${esc(j)}">`).join("")}</datalist>
+ <label>名前<input id="hj-name" value="${esc(t.name||"")}"></label>
+ <label>給食<select id="hj-lunch"><option value="">なし</option><option value="1"${t.lunch?" selected":""}>あり</option></select></label>
+ <div>来校する曜日<div>${[1,2,3,4,5].map(i=>`<label class="hjd"><input type="checkbox" value="${i}"${String(t.days||"").includes(i)?" checked":""}>${HJW[i]}</label>`).join("")}</div></div>
+ <button class="hbtn" data-a="save">${hjId?"直して保存":"登録する"}</button>${hjId?'<button class="hbtn" data-a="new">やめる</button>':""}</div>
+ <table><tr><th>職</th><th>名前</th><th>給食</th><th>曜日</th><th></th></tr>${hjGroups().flat().map(x=>`<tr data-id="${esc(x.id)}"><td>${esc(x.job)}</td><td>${esc(x.name)}</td><td>${x.lunch?"あり":"なし"}</td><td>${[...String(x.days||"")].map(i=>HJW[i]).join("・")}</td><td><button class="hbtn" data-a="edit">直す</button> <button class="hbtn" data-a="del">削除</button></td></tr>`).join("")}</table>
+ <p class="hint">来校の一覧は「学校日誌・来校予定」の「非常勤の来校一覧」で見られます。</p>`;
+}
+function hjList(){
+ const el=$("#dy-h");if(!hjM)hjM=eYmd(new Date()).slice(0,7);const [y,m]=hjM.split("-").map(Number),G=hjGroups(),A=G.flat();
+ let rows="";for(let d=1,n=new Date(y,m,0).getDate();d<=n;d++){const ds=`${hjM}-${pad(d)}`,w=new Date(y,m-1,d).getDay(),h=hjHoli(ds),on=A.map(t=>hjOn(t,ds,h));
+  rows+=`<tr class="${w===0||h?"sun":w===6?"sat":""}"><th>${d}（${HJW[w]}）</th>${A.map((t,i)=>`<td><input type="checkbox" data-id="${esc(t.id)}" data-d="${ds}"${on[i]?" checked":""}></td>`).join("")}<td>${A.filter((t,i)=>on[i]&&t.lunch).length}</td></tr>`}
+ const mv=(a,x)=>`<button data-a="${a}" data-v="${x}" data-s="-1">◀</button><button data-a="${a}" data-v="${x}" data-s="1">▶</button>`;
+ el.innerHTML=`<div class="dyb"><button data-a="m" data-s="-1">◀ 前の月</button><b class="hjm">${y}年${m}月</b><button data-a="m" data-s="1">次の月 ▶</button></div>${A.length?`<div class="hjw"><table class="hjt"><tr><th rowspan="2">日（曜）</th>${G.map((g,i)=>`<th colspan="${g.length}" class="job">${esc(g[0].job)}<br>${mv("g",i)}</th>`).join("")}<th rowspan="2">給食数</th></tr><tr>${A.map(t=>`<th>${esc(t.name)}<small>給食${t.lunch?"あり":"なし"}</small>${mv("t",esc(t.id))}</th>`).join("")}</tr>${rows}</table></div>`:'<p class="hint">「行事を入れる」の横の「非常勤講師の登録」で、先生を登録してください。</p>'}`;
+}
+function hjRedraw(){try{if(tab==="hj"&&!$("#hjview").contains(document.activeElement))hjForm();if(tab==="dy"&&dyMode==="h")hjList();if(EMBED&&EMB_READY)embRender()}catch(e){console.warn(e)}}
+dbOn(`${ROOT}/hj`,v=>{HJ=(v&&v.t)||{};HJC=(v&&v.c)||{};hjRedraw()});
+$("#hjview").onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,id=(b.closest("tr[data-id]")||{dataset:{}}).dataset.id;
+ try{
+ if(a==="new"){hjId=null;hjForm()}
+ else if(a==="edit"){hjId=id;hjForm();scrollTo(0,0)}
+ else if(a==="del"){if(!confirm(`${HJ[id].name}さんの登録を削除しますか？`))return;await rawSet(`${ROOT}/hj/t/${id}`,null);delete HJ[id];if(hjId===id)hjId=null;hjForm()}
+ else{const job=$("#hj-job").value.trim(),name=$("#hj-name").value.trim();if(!job||!name){toast("職と名前を入れてください");return}
+  const k=hjId||"h"+Date.now().toString(36),rec={job,name,lunch:!!$("#hj-lunch").value,days:[...document.querySelectorAll(".hjd input:checked")].map(x=>x.value).join(""),ord:(HJ[k]||{}).ord||Date.now()};
+  await rawSet(`${ROOT}/hj/t/${k}`,rec);HJ[k]=rec;hjId=null;hjForm();toast("登録しました")}
+ }catch(x){toast("保存できませんでした："+(x&&x.message||x))}};
+$("#dy-h").onclick=async e=>{const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a,s=+b.dataset.s;
+ if(a==="m"){const [y,m]=hjM.split("-").map(Number),n=new Date(y,m-1+s,1);hjM=`${n.getFullYear()}-${pad(n.getMonth()+1)}`;return hjList()}
+ const G=hjGroups(),L=a==="g"?G:G.find(g=>g.some(t=>t.id===b.dataset.v)),i=a==="g"?+b.dataset.v:L.findIndex(t=>t.id===b.dataset.v),j=i+s;
+ if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];
+ try{let n=0;for(const t of G.flat()){const {id,...r}=t;r.ord=++n;await rawSet(`${ROOT}/hj/t/${id}`,r);HJ[id]=r}hjList()}catch(x){toast("並べ替えできませんでした")}};
+$("#dy-h").onchange=async e=>{const c=e.target.closest("input[data-d]");if(!c)return;const {id,d:ds}=c.dataset,mm=ds.slice(0,7),dd="d"+ds.slice(8);
+ const val=c.checked===hjDef(HJ[id],ds,hjHoli(ds))?null:c.checked;
+ try{await rawSet(`${ROOT}/hj/c/${mm}/${id}/${dd}`,val);const o=((HJC[mm]=HJC[mm]||{})[id]=HJC[mm][id]||{});if(val===null)delete o[dd];else o[dd]=val;hjList()}catch(x){c.checked=!c.checked;toast("保存できませんでした")}};
 function dyRenderV(){
  const L=dyVis(dyDate),i=(id,k,v,w)=>`<input data-vid="${id}" data-k="${k}" value="${esc(v||"")}" style="width:${w}">`;
  $("#dy-vl").innerHTML=L.length?`<table><tr><th>時間</th><th>分類</th><th>来校理由</th><th>来校者</th><th></th></tr>${L.map(v=>`<tr><td>${i(v.id,"t",v.t,"90px")}</td><td>${i(v.id,"c",v.c,"110px")}</td><td>${i(v.id,"r",v.r,"100%")}</td><td>${i(v.id,"w",v.w,"100%")}</td><td><button data-vdel="${v.id}">削除</button></td></tr>`).join("")}</table>`:'<p class="hint">この日の来校予定は、まだありません。</p>';
@@ -3881,7 +3932,8 @@ function dyRenderV(){
 function dyRender(){
  if(!dyDate)dyDate=eYmd(new Date());$("#dy-d").value=dyDate;
  $("#dy-m-v").classList.toggle("on",dyMode==="v");$("#dy-m-d").classList.toggle("on",dyMode==="d");$("#dy-v").hidden=dyMode!=="v";$("#dy-diary").hidden=dyMode!=="d";
- if(dyMode==="v")dyRenderV();else dyLoad();
+ $("#dy-m-h").classList.toggle("on",dyMode==="h");$("#dy-nav").hidden=dyMode==="h";$("#dy-h").hidden=dyMode!=="h";
+  if(dyMode==="v")dyRenderV();else if(dyMode==="h")hjList();else dyLoad();
 }
 function dyAuto(k){
  const I=eDayInfo(dyDate),ev=[...I.common.map(t=>[t,schOf(t)]),...SCH2.flatMap(sc=>(I.s[sc]?I.s[sc].ev:[]).map(t=>[t,sc]))].map(([t,sc])=>({n:eClean(t),t:"",g:eGr(gradesIn(t)),b:sc?(sc==="elem"?"小":"中"):"共通"}));
@@ -3939,7 +3991,8 @@ function dyPrint(){
 {const go=n=>{dyDate=eAdd(dyDate||eYmd(new Date()),n);dyRender()};
  $("#dy-prev").onclick=()=>go(-1);$("#dy-next").onclick=()=>go(1);$("#dy-today").onclick=()=>{dyDate=eYmd(new Date());dyRender()};
  $("#dy-d").onchange=()=>{if($("#dy-d").value){dyDate=$("#dy-d").value;dyRender()}};
- $("#dy-m-v").onclick=()=>{dyMode="v";dyRender()};$("#dy-m-d").onclick=()=>{dyMode="d";dyRender()};
+ $("#dy-m-h").onclick=()=>{dyMode="h";dyRender()};
+$("#dy-m-v").onclick=()=>{dyMode="v";dyRender()};$("#dy-m-d").onclick=()=>{dyMode="d";dyRender()};
  $("#dy-vadd").onclick=async()=>{const r=$("#dy-vr").value.trim(),w=$("#dy-vw").value.trim();if(!r&&!w){toast("来校理由か来校者を入れてください");return}
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   try{await rawSet(`${ROOT}/visitors/${id}`,{date:dyDate,t:$("#dy-vt").value.trim(),c:$("#dy-vc").value.trim(),r,w,at:Date.now()});["#dy-vt","#dy-vc","#dy-vr","#dy-vw"].forEach(i=>$(i).value="");toast("来校予定を入れました")}catch(e){toast("入れられませんでした："+(e&&e.message||e))}};
@@ -4118,7 +4171,7 @@ function embRender(){
    h=`${eNavHtml()}${I.common.length?`<section class="e-card both"><h3>全校（共通）</h3><ul class="evs">${I.common.map(t=>eEvLi(t,"common")).join("")}</ul></section>`:""}
     <div class="e-cards ${eScs().length>1?"two":""}">${eScs().map(sc=>eSchCard(sc,I)).join("")}</div>
     <section class="e-sec"><h3>職員動向<small>出張・年休・特休・代休</small></h3>${eMovesBig(vd)}</section>
-    <section class="e-sec"><h3>来校予定</h3>${eVisHtml(vd)}</section>`;
+    <div class="hj2"><section class="e-sec"><h3>来校予定</h3>${eVisHtml(vd)}</section><section class="e-sec"><h3>本日の非常勤の先生</h3>${hjToday(vd)}</section></div>`;
   }else if(eTab==="month"){
    const n=new Date(y,m,0).getDate();let r="";for(let i=1;i<=n;i++)r+=eRowHtml(`${y}-${pad(m)}-${pad(i)}`,false);
    h=`<div class="e-ttl">${y}年${m}月の予定</div>${eTbl(r)}`;
@@ -4987,7 +5040,7 @@ body.picking.pick-ev #sub-ev{display:none!important}
   let title,list;
   if(kind==="ev"){
    title="行事予定：したいことを押してください";
-   const C={in:["📝","#0047c8"],view:["📅","#00804a"],print:["🖨","#e86c00"]};
+   const C={hj:["👩‍🏫","#7b3fa8"],in:["📝","#0047c8"],view:["📅","#00804a"],print:["🖨","#e86c00"]};
    list=[...document.querySelectorAll("#sub-ev button[data-tab]")].filter(b=>!b.hidden).map(b=>({i:C[b.dataset.tab][0],c:C[b.dataset.tab][1],n:b.textContent,go:()=>setTab(b.dataset.tab)}));
   }else{
    title="部活動予定：部を押してください";
