@@ -5174,12 +5174,12 @@ function buildXlsx(X,OUT,title,isOne,nk){
   OUT.slice(5).forEach((row,i)=>{ws.getRow(10+i).height=18;row.forEach((t,j)=>put("ABCDEFG"[j]+(10+i),t,{h:"right",fill:j<2?"FFFFFF":j<4?C.ub:C.zb}))});
   ws.pageSetup.printArea="A1:L"+(ws.rowCount);
  }else{
-  widths([6,18,7,7,14,8,9,8,8,8]);
-  put("A1:J1",title,{size:16,bold:true,line:0});ws.getRow(1).height=30;
-  ["","氏名","所属","負担",nk?"総年休日数":"総特休日数"].forEach((t,i)=>put(`${"ABCDE"[i]}2:${"ABCDE"[i]}3`,t,{fill:C.h,bold:true}));
-  put("F2:G2","取得合計",{fill:C.u,bold:true});put("H2:J2","残り",{fill:C.z,bold:true});
-  ["日","時間","日","時間","分"].forEach((t,i)=>put("FGHIJ"[i]+"3",t,{fill:i<2?C.u:C.z,bold:true}));
-  OUT.slice(2).forEach((row,i)=>{ws.getRow(4+i).height=20;row.forEach((t,j)=>put("ABCDEFGHIJ"[j]+(4+i),t,{h:j<4?"center":"right",fill:j<5?"FFFFFF":j<7?C.ub:C.zb}))});
+  widths([6,16,13,7,7,14,8,9,8,8,8]);
+  put("A1:K1",title,{size:16,bold:true,line:0});ws.getRow(1).height=30;
+  ["","氏名","職","所属","負担",nk?"総年休日数":"総特休日数"].forEach((t,i)=>put(`${"ABCDEF"[i]}2:${"ABCDEF"[i]}3`,t,{fill:C.h,bold:true}));
+  put("G2:H2","取得合計",{fill:C.u,bold:true});put("I2:K2","残り",{fill:C.z,bold:true});
+  ["日","時間","日","時間","分"].forEach((t,i)=>put("GHIJK"[i]+"3",t,{fill:i<2?C.u:C.z,bold:true}));
+  OUT.slice(2).forEach((row,i)=>{ws.getRow(4+i).height=20;row.forEach((t,j)=>put("ABCDEFGHIJK"[j]+(4+i),t,{h:j<5?"center":"right",fill:j<6?"FFFFFF":j<8?C.ub:C.zb}))});
   ws.pageSetup.printTitlesRow="2:3";
  }
  return wb;
@@ -5200,10 +5200,12 @@ css.textContent=`#jmview{padding:14px;overflow:auto}#jmview .bar{display:flex;ga
 #jmview .ttl{border-left:10px solid var(--c);padding:6px 12px;background:#fff}
 #jmview th{background:#e3ece8;color:#14261f;border-color:#667}#jmview th.u{background:#ffd8a8}#jmview th.z{background:#b9d7ff}
 #jmview td{font-size:17px}#jmview tr:nth-child(even) td{background:#f6f8f7}
-#jmview .list td:nth-child(6),#jmview .list td:nth-child(7),#jmview .led td:nth-child(3),#jmview .led td:nth-child(4),#jmview .sum td:nth-child(-n+2){background:#fff2e0}
-#jmview .list td:nth-child(n+8):nth-child(-n+10),#jmview .led td:nth-child(n+5):nth-child(-n+7),#jmview .sum td:nth-child(n+3){background:#e6f1ff;font-weight:bold}
+#jmview .list td:nth-child(7),#jmview .list td:nth-child(8),#jmview .led td:nth-child(3),#jmview .led td:nth-child(4),#jmview .sum td:nth-child(-n+2){background:#fff2e0}
+#jmview .list td:nth-child(n+9):nth-child(-n+11),#jmview .led td:nth-child(n+5):nth-child(-n+7),#jmview .sum td:nth-child(n+3){background:#e6f1ff;font-weight:bold}
 #jmview table.sum{margin:10px 0}#jmview .sum th{font-size:18px;min-width:84px}#jmview .sum td{font-size:32px;font-weight:bold;padding:8px 14px}
-#jmview .led td{min-width:64px}#jmview td.tt input{width:46px}#jmview .tot .box{border-color:var(--c);min-width:56px}`;
+#jmview .led td{min-width:64px}#jmview td.tt input{width:46px}
+#jmview .list select{width:auto;min-width:0;max-width:none;margin:0;padding:4px 24px 4px 6px}#jmview .list td.job select{min-width:9.5em}
+#jmview .list td{padding:4px 5px}#jmview .list input[type=number]{width:52px}#jmview .list td.tt input{width:42px}#jmview .tot .box{border-color:var(--c);min-width:56px}`;
 document.head.appendChild(css);
 const v=$("#jmview");
 let P={},DOCS={},off=null,cur=null,mode="nk",yr=new Date().getFullYear(),flt="",OUT=[],G={};
@@ -5235,12 +5237,12 @@ const th=(t,a="")=>`<th ${a}>${t}</th>`;
 function list(){
  const nk=mode==="nk",R=Object.keys(G).map(row).filter(r=>!flt||r.sch===flt).sort((a,b)=>a.sch.localeCompare(b.sch,"ja")||a.name.localeCompare(b.name,"ja"));
   const tn=nk?"総年休日数":"総特休日数";
-  OUT=[["","氏名","所属","負担",tn,"取得合計","","残り","",""],["","","","","","日","時間","日","時間","分"],...R.map((r,i)=>[i+1,r.name+(r.job?`（${r.job}）`:""),r.sch,r.pay,r.txt,r.ud,r.ut,...r.r])];
-  const head=`<tr>${["","氏名","所属","負担",tn].map(h=>th(h,"rowspan=2")).join("")}${th("取得合計","colspan=2 class=u")}${th("残り","colspan=3 class=z")}<th rowspan=2 class="np"></th></tr><tr>${["日","時間"].map(h=>th(h,"class=u")).join("")}${["日","時間","分"].map(h=>th(h,"class=z")).join("")}</tr>`;
+  OUT=[["","氏名","職","所属","負担",tn,"取得合計","","残り","",""],["","","","","","","日","時間","日","時間","分"],...R.map((r,i)=>[i+1,r.name,r.job,r.sch,r.pay,r.txt,r.ud,r.ut,...r.r])];
+  const head=`<tr>${["","氏名","職","所属","負担",tn].map(h=>th(h,"rowspan=2")).join("")}${th("取得合計","colspan=2 class=u")}${th("残り","colspan=3 class=z")}<th rowspan=2 class="np"></th></tr><tr>${["日","時間"].map(h=>th(h,"class=u")).join("")}${["日","時間","分"].map(h=>th(h,"class=z")).join("")}</tr>`;
  v.innerHTML=`<div class="bar">${years()}</div><div class="bar">${tabs()}<span>　</span>${[["","小中すべて"],["小","小学校"],["中","中学校"]].map(([f,t])=>`<button class="hbtn${flt===f?" on":""}" data-a="flt" data-v="${f}">${t}</button>`).join("")}<span>　</span>${out}</div>
  <div class="bar"><b>＋先生を追加</b><input id="jm-n" placeholder="氏名（例：山田 花子）">${sel("nsch",flt,["小","中"])} 年度途中の採用なら採用月 ${sel("hire","",Array.from({length:12},(_,i)=>i+1+"月"))}<button class="hbtn" data-a="add">追加</button></div>
  <p class="hint">2027年からの総年休は、20日＋前年の残り（20日まで）を自動で計算します。手で直すときは書き換えて「保存」、空にして保存すると自動に戻ります。非常勤講師・ALT・支援員は自動で付けません。</p><p class="hint">直したら行の「保存」。名前を押すと個人票で、取得日を手入力できます。</p><h3 class="ttl">${esc(title())}</h3>
- <table class="sheet list">${head}${R.map((r,i)=>`<tr data-k="${esc(r.k)}"><td>${i+1}</td><td class="l"><a href="#" data-a="one">${esc(r.name)}</a> ${sel("job",r.job,[...new Set([...NKJOBS,r.job].filter(Boolean))])}</td><td>${sel("sch",r.sch,["小","中"])}</td><td>${sel("pay",r.pay,["県","市"])}</td><td class="tt">${num("td",r.tp[0])}日 ${num("th",r.tp[1])}時間 ${num("tm",r.tp[2])}分</td><td>${r.ud}</td><td>${r.ut}</td>${nk?`<td>${num("d",r.r[0])}</td><td>${num("h",r.r[1])}</td><td>${num("m",r.r[2])}</td>`:r.r.map(x=>`<td>${x}</td>`).join("")}<td class="np"><button class="hbtn" data-a="save">保存</button></td></tr>`).join("")}</table>`;
+ <table class="sheet list">${head}${R.map((r,i)=>`<tr data-k="${esc(r.k)}"><td>${i+1}</td><td class="l"><a href="#" data-a="one">${esc(r.name)}</a></td><td class="job">${sel("job",r.job,[...new Set([...NKJOBS,r.job].filter(Boolean))])}</td><td>${sel("sch",r.sch,["小","中"])}</td><td>${sel("pay",r.pay,["県","市"])}</td><td class="tt">${num("td",r.tp[0])}日 ${num("th",r.tp[1])}時間 ${num("tm",r.tp[2])}分</td><td>${r.ud}</td><td>${r.ut}</td>${nk?`<td>${num("d",r.r[0])}</td><td>${num("h",r.r[1])}</td><td>${num("m",r.r[2])}</td>`:r.r.map(x=>`<td>${x}</td>`).join("")}<td class="np"><button class="hbtn" data-a="save">保存</button></td></tr>`).join("")}</table>`;
 }
 function one(){
  const p=P[cur],nk=mode==="nk",pl=plan(cur),B=pl.B,total=row(cur).total;
