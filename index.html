@@ -3645,7 +3645,7 @@ $("#dc-new-sp").onclick=()=>openDoc("sp");$("#dc-new-st").onclick=()=>openDoc("s
 function askTkFirst(){
  const m=document.createElement("div");m.className="rqm";m.style.zIndex=80;
  m.innerHTML=`<div class="rbox" role="dialog" aria-modal="true" style="max-width:480px"><h4 style="font-size:20px;margin:0 0 10px">まず、出張の届出は出しましたか？</h4>
- <div class="rbtn" style="flex-direction:column"><button type="button" class="pri" data-a="tr">まだ出していない<br>→ 出張の届出へ</button><button type="button" class="pri" data-a="tk">出した／時間割変更の希望だけ<br>→ 時間割変更の希望へ</button><button type="button" data-a="no">やめる</button></div></div>`;
+ <div class="rbtn" style="flex-direction:column;gap:16px">${[["tr","#0047c8","🚌","まだ出していない","出張の届出へ"],["tk","#c2410c","🔁","出した／時間割変更だけ","時間割変更の希望へ"]].map(([a,c,ic,t,go])=>`<button type="button" data-a="${a}" style="display:flex;align-items:center;gap:14px;text-align:left;padding:18px 16px;background:${c};border:0;border-radius:14px;color:#fff"><span style="font-size:40px">${ic}</span><span style="flex:1"><b style="display:block;font-size:22px">${t}</b><span style="display:inline-block;margin-top:8px;padding:3px 12px;border-radius:999px;background:#fff;color:${c};font-size:17px;font-weight:bold">→ ${go}</span></span></button>`).join("")}<button type="button" data-a="no" style="border:2px solid #777;color:#333">やめる</button></div></div>`;
  document.body.appendChild(m);
  m.onclick=e=>{const b=e.target.closest("button");if(!b&&e.target!==m)return;const a=b&&b.dataset.a;m.remove();
   if(a==="tr")$("#dc-new-tr").click();else if(a==="tk")openTk()};
