@@ -803,6 +803,26 @@ body.gymp>#gymprt#gymprt{display:block!important}
  <div id="subin" hidden></div>
   <div id="jmview" hidden></div>
   <div id="hjview" hidden></div>
+<style>
+#hjview .hjx{max-width:860px;margin:0 auto}#hjview h4{margin:18px 0 8px;font-size:17px}
+#hjview .hjf{display:block;background:#fff;border-radius:16px;padding:4px 20px 18px;box-shadow:0 2px 14px rgba(29,43,58,.12)}
+#hjview .hjf.edit{box-shadow:0 0 0 3px #f5b841}
+#hjview .hjl{display:block;margin:14px 0 6px;font-size:14px;font-weight:bold;color:var(--mut)}
+#hjview .hjx input:not([type=checkbox]){display:block;width:100%;max-width:420px;box-sizing:border-box;font:inherit;font-size:17px;padding:10px 12px;border:1px solid #cfdcd5;box-shadow:none;background:#fff}
+#hjview .hjchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+#hjview .hjchips button,#hjview .hjd span{display:block;font:inherit;font-size:16px;min-width:3.2em;box-sizing:border-box;text-align:center;padding:9px 16px;border:1px solid #cfdcd5;border-radius:99px;background:#fff;color:var(--ink);cursor:pointer}
+#hjview .hjd{position:relative;margin:0}#hjview .hjd input{position:absolute;opacity:0;width:1px;height:1px}
+#hjview .hjchips button.on,#hjview .hjd input:checked+span{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:bold}
+#hjview .hjd input:focus-visible+span{outline:3px solid #222}
+#hjview .hjgo{display:flex;gap:8px;margin-top:18px}
+#hjview .hjgo button,#hjview .act button{font:inherit;padding:8px 16px;border:1px solid var(--ac);border-radius:10px;background:#fff;color:var(--ac);cursor:pointer}
+#hjview .hjgo .main{flex:1;max-width:420px;padding:12px;font-size:18px;font-weight:bold;background:var(--ac);color:#fff}
+#hjview .hjlist{display:grid;gap:8px}
+#hjview .hjc{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;background:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 1px 6px rgba(29,43,58,.1)}
+#hjview .who{min-width:11em}#hjview .who b{font-size:19px;margin-right:8px}#hjview .who em{font-style:normal;font-size:13px;background:#eee7f7;color:#5b2d8c;border-radius:99px;padding:3px 10px}
+#hjview .days{display:flex;gap:4px}#hjview .days i{font-style:normal;width:28px;line-height:28px;text-align:center;border-radius:50%;background:#eef0ec;color:#a3aaa5}#hjview .days i.on{background:var(--ac);color:#fff;font-weight:bold}
+#hjview .act{margin-left:auto;display:flex;gap:6px}#hjview .act [data-a=del]{border-color:transparent;color:#a8362a}
+</style>
 <style>#hjview{padding:14px}#hjview .hjf{display:flex;gap:14px;flex-wrap:wrap;align-items:end;margin-bottom:14px}#hjview input:not([type=checkbox]),#hjview select{display:block;font:inherit;padding:7px}
 .hjd{margin-right:12px;font-size:18px}#hjview table,.hjt{border-collapse:collapse;background:#fff}#hjview th,#hjview td{border:1px solid #999;padding:6px 12px}#hjview th{background:#e3ece8}
 .hjw{overflow:auto;max-height:70vh}#dyview .hjt{width:auto}#dyview .hjt th{background:#e3ece8;min-width:90px}#dyview .hjt th.job{background:#e5d8f2}#dyview .hjt td{text-align:center}#dyview .hjt input{width:22px;height:22px}
@@ -900,6 +920,9 @@ body.gymp>#gymprt#gymprt{display:block!important}
 #dyview .hj2t .mv{display:block;white-space:nowrap}#dyview .hj2t .mv button{font-size:11px;padding:1px 6px;margin:2px 2px 0 0}
 #dy-h .dyb{margin:2px 0}#dy-h .dyb button{padding:4px 10px}#dy-h .hint{margin:2px 0}
 body:has(#dyview:not([hidden]) #dy-h:not([hidden])) #guide{display:none}
+#dy-h .dyb button:disabled{opacity:.35;cursor:default}
+#dy-h .hjnote{min-height:1.5em;margin:4px 0;font-weight:bold;color:#8a5200}
+#dyview .hj2t td.mark{box-shadow:inset 0 0 0 4px #f08c00}
 </style>
 <div id="dy-h" hidden></div>
  <div id="dy-v">
@@ -908,11 +931,42 @@ body:has(#dyview:not([hidden]) #dy-h:not([hidden])) #guide{display:none}
 #vc-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}#vc-cal button{font:inherit;min-height:66px;padding:3px;border:1px solid #d5d9d2;border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}#vc-cal button.has{background:#e7dcf5;border-color:#7b45ab}#vc-cal button.now{background:#fff3b0}#vc-cal button.sel{border:3px solid #222}#vc-cal .sun{color:#c0392b}#vc-cal .sat{color:#1f5fa8}#vc-cal small{display:block;font-size:13px;font-weight:bold;color:#5b2d8c}
 #vc-side{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}#vc-side h4{margin:0 0 8px;font-size:18px}.vc-card{border:1px solid #cfdcd5;border-left:6px solid #7b45ab;border-radius:8px;padding:6px 10px;margin-bottom:8px}.vc-card label,#vc-add label{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;margin:4px 0;font-size:13px}.vc-card button{font:inherit;font-size:13px;padding:4px 14px;border:1px solid #c0392b;border-radius:6px;background:#fff;color:#c0392b;cursor:pointer}#vc-add{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}#vc-add button{font:inherit;width:100%;padding:9px;border:0;border-radius:8px;background:var(--ac);color:#fff;cursor:pointer}
 #vc-tip{position:fixed;z-index:60;max-width:300px;background:#1d2b3a;color:#fff;border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.5;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}#vc-tip div+div{border-top:1px solid #4a5a6b;margin-top:4px;padding-top:4px}</style>
+<style>
+#vc-top button.on{background:#1d2b3a;border-color:#1d2b3a;color:#fff;font-weight:bold;font-size:18px;box-shadow:0 0 0 3px #f5b841}
+#vc-month{display:flex;align-items:center;justify-content:space-between;background:var(--ac);color:#fff;border-radius:12px;padding:8px;margin-bottom:8px}
+#vc-month strong{font-size:28px;line-height:1.2}
+#vc-month button{font:inherit;font-weight:bold;padding:8px 14px;border:0;border-radius:8px;background:#fff;color:var(--ac);cursor:pointer}
+#vc-main #vc-side{border:0;border-radius:16px;padding:14px;box-shadow:0 2px 14px rgba(29,43,58,.12)}
+#vc-side #vc-day{font-size:21px;padding-bottom:8px;border-bottom:3px solid #7b45ab}
+#vc-side .vc-card{border:0;border-radius:12px;background:#f4effa;padding:10px;margin-bottom:10px}
+.vc-row{display:flex;gap:6px;align-items:center;margin-bottom:4px}
+#dyview #vc-side .vc-card input{border:1px solid transparent;background:transparent;padding:5px 8px;min-width:0;min-height:0;box-shadow:none}
+#dyview #vc-side .vc-card input:hover{border-color:#b9a3d6}
+#dyview #vc-side .vc-card input:focus{background:#fff;border-color:#7b45ab!important}
+#dyview #vc-side .vc-card .vc-t{width:6.5em;flex:none;background:#7b45ab;color:#fff;font-weight:bold;text-align:center}
+#dyview #vc-side .vc-card .vc-t:focus{color:#222}
+#dyview #vc-side .vc-card .vc-t::placeholder{color:#e6dbf5}
+#dyview #vc-side .vc-card .vc-c{width:8em;flex:none;background:#fff;color:#5b2d8c;font-size:13px}
+#dyview #vc-side .vc-card .vc-r{font-size:18px;font-weight:bold}
+#vc-side .vc-card button{margin-left:auto;flex:none;border:0;background:transparent;color:#a8362a;padding:6px 8px}
+#vc-side .vc-card button:hover{background:#fdecec}
+.vc-who{display:flex;align-items:center;gap:4px}
+#vc-side #vc-add{border:0;background:#f3f6f4;border-radius:12px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#vc-add>b,#vc-add .full,#vc-add button{grid-column:1/-1}
+#vc-side #vc-add label{display:block;margin:0;font-size:12px;color:var(--mut)}
+#dyview #vc-add input{display:block;margin-top:2px;padding:8px;background:#fff;border:1px solid #cfdcd5;box-shadow:none}
+#vc-side #vc-add .chips{display:flex;flex-wrap:wrap;gap:4px}
+#vc-side #vc-add .chips button{width:auto;padding:5px 11px;border:1px solid #cfdcd5;border-radius:99px;background:#fff;color:var(--ink);font-size:13px}
+#vc-side #vc-add .chips button.on{background:#7b45ab;border-color:#7b45ab;color:#fff}
+#vc-side #vc-add #dy-vadd{font-weight:bold;font-size:16px;padding:11px}
+</style>
 <div id="vc-top"></div>
-<div id="vc-main"><div id="vc-cal"></div><div id="vc-side"><h4 id="vc-day"></h4><div id="dy-vl"></div>
-<div id="vc-add"><b>この日に追加</b>
-<label>時間<input id="dy-vt" placeholder="例 14:00"></label><label>分類<input id="dy-vc" list="dy-cats"></label><label>来校理由<input id="dy-vr"></label><label>来校者<input id="dy-vw"></label>
-<button id="dy-vadd" type="button">追加</button></div></div></div>
+<div id="vc-main"><div><div id="vc-month"></div><div id="vc-cal"></div></div><div id="vc-side"><h4 id="vc-day"></h4><div id="dy-vl"></div>
+<div id="vc-add"><b>＋ この日に追加</b>
+<label>時間<input id="dy-vt" placeholder="例 14:00"></label><label>分類<input id="dy-vc" list="dy-cats"></label>
+<div class="chips full"><button type="button" data-cat="修繕">修繕</button><button type="button" data-cat="点検">点検</button><button type="button" data-cat="工事">工事</button><button type="button" data-cat="講師">講師</button><button type="button" data-cat="打合せ">打合せ</button><button type="button" data-cat="環境整備">環境整備</button></div>
+<label class="full">来校理由<input id="dy-vr"></label><label class="full">来校者<input id="dy-vw"></label>
+<button id="dy-vadd" type="button">この内容で追加</button></div></div></div>
 <div id="vc-tip" hidden></div>
 <datalist id="dy-cats"><option>修繕<option>点検<option>工事<option>講師<option>打合せ<option>環境整備</datalist>
 <details style="margin-top:14px"><summary>スプレッドシートの「来校予定管理」をまとめて貼り付ける</summary><p class="hint">シートの行（A列の8桁の日付〜来校者まで）をコピーして貼ってください。同じ内容は重複しません。</p><textarea id="dy-paste" rows="4"></textarea><div class="dyb"><button id="dy-pgo">取り込む</button></div></details></div>
@@ -3968,16 +4022,34 @@ function hjOn(t,ds,holi=hjHoli(ds)){const v=((HJC[ds.slice(0,7)]||{})[t.id]||{})
 function hjToday(ds){const h=hjHoli(ds),L=hjGroups().flat().filter(t=>hjOn(t,ds,h));return L.length?`<ul class="evs">${L.map(t=>`<li><span class="eb">${esc(t.job)}</span> <b>${esc(t.name)}</b></li>`).join("")}</ul>`:'<div class="e-none">本日の来校はありません。</div>'}
 function hjForm(){
  const v=$("#hjview"),t=HJ[hjId]||{},jobs=[...new Set(["非常勤講師","ALT","スクールカウンセラー","支援員",...Object.values(HJ).map(x=>x&&x.job).filter(Boolean)])];
- v.innerHTML=`<h3>👩‍🏫 非常勤講師の登録</h3><div class="hjf">
- <label>職<input id="hj-job" list="hj-jobs" value="${esc(t.job||"")}"></label><datalist id="hj-jobs">${jobs.map(j=>`<option value="${esc(j)}">`).join("")}</datalist>
- <label>名前<input id="hj-name" value="${esc(t.name||"")}"></label>
- <label>給食<select id="hj-lunch"><option value="">なし</option><option value="1"${t.lunch?" selected":""}>あり</option></select></label>
- <div>来校する曜日<div>${[1,2,3,4,5].map(i=>`<label class="hjd"><input type="checkbox" value="${i}"${String(t.days||"").includes(i)?" checked":""}>${HJW[i]}</label>`).join("")}</div></div>
- <button class="hbtn" data-a="save">${hjId?"直して保存":"登録する"}</button>${hjId?'<button class="hbtn" data-a="new">やめる</button>':""}</div>
- <table><tr><th>職</th><th>名前</th><th>給食</th><th>曜日</th><th></th></tr>${hjGroups().flat().map(x=>`<tr data-id="${esc(x.id)}"><td>${esc(x.job)}</td><td>${esc(x.name)}</td><td>${x.lunch?"あり":"なし"}</td><td>${[...String(x.days||"")].map(i=>HJW[i]).join("・")}</td><td><button class="hbtn" data-a="edit">直す</button> <button class="hbtn" data-a="del">削除</button></td></tr>`).join("")}</table>
- <p class="hint">来校の一覧は「管理職メニュー」の「非常勤の出勤予定表」で見られます。</p>`;
+ const L=hjGroups().flat();
+ v.innerHTML=`<div class="hjx"><h3>👩‍🏫 非常勤講師の登録</h3>
+ <div class="hjf${hjId?" edit":""}"><h4>${hjId?`✏️ ${esc(t.name||"")}さんの内容を直す`:"＋ 新しく登録する"}</h4>
+ <label class="hjl" for="hj-name">名前</label><input id="hj-name" placeholder="例 山田" autocomplete="off" value="${esc(t.name||"")}">
+ <label class="hjl" for="hj-job">職（ボタンを押すか、直接入力）</label><div class="hjchips">${jobs.map(j=>`<button type="button" data-job="${esc(j)}" class="${j===t.job?"on":""}">${esc(j)}</button>`).join("")}</div><input id="hj-job" placeholder="ほかの職はここに入力" autocomplete="off" value="${esc(t.job||"")}">
+ <span class="hjl">来校する曜日</span><div class="hjchips">${[1,2,3,4,5].map(i=>`<label class="hjd"><input type="checkbox" value="${i}"${String(t.days||"").includes(i)?" checked":""}><span>${HJW[i]}</span></label>`).join("")}</div>
+ <span class="hjl">給食</span><div class="hjchips"><label class="hjd"><input type="checkbox" id="hj-lunch"${t.lunch?" checked":""}><span>給食を食べる</span></label></div>
+ <div class="hjgo"><button type="button" class="main" data-a="save">${hjId?"直して保存":"登録する"}</button>${hjId?'<button type="button" data-a="new">やめる</button>':""}</div></div>
+ <h4>登録されている先生（${L.length}人）</h4><div class="hjlist">${L.map(x=>`<div class="hjc" data-id="${esc(x.id)}"><div class="who"><b>${esc(x.name)}</b><em>${esc(x.job)}</em></div><div class="days">${[1,2,3,4,5].map(i=>`<i class="${String(x.days||"").includes(i)?"on":""}">${HJW[i]}</i>`).join("")}</div><div>${x.lunch?"🍱 給食あり":"給食なし"}</div><div class="act"><button type="button" data-a="edit">直す</button><button type="button" data-a="del">削除</button></div></div>`).join("")||'<p class="hint">まだ登録がありません。上の欄から登録してください。</p>'}</div>
+ <p class="hint">来校の一覧は「管理職メニュー」の「非常勤の出勤予定表」で見られます。</p></div>`;
 }
+
 let hjSort=false,hjWe=false;
+const hjUndo=[],hjRedo=[];let hjMark=null,hjNote="",hjBusy=false;
+const hjText=(h,on)=>`${+h.ds.slice(5,7)}月${+h.ds.slice(8)}日 ${(HJ[h.id]||{}).name||""}さんの○を${on?"つけました":"消しました"}`;
+async function hjSet(id,ds,on){
+  const mm=ds.slice(0,7),dd="d"+ds.slice(8),val=on===hjDef(HJ[id],ds,hjHoli(ds))?null:on;
+  await rawSet(`${ROOT}/hj/c/${mm}/${id}/${dd}`,val);
+  const o=((HJC[mm]=HJC[mm]||{})[id]=HJC[mm][id]||{});if(val===null)delete o[dd];else o[dd]=val;
+}
+async function hjStep(back){
+  const from=back?hjUndo:hjRedo,to=back?hjRedo:hjUndo,h=from[from.length-1];if(!h||hjBusy)return;
+  if(!HJ[h.id]){from.pop();return hjList()}
+  const on=back?!h.on:h.on;hjBusy=true;hjM=h.ds.slice(0,7);hjMark=h;hjNote=(back?"戻しました：":"進みました：")+hjText(h,on);
+  try{await hjSet(h.id,h.ds,on);from.pop();to.push(h)}catch(x){hjNote="";toast("保存できませんでした")}
+  hjBusy=false;hjList();
+  const c=$("#dy-h td.mark");if(c)c.scrollIntoView({block:"nearest",inline:"center"});
+}
 function hjList(){
  const el=$("#dy-h");if(!hjM)hjM=eYmd(new Date()).slice(0,7);const [y,m]=hjM.split("-").map(Number),G=hjGroups(),A=G.flat(),today=eYmd(new Date());
  const old=el.querySelector(".hj2w"),left=old?old.scrollLeft:0,sum=A.map(()=>0);
@@ -3986,31 +4058,36 @@ function hjList(){
   if((w===0||w===6)&&!hjWe&&!on.some(v=>v))continue;
   days.push({d,ds,w,on,cls:[w===0||h?"sun":w===6?"sat":"",w===1?"mon":"",ds===today?"now":""].filter(Boolean).join(" ")})}
  const mv=(a,x,label)=>`<span class="mv">${label}<button data-a="${a}" data-v="${x}" data-s="-1">▲</button><button data-a="${a}" data-v="${x}" data-s="1">▼</button></span>`;
- let i=0;const rows=G.map((g,gi)=>g.map((t,k)=>{const n=i++;return `<tr class="${k===0&&gi?"gs1":""}"><th class="nm"><b>${esc(t.name)}</b><small>${esc(t.job)}・給食${t.lunch?"あり":"なし"}</small>${hjSort?`<div>${mv("t",esc(t.id),"人")}${k===0?mv("g",gi,"職"):""}</div>`:""}</th><td class="cnt">${sum[n]}</td>${days.map(x=>`<td class="${x.cls}"><label><input type="checkbox" data-id="${esc(t.id)}" data-d="${x.ds}" aria-label="${x.d}日 ${esc(t.name)}"${x.on[n]?" checked":""}><span></span></label></td>`).join("")}</tr>`}).join("")).join("");
- el.innerHTML=`<div class="dyb"><button data-a="m" data-s="-1">◀ 前の月</button><b class="hjm">${y}年${m}月</b><button data-a="m" data-s="1">次の月 ▶</button><button data-a="we">${hjWe?"土日をかくす":"土日も出す"}</button><button data-a="sort">${hjSort?"並べ替えを終わる":"並べ替え"}</button></div>${A.length?`<p class="hint">マスを押すと「○（出勤）」が入ったり消えたりします。</p><div class="hj2w"><table class="hj2t" style="min-width:${170+days.length*32}px"><thead><tr><th class="nm">名前</th><th class="cnt">回数</th>${days.map(x=>`<th class="${x.cls}">${x.d}<small>${HJW[x.w]}</small></th>`).join("")}</tr></thead><tbody>${rows}</tbody><tfoot><tr><th class="nm">給食の数</th><td class="cnt"></td>${days.map(x=>`<td class="${x.cls}">${A.filter((t,n)=>x.on[n]&&t.lunch).length||""}</td>`).join("")}</tr></tfoot></table></div>`:'<p class="hint">「管理職メニュー」の「非常勤講師の登録」で、先生を登録してください。</p>'}`;
+ let i=0;const rows=G.map((g,gi)=>g.map((t,k)=>{const n=i++;return `<tr class="${k===0&&gi?"gs1":""}"><th class="nm"><b>${esc(t.name)}</b><small>${esc(t.job)}・給食${t.lunch?"あり":"なし"}</small>${hjSort?`<div>${mv("t",esc(t.id),"人")}${k===0?mv("g",gi,"職"):""}</div>`:""}</th><td class="cnt">${sum[n]}</td>${days.map(x=>`<td class="${x.cls}${hjMark&&hjMark.id===t.id&&hjMark.ds===x.ds?" mark":""}"><label><input type="checkbox" data-id="${esc(t.id)}" data-d="${x.ds}" aria-label="${x.d}日 ${esc(t.name)}"${x.on[n]?" checked":""}><span></span></label></td>`).join("")}</tr>`}).join("")).join("");
+ el.innerHTML=`<div class="dyb"><button data-a="m" data-s="-1">◀ 前の月</button><b class="hjm">${y}年${m}月</b><button data-a="m" data-s="1">次の月 ▶</button><button data-a="we">${hjWe?"土日をかくす":"土日も出す"}</button><button data-a="sort">${hjSort?"並べ替えを終わる":"並べ替え"}</button><button data-a="undo"${hjUndo.length?"":" disabled"}>↶ 戻る</button><button data-a="redo"${hjRedo.length?"":" disabled"}>↷ 進む</button></div><p class="hjnote" role="status">${esc(hjNote)}</p>${A.length?`<p class="hint">マスを押すと「○（出勤）」が入ったり消えたりします。</p><div class="hj2w"><table class="hj2t" style="min-width:${170+days.length*32}px"><thead><tr><th class="nm">名前</th><th class="cnt">回数</th>${days.map(x=>`<th class="${x.cls}">${x.d}<small>${HJW[x.w]}</small></th>`).join("")}</tr></thead><tbody>${rows}</tbody><tfoot><tr><th class="nm">給食の数</th><td class="cnt"></td>${days.map(x=>`<td class="${x.cls}">${A.filter((t,n)=>x.on[n]&&t.lunch).length||""}</td>`).join("")}</tr></tfoot></table></div>`:'<p class="hint">「管理職メニュー」の「非常勤講師の登録」で、先生を登録してください。</p>'}`;
  const box=el.querySelector(".hj2w");if(box){box.scrollLeft=left}
 }
 function hjRedraw(){try{if(tab==="hj"&&!$("#hjview").contains(document.activeElement))hjForm();if(tab==="dy"&&dyMode==="h")hjList();if(EMBED&&EMB_READY)embRender()}catch(e){console.warn(e)}}
 dbOn(`${ROOT}/hj`,v=>{HJ=(v&&v.t)||{};HJC=(v&&v.c)||{};hjRedraw()});
-$("#hjview").onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,id=(b.closest("tr[data-id]")||{dataset:{}}).dataset.id;
+$("#hjview").addEventListener("click",e=>{const b=e.target.closest("[data-job]");if(!b)return;$("#hj-job").value=b.dataset.job;hjChips()});
+$("#hjview").addEventListener("input",e=>{if(e.target.id==="hj-job")hjChips()});
+$("#hjview").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229&&(e.target.id==="hj-name"||e.target.id==="hj-job")){e.preventDefault();$('#hjview [data-a="save"]').click()}});
+function hjChips(){document.querySelectorAll("#hjview [data-job]").forEach(x=>x.classList.toggle("on",x.dataset.job===$("#hj-job").value.trim()))}
+$("#hjview").onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,id=(b.closest("[data-id]")||{dataset:{}}).dataset.id;
  try{
  if(a==="new"){hjId=null;hjForm()}
  else if(a==="edit"){hjId=id;hjForm();scrollTo(0,0)}
  else if(a==="del"){if(!confirm(`${HJ[id].name}さんの登録を削除しますか？`))return;await rawSet(`${ROOT}/hj/t/${id}`,null);delete HJ[id];if(hjId===id)hjId=null;hjForm()}
  else{const job=$("#hj-job").value.trim(),name=$("#hj-name").value.trim();if(!job||!name){toast("職と名前を入れてください");return}
-  const k=hjId||"h"+Date.now().toString(36),rec={job,name,lunch:!!$("#hj-lunch").value,days:[...document.querySelectorAll(".hjd input:checked")].map(x=>x.value).join(""),ord:(HJ[k]||{}).ord||Date.now()};
+  const k=hjId||"h"+Date.now().toString(36),rec={job,name,lunch:$("#hj-lunch").checked,days:[...document.querySelectorAll(".hjd input[value]:checked:not(#hj-lunch)")].map(x=>x.value).join(""),ord:(HJ[k]||{}).ord||Date.now()};
   await rawSet(`${ROOT}/hj/t/${k}`,rec);HJ[k]=rec;hjId=null;hjForm();toast("登録しました")}
  }catch(x){toast("保存できませんでした："+(x&&x.message||x))}};
 $("#dy-h").onclick=async e=>{const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a,s=+b.dataset.s;
- if(a==="we"){hjWe=!hjWe;return hjList()}
+  if(a==="undo"||a==="redo")return hjStep(a==="undo");
+  if(a==="we"){hjWe=!hjWe;return hjList()}
  if(a==="sort"){hjSort=!hjSort;return hjList()}
  if(a==="m"){const [y,m]=hjM.split("-").map(Number),n=new Date(y,m-1+s,1);hjM=`${n.getFullYear()}-${pad(n.getMonth()+1)}`;return hjList()}
  const G=hjGroups(),L=a==="g"?G:G.find(g=>g.some(t=>t.id===b.dataset.v)),i=a==="g"?+b.dataset.v:L.findIndex(t=>t.id===b.dataset.v),j=i+s;
  if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];
  try{let n=0;for(const t of G.flat()){const {id,...r}=t;r.ord=++n;await rawSet(`${ROOT}/hj/t/${id}`,r);HJ[id]=r}hjList()}catch(x){toast("並べ替えできませんでした")}};
-$("#dy-h").onchange=async e=>{const c=e.target.closest("input[data-d]");if(!c)return;const {id,d:ds}=c.dataset,mm=ds.slice(0,7),dd="d"+ds.slice(8);
- const val=c.checked===hjDef(HJ[id],ds,hjHoli(ds))?null:c.checked;
- try{await rawSet(`${ROOT}/hj/c/${mm}/${id}/${dd}`,val);const o=((HJC[mm]=HJC[mm]||{})[id]=HJC[mm][id]||{});if(val===null)delete o[dd];else o[dd]=val;hjList()}catch(x){c.checked=!c.checked;toast("保存できませんでした")}};
+$("#dy-h").onchange=async e=>{const c=e.target.closest("input[data-d]");if(!c)return;
+  const h={id:c.dataset.id,ds:c.dataset.d,on:c.checked};hjMark=h;hjNote="いま変えたところ："+hjText(h,h.on);
+  try{await hjSet(h.id,h.ds,h.on);hjUndo.push(h);hjRedo.length=0;hjList()}catch(x){c.checked=!c.checked;hjNote="";toast("保存できませんでした")}};
 /* 来校予定：月のカレンダー。日にマウスを置くと来る人、押すと右に詳しい内容 */
 const vcLine=v=>`${esc(v.t||"時間未定")}　<b>${esc(v.w||"（来校者 未入力）")}</b><br>${v.c?esc(v.c)+"：":""}${esc(v.r||"")}`;
 function dyRenderV(){
@@ -4018,18 +4095,22 @@ function dyRenderV(){
  const y=+dyDate.slice(0,4),m=+dyDate.slice(5,7),fy=m>=4?y:y-1,today=eYmd(new Date()),all=Object.values(VIS).filter(v=>v&&v.date);
  $("#vc-top").innerHTML=`<button type="button" data-go="${y-1}-${pad(m)}-01" aria-label="前の年度">◀</button><b>${fy}年度</b><button type="button" data-go="${y+1}-${pad(m)}-01" aria-label="次の年度">▶</button>`
   +[4,5,6,7,8,9,10,11,12,1,2,3].map(n=>{const pre=`${n>=4?fy:fy+1}-${pad(n)}`,c=all.filter(v=>v.date.startsWith(pre)).length;return `<button type="button" data-go="${pre}-01" class="${n===m?"on":""}">${n}月${c?`<span class="n">${c}</span>`:""}</button>`}).join("")+`<button type="button" data-go="${today}">今日</button>`;
- let h=[..."日月火水木金土"].map(w=>`<div>${w}</div>`).join("")+"<div></div>".repeat(new Date(y,m-1,1).getDay());
+  $("#vc-month").innerHTML=`<button type="button" data-go="${eYmd(new Date(y,m-2,1))}">◀ 前の月</button><strong>${y}年${m}月</strong><button type="button" data-go="${eYmd(new Date(y,m,1))}">次の月 ▶</button>`;
+  let h=[..."日月火水木金土"].map(w=>`<div>${w}</div>`).join("")+"<div></div>".repeat(new Date(y,m-1,1).getDay());
  for(let d=1,n=new Date(y,m,0).getDate();d<=n;d++){const k=`${y}-${pad(m)}-${pad(d)}`,L=dyVis(k),w=new Date(y,m-1,d).getDay();
   h+=`<button type="button" data-day="${k}" class="${[L.length?"has":"",k===today?"now":"",k===dyDate?"sel":""].join(" ")}"><span class="${w===0?"sun":w===6?"sat":""}">${d}</span><small>${L.length?"🚪"+L.length+"件":"&nbsp;"}</small></button>`}
  $("#vc-cal").innerHTML=h;$("#vc-tip").hidden=true;
  $("#vc-day").textContent=`${m}月${+dyDate.slice(8)}日（${"日月火水木金土"[new Date(y,m-1,+dyDate.slice(8)).getDay()]}）の来校予定`;
  /* 右の欄に入力している最中は、書き直さない */
  if(document.activeElement&&document.activeElement.matches("#dy-vl input")&&$("#dy-vl").dataset.shown===dyDate)return;
- const f=(v,k,label)=>`<label>${label}<input data-vid="${esc(v.id)}" data-k="${k}" value="${esc(v[k]||"")}"${k==="c"?' list="dy-cats"':""}></label>`;
- $("#dy-vl").dataset.shown=dyDate;
- $("#dy-vl").innerHTML=dyVis(dyDate).map(v=>`<div class="vc-card">${f(v,"t","時間")}${f(v,"w","来校者")}${f(v,"r","来校理由")}${f(v,"c","分類")}<button type="button" data-vdel="${esc(v.id)}">削除</button></div>`).join("")||'<p class="hint">この日の来校予定は、まだありません。</p>';
+  const f=(v,k,label,ph)=>`<input class="vc-${k}" aria-label="${label}" placeholder="${ph}" data-vid="${esc(v.id)}" data-k="${k}" value="${esc(v[k]||"")}"${k==="c"?' list="dy-cats"':""}>`;
+  $("#dy-vl").dataset.shown=dyDate;
+  $("#dy-vl").innerHTML=dyVis(dyDate).map(v=>`<div class="vc-card"><div class="vc-row">${f(v,"t","時間","時間")}${f(v,"c","分類","分類")}<button type="button" data-vdel="${esc(v.id)}">削除</button></div>${f(v,"r","来校理由","来校理由を入力")}<div class="vc-who">👤${f(v,"w","来校者","来校者を入力")}</div></div>`).join("")||'<p class="hint">この日の来校予定は、まだありません。</p>';
 }
-$("#vc-top").onclick=e=>{const b=e.target.closest("[data-go]");if(b){dyDate=b.dataset.go;dyRenderV()}};
+$("#vc-add").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b)$("#dy-vc").value=$("#dy-vc").value===b.dataset.cat?"":b.dataset.cat;vcChips()});
+$("#dy-vc").addEventListener("input",()=>vcChips());
+function vcChips(){document.querySelectorAll("#vc-add [data-cat]").forEach(x=>x.classList.toggle("on",x.dataset.cat===$("#dy-vc").value))}
+$("#vc-month").onclick=$("#vc-top").onclick=e=>{const b=e.target.closest("[data-go]");if(b){dyDate=b.dataset.go;dyRenderV()}};
 $("#vc-cal").onclick=e=>{const b=e.target.closest("[data-day]");if(b){dyDate=b.dataset.day;dyRenderV()}};
 const vcTip=e=>{const b=e.target.closest("[data-day]"),tip=$("#vc-tip"),L=b?dyVis(b.dataset.day):[];
  if(!L.length){tip.hidden=true;return}
@@ -4106,7 +4187,7 @@ function dyPrint(){
 $("#dy-m-v").onclick=()=>{dyMode="v";dyRender()};$("#dy-m-d").onclick=()=>{dyMode="d";dyRender()};
  $("#dy-vadd").onclick=async()=>{const r=$("#dy-vr").value.trim(),w=$("#dy-vw").value.trim();if(!r&&!w){toast("来校理由か来校者を入れてください");return}
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  try{await rawSet(`${ROOT}/visitors/${id}`,{date:dyDate,t:$("#dy-vt").value.trim(),c:$("#dy-vc").value.trim(),r,w,at:Date.now()});["#dy-vt","#dy-vc","#dy-vr","#dy-vw"].forEach(i=>$(i).value="");toast("来校予定を入れました")}catch(e){toast("入れられませんでした："+(e&&e.message||e))}};
+  try{await rawSet(`${ROOT}/visitors/${id}`,{date:dyDate,t:$("#dy-vt").value.trim(),c:$("#dy-vc").value.trim(),r,w,at:Date.now()});["#dy-vt","#dy-vc","#dy-vr","#dy-vw"].forEach(i=>$(i).value="");vcChips();toast("来校予定を入れました")}catch(e){toast("入れられませんでした："+(e&&e.message||e))}};
  $("#dy-vl").onchange=async e=>{const i=e.target.closest("[data-vid]");if(!i)return;const id=i.dataset.vid;try{await rawSet(`${ROOT}/visitors/${id}`,{...VIS[id],[i.dataset.k]:i.value.trim()})}catch(x){toast("直せませんでした")}};
  $("#dy-vl").onclick=async e=>{const b=e.target.closest("[data-vdel]");if(!b||!confirm("この来校予定を削除しますか？"))return;try{await rawSet(`${ROOT}/visitors/${b.dataset.vdel}`,null)}catch(x){toast("削除できませんでした")}};
  $("#dy-pgo").onclick=async()=>{const u={};let n=0;$("#dy-paste").value.split("\n").forEach(l=>{const c=l.split("\t"),m=String(c[0]||"").trim().match(/^(\d{4})(\d{2})(\d{2})$/);if(!m)return;
