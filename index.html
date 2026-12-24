@@ -885,12 +885,19 @@ body.gymp>#gymprt#gymprt{display:block!important}
  <div id="dyview" hidden>
  <style>#dyview table{border-collapse:collapse;width:100%;margin:4px 0}#dyview td,#dyview th{border:1px solid #bbb;padding:3px;font-size:14px}#dyview input,#dyview textarea{font:inherit;font-size:14px;width:100%;box-sizing:border-box;padding:4px}#dyview .dyb button{font:inherit;padding:7px 12px;margin:2px;border:1px solid var(--ac);border-radius:8px;background:#fff;color:var(--ac);cursor:pointer}#dyview .dyb button.on,#dyview .dyb button.pri{background:var(--ac);color:#fff}#dyview .dyb input{width:auto}#dyview h4{margin:14px 0 2px}</style>
  <div class="dyb"><button id="dy-m-v" class="on" hidden>🚪 来校予定</button><button id="dy-m-d" hidden>📓 学校日誌</button><button id="dy-m-h" hidden>👩‍🏫 非常勤の来校一覧</button><span id="dy-nav">　日付 <input type="date" id="dy-d"><button id="dy-prev">◀ 前の日</button><button id="dy-today">今日</button><button id="dy-next">次の日 ▶</button></span></div>
- <style>.hj2w{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;overflow-x:auto}
-#dyview .hj2t{width:auto;margin:0;border-collapse:separate;border-spacing:0;background:#fff;border-top:1px solid #9fb3a9;border-left:1px solid #9fb3a9}
-#dyview .hj2t th,#dyview .hj2t td{border:0;border-right:1px solid #cfdcd5;border-bottom:1px solid #cfdcd5;padding:1px 3px;font-size:13px;line-height:1.25;text-align:center;background:#fff}
-#dyview .hj2t thead th{background:#e3ece8;min-width:62px}#dyview .hj2t thead th.job{background:#e5d8f2}#dyview .hj2t small{display:block;font-weight:normal;font-size:11px}
-#dyview .hj2t tbody th{white-space:nowrap}#dyview .hj2t tbody th small{display:inline}#dyview .hj2t tr.sun>*{background:#fde4e4}#dyview .hj2t tr.sat>*{background:#e3eeff}#dyview .hj2t tr.mon>*{border-top:2px solid #6f8f82}#dyview .hj2t tbody tr.now>*{background:#fff3b0}
-#dyview .hj2t label{display:block;position:relative;cursor:pointer;margin:0}#dyview .hj2t input{position:absolute;opacity:0;width:1px;height:1px;padding:0}#dyview .hj2t label span{display:block;height:20px;line-height:20px;border-radius:4px;font-weight:bold}#dyview .hj2t label:hover span{box-shadow:inset 0 0 0 2px #2f6f5e}#dyview .hj2t input:checked+span{background:#2f6f5e;color:#fff}#dyview .hj2t input:checked+span::after{content:"○ 出勤"}#dyview .hj2t input:focus-visible+span{outline:3px solid #222}
+ <style>.hj2w{overflow:auto;max-width:100%}
+#dyview .hj2t{table-layout:fixed;width:100%;margin:0;border-collapse:separate;border-spacing:0;background:#fff;border-top:1px solid #9fb3a9;border-left:1px solid #9fb3a9}
+#dyview .hj2t th,#dyview .hj2t td{border:0;border-right:1px solid #cfdcd5;border-bottom:1px solid #cfdcd5;padding:1px;text-align:center;background:#fff;font-size:14px;line-height:1.2;overflow:hidden}
+#dyview .hj2t thead th{background:#e3ece8;padding:3px 0}#dyview .hj2t small{display:block;font-weight:normal;font-size:11px}
+#dyview .hj2t .nm{width:132px;text-align:left;padding:2px 6px;position:sticky;left:0;z-index:2}#dyview .hj2t .nm b{font-size:15px}#dyview .hj2t .nm small{color:#5b4a78}
+#dyview .hj2t .cnt{width:38px;font-weight:bold}
+#dyview .hj2t tbody tr:nth-child(even)>*{background:#f3f6f4}
+#dyview .hj2t tr>.sun{background:#fde4e4!important}#dyview .hj2t tr>.sat{background:#e3eeff!important}#dyview .hj2t tr>.now{background:#fff3b0!important}
+#dyview .hj2t tr>.mon{border-left:2px solid #6f8f82}
+#dyview .hj2t tbody tr.gs1>*{border-top:2px solid #8a78ab}
+#dyview .hj2t tfoot th,#dyview .hj2t tfoot td{background:#e3ece8;font-weight:bold;height:26px}
+#dyview .hj2t label{display:block;position:relative;cursor:pointer;margin:0}#dyview .hj2t input{position:absolute;opacity:0;width:1px;height:1px;padding:0}#dyview .hj2t label span{display:block;height:30px;line-height:30px;border-radius:5px;font-weight:bold;font-size:18px}#dyview .hj2t label:hover span{box-shadow:inset 0 0 0 2px #2f6f5e}#dyview .hj2t input:checked+span{background:#2f6f5e;color:#fff}#dyview .hj2t input:checked+span::after{content:"○"}#dyview .hj2t input:focus-visible+span{outline:3px solid #222}
+#dyview .hj2t .mv{display:block;white-space:nowrap}#dyview .hj2t .mv button{font-size:11px;padding:1px 6px;margin:2px 2px 0 0}
 #dy-h .dyb{margin:2px 0}#dy-h .dyb button{padding:4px 10px}#dy-h .hint{margin:2px 0}
 body:has(#dyview:not([hidden]) #dy-h:not([hidden])) #guide{display:none}
 </style>
@@ -3939,12 +3946,13 @@ let hjSort=false,hjWe=false;
 function hjList(){
  const el=$("#dy-h");if(!hjM)hjM=eYmd(new Date()).slice(0,7);const [y,m]=hjM.split("-").map(Number),G=hjGroups(),A=G.flat(),today=eYmd(new Date());
  const old=el.querySelector(".hj2w"),left=old?old.scrollLeft:0,sum=A.map(()=>0);
- const parts=["","",""];for(let d=1,n=new Date(y,m,0).getDate();d<=n;d++){const ds=`${hjM}-${pad(d)}`,w=new Date(y,m-1,d).getDay(),h=hjHoli(ds),on=A.map(t=>hjOn(t,ds,h)),off=w===0||w===6||h;
+ const days=[];for(let d=1,n=new Date(y,m,0).getDate();d<=n;d++){const ds=`${hjM}-${pad(d)}`,w=new Date(y,m-1,d).getDay(),h=hjHoli(ds),on=A.map(t=>hjOn(t,ds,h)),off=w===0||w===6||h;
   on.forEach((v,i)=>{if(v)sum[i]++});
   if(off&&!hjWe&&!on.some(v=>v))continue;
-  parts[Math.min(2,Math.floor((d-1)/10))]+=`<tr class="${w===0||h?"sun":w===6?"sat":""}${ds===today?" now":""}${w===1?" mon":""}"><th>${d}<small>（${HJW[w]}）</small></th>${A.map((t,i)=>`<td><label><input type="checkbox" data-id="${esc(t.id)}" data-d="${ds}" aria-label="${d}日 ${esc(t.name)}"${on[i]?" checked":""}><span></span></label></td>`).join("")}<td class="num">${A.filter((t,i)=>on[i]&&t.lunch).length||""}</td></tr>`}
- const mv=(a,x)=>hjSort?`<div><button data-a="${a}" data-v="${x}" data-s="-1">◀</button><button data-a="${a}" data-v="${x}" data-s="1">▶</button></div>`:"";
- el.innerHTML=`<div class="dyb"><button data-a="m" data-s="-1">◀ 前の月</button><b class="hjm">${y}年${m}月</b><button data-a="m" data-s="1">次の月 ▶</button><button data-a="we">${hjWe?"土日祝をかくす":"土日祝も出す"}</button><button data-a="sort">${hjSort?"並べ替えを終わる":"並べ替え"}</button></div>${A.length?`<p class="hint">マスを押すと「出勤」が入ったり消えたりします。</p><div class="hj2w">${parts.map(rows=>rows&&`<table class="hj2t"><thead><tr><th rowspan="2">日</th>${G.map((g,i)=>`<th colspan="${g.length}" class="job">${esc(g[0].job)}${mv("g",i)}</th>`).join("")}<th rowspan="2">給食</th></tr><tr>${A.map((t,i)=>`<th>${esc(t.name)}<small>${t.lunch?"給食あり":"給食なし"}・${sum[i]}回</small>${mv("t",esc(t.id))}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`).join("")}</div>`:'<p class="hint">「管理職メニュー」の「非常勤講師の登録」で、先生を登録してください。</p>'}`;
+  days.push({d,ds,w,on,cls:[w===0||h?"sun":w===6?"sat":"",w===1?"mon":"",ds===today?"now":""].filter(Boolean).join(" ")})}
+ const mv=(a,x,label)=>`<span class="mv">${label}<button data-a="${a}" data-v="${x}" data-s="-1">▲</button><button data-a="${a}" data-v="${x}" data-s="1">▼</button></span>`;
+ let i=0;const rows=G.map((g,gi)=>g.map((t,k)=>{const n=i++;return `<tr class="${k===0&&gi?"gs1":""}"><th class="nm"><b>${esc(t.name)}</b><small>${esc(t.job)}・給食${t.lunch?"あり":"なし"}</small>${hjSort?`<div>${mv("t",esc(t.id),"人")}${k===0?mv("g",gi,"職"):""}</div>`:""}</th><td class="cnt">${sum[n]}</td>${days.map(x=>`<td class="${x.cls}"><label><input type="checkbox" data-id="${esc(t.id)}" data-d="${x.ds}" aria-label="${x.d}日 ${esc(t.name)}"${x.on[n]?" checked":""}><span></span></label></td>`).join("")}</tr>`}).join("")).join("");
+ el.innerHTML=`<div class="dyb"><button data-a="m" data-s="-1">◀ 前の月</button><b class="hjm">${y}年${m}月</b><button data-a="m" data-s="1">次の月 ▶</button><button data-a="we">${hjWe?"土日祝をかくす":"土日祝も出す"}</button><button data-a="sort">${hjSort?"並べ替えを終わる":"並べ替え"}</button></div>${A.length?`<p class="hint">マスを押すと「○（出勤）」が入ったり消えたりします。</p><div class="hj2w"><table class="hj2t" style="min-width:${170+days.length*32}px"><thead><tr><th class="nm">名前</th><th class="cnt">回数</th>${days.map(x=>`<th class="${x.cls}">${x.d}<small>${HJW[x.w]}</small></th>`).join("")}</tr></thead><tbody>${rows}</tbody><tfoot><tr><th class="nm">給食の数</th><td class="cnt"></td>${days.map(x=>`<td class="${x.cls}">${A.filter((t,n)=>x.on[n]&&t.lunch).length||""}</td>`).join("")}</tr></tfoot></table></div>`:'<p class="hint">「管理職メニュー」の「非常勤講師の登録」で、先生を登録してください。</p>'}`;
  const box=el.querySelector(".hj2w");if(box){box.scrollLeft=left}
 }
 function hjRedraw(){try{if(tab==="hj"&&!$("#hjview").contains(document.activeElement))hjForm();if(tab==="dy"&&dyMode==="h")hjList();if(EMBED&&EMB_READY)embRender()}catch(e){console.warn(e)}}
