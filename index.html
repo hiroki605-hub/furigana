@@ -2572,11 +2572,32 @@ const rqPending=()=>rqList().filter(r=>["ev","tk","tr","kyu"].some(k=>inbWait(r,
 let rqMode="ev";
 /* 学校にある場所（増やす・減らすときはこの一覧を直す） */
 const PLACES=["体育館","運動場","音楽室","図工室","理科室","家庭科室","技術室","コンピュータ室","図書室","視聴覚室","多目的室","ランチルーム","会議室","職員室","校長室","保健室","相談室","各教室","中庭","プール","校外"];
-$("#rq-w").innerHTML='<option value="">選んでください（なければそのまま）</option>'+PLACES.map(p=>`<option>${p}</option>`).join("")+'<option value="*">その他（自分で入力）</option>';
+/* 使った場所は全員共通で記録し、新しく使ったものほど上に出す（端末にも控える） */
+const PLP=ROOT+"/places";
+let plShared={},plOff=null;
+function plUsed(){
+ let mine={};try{mine=JSON.parse(localStorage.getItem("rqPlaces")||"{}")}catch(e){}
+ const at={};[...Object.values(plShared),...Object.values(mine)].forEach(x=>{if(x&&x.n)at[x.n]=Math.max(at[x.n]||0,x.at||0)});
+ return Object.keys(at).sort((a,b)=>at[b]-at[a]);
+}
+const plList=()=>[...new Set([...plUsed(),...PLACES])];
+function plDraw(){
+ const sel=$("#rq-w"),cur=sel.value;
+ sel.innerHTML='<option value="">選んでください（なければそのまま）</option>'+plList().map(p=>`<option>${esc(p)}</option>`).join("")+'<option value="*">その他（自分で入力）</option>';
+ sel.value=cur;if(sel.selectedIndex<0)sel.value="";
+}
+function plSave(n){
+ n=String(n||"").trim().slice(0,40);if(!n||n==="*")return;
+ const key=encodeURIComponent(n).replace(/\./g,"%2E"),rec={n,at:Date.now()};
+ try{const m=JSON.parse(localStorage.getItem("rqPlaces")||"{}");m[key]=rec;localStorage.setItem("rqPlaces",JSON.stringify(m))}catch(e){}
+ try{Promise.resolve(rawSet(`${PLP}/${key}`,rec)).catch(e=>console.warn(e))}catch(e){console.warn(e)}
+}
+/* 来校・講師の画面には「対象」を出さない */
+function rqVisUi(){const v=!$("#rq-vis").hidden,s=$("#rq-s");s.hidden=s.previousElementSibling.hidden=v}
 $("#rq-w").onchange=()=>{$("#rq-wo").hidden=$("#rq-w").value!=="*"};
 $("#rq-t").insertAdjacentHTML("afterend",'<div id="rq-vis" hidden><input id="rq-vt" placeholder="来校時刻 例 14:00"> <input id="rq-vw" placeholder="来校者（講師の名前など）"></div>');
 const rqPlace=()=>($("#rq-w").value==="*"?$("#rq-wo").value:$("#rq-w").value).trim();
-function rqSetPlace(p){p=p||"";const o=p&&!PLACES.includes(p);$("#rq-w").value=o?"*":p;$("#rq-wo").value=o?p:"";$("#rq-wo").hidden=!o}
+function rqSetPlace(p){p=p||"";plDraw();const o=p&&!plList().includes(p);$("#rq-w").value=o?"*":p;$("#rq-wo").value=o?p:"";$("#rq-wo").hidden=!o}
 /* 自分の申請の編集 */
 let rqEdit=null;
 function rqEditOpen(id){
@@ -2585,7 +2606,8 @@ function rqEditOpen(id){
  openReq();rqEdit=id;const ab=r.kind==="ab",v=(k,x)=>$(k).value=x||"";
  rqTitle(ab);rqSetMode(ab?"ab":"ev");
  if(ab){v("#ab-d",r.date);v("#ab-k",r.cat);v("#ab-s",r.st);v("#ab-e",r.en);v("#ab-p",r.period);v("#ab-n",r.note);$("#ab-all").checked=!!r.allday;abAllChg()}
- else{v("#rq-d",r.date);v("#rq-t",r.title);v("#rq-p",r.period);v("#rq-s",r.sch);v("#rq-n",r.note);rqSetPlace(r.place)}
+ else{v("#rq-d",r.date);v("#rq-t",r.title);v("#rq-p",r.period);v("#rq-s",r.sch);v("#rq-n",r.note);rqSetPlace(r.place);
+  if(isVisit(r)){$("#rq-vis").hidden=false;v("#rq-vt",r.vt);v("#rq-vw",r.vw);rqVisUi()}}
  $("#rqm .dmh h4").textContent="✏️ 申請した内容を編集";$("#rqm .rbox>p.hint").textContent="直したら「修正して送る」を押してください。";
  $("#rqm .rtype").hidden=true;$("#rq-ok").textContent="修正して送る";
 }
@@ -2609,7 +2631,8 @@ function openReq(){
  ["#rq-d","#rq-t","#rq-p","#rq-w","#rq-n","#ab-d","#ab-s","#ab-e","#ab-p","#ab-n"].forEach(id=>$(id).value="");$("#rq-s").value="";$("#ab-k").selectedIndex=0;$("#ab-all").checked=false;abAllChg();
  rqEdit=null;rqSetPlace("");$("#rq-sug").hidden=true;$("#rq-vis").hidden=true;$("#rq-vt").value=$("#rq-vw").value="";$("#rqm .rtype").hidden=false;$("#rq-ok").textContent="管理者に送る";
  rqTitle(false);rqSetMode("ev");
- $("#rqm").hidden=false;drawMine();$("#rq-d").focus();
+ if(!plOff)plOff=dbOn(PLP,v=>{plShared=v||{};plDraw()});
+ rqVisUi();$("#rqm").hidden=false;drawMine();$("#rq-d").focus();
 }
 function rqTitle(tk){
  rqTk=tk;drawMine();
@@ -2628,7 +2651,7 @@ async function sendReq(){
   if($("#rq-vis").hidden)return eDirectAdd();
   const d=$("#rq-d").value,t=$("#rq-t").value.trim();
   if(!d||!t){toast("日にちと来校理由を入れてください");return}
-  if(await addVisit({id:Date.now().toString(36),date:d,title:t},{t:$("#rq-vt").value.trim(),w:$("#rq-vw").value.trim()})){$("#rqm").hidden=true;toast("来校予定に入れました")}
+  if(await addVisit({id:Date.now().toString(36),date:d,title:t},{t:$("#rq-vt").value.trim(),w:$("#rq-vw").value.trim()})){plSave(rqPlace());$("#rqm").hidden=true;toast("来校予定に入れました")}
   return}
  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);let rec;
  if(rqMode==="ab"){
@@ -2642,11 +2665,11 @@ async function sendReq(){
   const d=$("#rq-d").value,t=$("#rq-t").value.trim();
   if(!d){toast("日にちを入れてください");$("#rq-d").focus();return}
   if(!t){toast("行事名を入れてください");$("#rq-t").focus();return}
-  if(!$("#rq-s").value){toast("対象（小学校・中学校・両方）を選んでください");$("#rq-s").focus();return}
-  rec={at:Date.now(),by:ME(),date:d,title:t,period:$("#rq-p").value.trim(),place:rqPlace(),sch:$("#rq-s").value,note:$("#rq-n").value.trim()};
+  if($("#rq-vis").hidden&&!$("#rq-s").value){toast("対象（小学校・中学校・両方）を選んでください");$("#rq-s").focus();return}
+  rec={at:Date.now(),by:ME(),date:d,title:t,period:$("#rq-p").value.trim(),place:rqPlace(),sch:$("#rq-vis").hidden?$("#rq-s").value:"",note:$("#rq-n").value.trim()};
  }
  if(rec.title&&!$("#rq-vis").hidden)Object.assign(rec,{cat:"visit",vt:$("#rq-vt").value.trim(),vw:$("#rq-vw").value.trim()});
- if(rec.title)saveNames(rec.title);
+ if(rec.title){saveNames(rec.title);plSave(rec.place)}
  if(rqEdit){
   try{const p=`${RQP}/${rqEdit}`,cur=await dbGetRaw(p);
    const was=cur&&(cur.done||cur.seen||cur.seenTk);
@@ -4154,7 +4177,7 @@ async function eDirectAdd(){
   else{const path=`${ROOT}/${sc}/${k}/${d}`,rec=(await dbGet(path))||{},w=new Date(+k.slice(0,4),+k.slice(5,7)-1,+d).getDay(),pp=rec.p!==undefined?rec.p:defPS(sc,w);ok=await dbSet(path,{...rec,p:pp,e:rec.e?rec.e+SEP+t:t})}
  }catch(e){toast("追加できませんでした："+(e&&e.message||e));return}
  if(ok===false)return;
- saveNames(t0);$("#rqm").hidden=true;toast("予定に追加しました");
+ saveNames(t0);plSave(rqPlace());$("#rqm").hidden=true;toast("予定に追加しました");
 }
 function eAdmUi(){$("#e-adm").textContent=isAdmin()?"🔑 管理者（解除）":"🔑 管理者";$("#e-qk").hidden=!isAdmin()}
 /* ==== 管理者が、急な年休・特休・代休・出張をその場で入れる（先生の届出と同じ形で保存するので、アプリの「出張・年休」一覧にも残る） ==== */
@@ -4778,9 +4801,9 @@ if(QS.get("view")==="gym"){
  [["🎉","学校行事","#1f5fa8",["始業式","終業式","全校集会","避難訓練"]],["🤝","会議・研修","#2f7d46",["職員会議","校内研修","学年会","打ち合わせ"]],["🚸","校外学習","#b4610f",["校外学習","社会見学","遠足","職場体験"]],["🙋","来校・講師","#7b45ab",["出前授業","交通安全教室","学校訪問","外部講師来校"]],["✏️","その他","#0f7280",[]]].forEach(([ic,name,c,list])=>{
   const b=document.createElement("button");b.type="button";b.style.setProperty("--c",c);b.innerHTML=`<span>${ic}</span><b>${name}</b>`;
   b.onclick=()=>{openReq();const m=document.getElementById("rqm");if(m.hidden)return;
-    if(name==="来校・講師"){document.getElementById("rq-vis").hidden=false;
+    if(name==="来校・講師"){document.getElementById("rq-vis").hidden=false;rqVisUi();
      document.querySelector("#rqm .dmh h4").textContent="🙋 来校・講師の予定";
-     document.querySelector("#rqm .rbox>p.hint").textContent="日にちと内容を入れてください。来校予定に入ります（行事予定表には入りません）。一般の先生の分は、管理職・全体教務の承認後に入ります。";}
+     document.querySelector("#rqm .rbox>p.hint").textContent="日にちと内容を入れてください。"+(canEdit()?"承認なしで、すぐ来校予定に入ります（行事予定表には入りません）。":"管理職・全体教務の承認後に、来校予定に入ります（行事予定表には入りません）。");}
    const t=document.getElementById("rq-t"),box=document.getElementById("rq-sug");
    t.placeholder=list.length?"下から選ぶか、入力してください":"行事名を入力してください";
    box.innerHTML="";list.forEach(w=>{const x=document.createElement("button");x.type="button";x.textContent=w;x.onclick=()=>{t.value=w};box.appendChild(x)});
