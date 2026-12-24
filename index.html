@@ -902,8 +902,20 @@ body.gymp>#gymprt#gymprt{display:block!important}
 body:has(#dyview:not([hidden]) #dy-h:not([hidden])) #guide{display:none}
 </style>
 <div id="dy-h" hidden></div>
- <div id="dy-v"><div class="dyb"><input id="dy-vt" placeholder="時間 例 14:00" style="width:110px"> <input id="dy-vc" list="dy-cats" placeholder="分類" style="width:110px"> <input id="dy-vr" placeholder="来校理由" style="width:200px"> <input id="dy-vw" placeholder="来校者" style="width:200px"> <button class="pri" id="dy-vadd">追加</button></div><datalist id="dy-cats"><option>修繕<option>点検<option>訪問<option>その他<option>高校関係<option>工事<option>講師<option>打合せ<option>環境整備</datalist><div id="dy-vl"></div>
-  <details style="margin-top:14px"><summary>スプレッドシートの「来校予定管理」をまとめて貼り付ける</summary><p class="hint">シートの行（A列の8桁の日付〜来校者まで）をコピーして貼ってください。同じ内容は重複しません。</p><textarea id="dy-paste" rows="4"></textarea><div class="dyb"><button id="dy-pgo">取り込む</button></div></details></div>
+ <div id="dy-v">
+<style>#vc-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}#vc-top button{font:inherit;padding:7px 11px;border:1px solid var(--ac);border-radius:8px;background:#fff;color:var(--ac);cursor:pointer}#vc-top button.on{background:var(--ac);color:#fff}#vc-top b{font-size:18px}#vc-top .n{margin-left:4px;font-size:11px;font-weight:bold}
+#vc-main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);gap:14px;align-items:start}@media(max-width:800px){#vc-main{grid-template-columns:minmax(0,1fr)}}
+#vc-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}#vc-cal button{font:inherit;min-height:66px;padding:3px;border:1px solid #d5d9d2;border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}#vc-cal button.has{background:#e7dcf5;border-color:#7b45ab}#vc-cal button.now{background:#fff3b0}#vc-cal button.sel{border:3px solid #222}#vc-cal .sun{color:#c0392b}#vc-cal .sat{color:#1f5fa8}#vc-cal small{display:block;font-size:13px;font-weight:bold;color:#5b2d8c}
+#vc-side{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}#vc-side h4{margin:0 0 8px;font-size:18px}.vc-card{border:1px solid #cfdcd5;border-left:6px solid #7b45ab;border-radius:8px;padding:6px 10px;margin-bottom:8px}.vc-card label,#vc-add label{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;margin:4px 0;font-size:13px}.vc-card button{font:inherit;font-size:13px;padding:4px 14px;border:1px solid #c0392b;border-radius:6px;background:#fff;color:#c0392b;cursor:pointer}#vc-add{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}#vc-add button{font:inherit;width:100%;padding:9px;border:0;border-radius:8px;background:var(--ac);color:#fff;cursor:pointer}
+#vc-tip{position:fixed;z-index:60;max-width:300px;background:#1d2b3a;color:#fff;border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.5;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}#vc-tip div+div{border-top:1px solid #4a5a6b;margin-top:4px;padding-top:4px}</style>
+<div id="vc-top"></div>
+<div id="vc-main"><div id="vc-cal"></div><div id="vc-side"><h4 id="vc-day"></h4><div id="dy-vl"></div>
+<div id="vc-add"><b>この日に追加</b>
+<label>時間<input id="dy-vt" placeholder="例 14:00"></label><label>分類<input id="dy-vc" list="dy-cats"></label><label>来校理由<input id="dy-vr"></label><label>来校者<input id="dy-vw"></label>
+<button id="dy-vadd" type="button">追加</button></div></div></div>
+<div id="vc-tip" hidden></div>
+<datalist id="dy-cats"><option>修繕<option>点検<option>工事<option>講師<option>打合せ<option>環境整備</datalist>
+<details style="margin-top:14px"><summary>スプレッドシートの「来校予定管理」をまとめて貼り付ける</summary><p class="hint">シートの行（A列の8桁の日付〜来校者まで）をコピーして貼ってください。同じ内容は重複しません。</p><textarea id="dy-paste" rows="4"></textarea><div class="dyb"><button id="dy-pgo">取り込む</button></div></details></div>
  <div id="dy-diary" hidden></div>
 </div>
 <div id="abview" hidden>
@@ -3999,14 +4011,39 @@ $("#dy-h").onclick=async e=>{const b=e.target.closest("button[data-a]");if(!b)re
 $("#dy-h").onchange=async e=>{const c=e.target.closest("input[data-d]");if(!c)return;const {id,d:ds}=c.dataset,mm=ds.slice(0,7),dd="d"+ds.slice(8);
  const val=c.checked===hjDef(HJ[id],ds,hjHoli(ds))?null:c.checked;
  try{await rawSet(`${ROOT}/hj/c/${mm}/${id}/${dd}`,val);const o=((HJC[mm]=HJC[mm]||{})[id]=HJC[mm][id]||{});if(val===null)delete o[dd];else o[dd]=val;hjList()}catch(x){c.checked=!c.checked;toast("保存できませんでした")}};
+/* 来校予定：月のカレンダー。日にマウスを置くと来る人、押すと右に詳しい内容 */
+const vcLine=v=>`${esc(v.t||"時間未定")}　<b>${esc(v.w||"（来校者 未入力）")}</b><br>${v.c?esc(v.c)+"：":""}${esc(v.r||"")}`;
 function dyRenderV(){
- const L=dyVis(dyDate),i=(id,k,v,w)=>`<input data-vid="${id}" data-k="${k}" value="${esc(v||"")}" style="width:${w}">`;
- $("#dy-vl").innerHTML=L.length?`<table><tr><th>時間</th><th>分類</th><th>来校理由</th><th>来校者</th><th></th></tr>${L.map(v=>`<tr><td>${i(v.id,"t",v.t,"90px")}</td><td>${i(v.id,"c",v.c,"110px")}</td><td>${i(v.id,"r",v.r,"100%")}</td><td>${i(v.id,"w",v.w,"100%")}</td><td><button data-vdel="${v.id}">削除</button></td></tr>`).join("")}</table>`:'<p class="hint">この日の来校予定は、まだありません。</p>';
+ if(!dyDate)dyDate=eYmd(new Date());
+ const y=+dyDate.slice(0,4),m=+dyDate.slice(5,7),fy=m>=4?y:y-1,today=eYmd(new Date()),all=Object.values(VIS).filter(v=>v&&v.date);
+ $("#vc-top").innerHTML=`<button type="button" data-go="${y-1}-${pad(m)}-01" aria-label="前の年度">◀</button><b>${fy}年度</b><button type="button" data-go="${y+1}-${pad(m)}-01" aria-label="次の年度">▶</button>`
+  +[4,5,6,7,8,9,10,11,12,1,2,3].map(n=>{const pre=`${n>=4?fy:fy+1}-${pad(n)}`,c=all.filter(v=>v.date.startsWith(pre)).length;return `<button type="button" data-go="${pre}-01" class="${n===m?"on":""}">${n}月${c?`<span class="n">${c}</span>`:""}</button>`}).join("")+`<button type="button" data-go="${today}">今日</button>`;
+ let h=[..."日月火水木金土"].map(w=>`<div>${w}</div>`).join("")+"<div></div>".repeat(new Date(y,m-1,1).getDay());
+ for(let d=1,n=new Date(y,m,0).getDate();d<=n;d++){const k=`${y}-${pad(m)}-${pad(d)}`,L=dyVis(k),w=new Date(y,m-1,d).getDay();
+  h+=`<button type="button" data-day="${k}" class="${[L.length?"has":"",k===today?"now":"",k===dyDate?"sel":""].join(" ")}"><span class="${w===0?"sun":w===6?"sat":""}">${d}</span><small>${L.length?"🚪"+L.length+"件":"&nbsp;"}</small></button>`}
+ $("#vc-cal").innerHTML=h;$("#vc-tip").hidden=true;
+ $("#vc-day").textContent=`${m}月${+dyDate.slice(8)}日（${"日月火水木金土"[new Date(y,m-1,+dyDate.slice(8)).getDay()]}）の来校予定`;
+ /* 右の欄に入力している最中は、書き直さない */
+ if(document.activeElement&&document.activeElement.matches("#dy-vl input")&&$("#dy-vl").dataset.shown===dyDate)return;
+ const f=(v,k,label)=>`<label>${label}<input data-vid="${esc(v.id)}" data-k="${k}" value="${esc(v[k]||"")}"${k==="c"?' list="dy-cats"':""}></label>`;
+ $("#dy-vl").dataset.shown=dyDate;
+ $("#dy-vl").innerHTML=dyVis(dyDate).map(v=>`<div class="vc-card">${f(v,"t","時間")}${f(v,"w","来校者")}${f(v,"r","来校理由")}${f(v,"c","分類")}<button type="button" data-vdel="${esc(v.id)}">削除</button></div>`).join("")||'<p class="hint">この日の来校予定は、まだありません。</p>';
 }
+$("#vc-top").onclick=e=>{const b=e.target.closest("[data-go]");if(b){dyDate=b.dataset.go;dyRenderV()}};
+$("#vc-cal").onclick=e=>{const b=e.target.closest("[data-day]");if(b){dyDate=b.dataset.day;dyRenderV()}};
+const vcTip=e=>{const b=e.target.closest("[data-day]"),tip=$("#vc-tip"),L=b?dyVis(b.dataset.day):[];
+ if(!L.length){tip.hidden=true;return}
+ tip.innerHTML=L.map(v=>`<div>${vcLine(v)}</div>`).join("");tip.hidden=false;
+ const r=b.getBoundingClientRect();
+ tip.style.left=Math.max(6,Math.min(r.left,innerWidth-tip.offsetWidth-6))+"px";
+ tip.style.top=(r.bottom+tip.offsetHeight+6>innerHeight?Math.max(6,r.top-tip.offsetHeight-4):r.bottom+4)+"px";
+};
+$("#vc-cal").onmouseover=vcTip;$("#vc-cal").addEventListener("focusin",vcTip);
+$("#vc-cal").onmouseleave=()=>$("#vc-tip").hidden=true;addEventListener("scroll",()=>$("#vc-tip").hidden=true,true);
 function dyRender(){
  if(!dyDate)dyDate=eYmd(new Date());$("#dy-d").value=dyDate;
  $("#dy-m-v").classList.toggle("on",dyMode==="v");$("#dy-m-d").classList.toggle("on",dyMode==="d");$("#dy-v").hidden=dyMode!=="v";$("#dy-diary").hidden=dyMode!=="d";
- $("#dy-m-h").classList.toggle("on",dyMode==="h");$("#dy-nav").hidden=dyMode==="h";$("#dy-h").hidden=dyMode!=="h";
+ $("#dy-m-h").classList.toggle("on",dyMode==="h");$("#dy-nav").hidden=dyMode!=="d";$("#dy-h").hidden=dyMode!=="h";
   if(dyMode==="v")dyRenderV();else if(dyMode==="h")hjList();else dyLoad();
 }
 function dyAuto(k){
