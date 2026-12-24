@@ -2614,7 +2614,12 @@ function openTk(){
 }
 function abAllChg(){const on=$("#ab-all").checked;$("#ab-times").style.opacity=on?".4":"1";$("#ab-s").disabled=on;$("#ab-e").disabled=on;if(on){$("#ab-s").value="";$("#ab-e").value=""}}
 async function sendReq(){
- if(!rqEdit&&canEdit()&&rqMode==="ev")return eDirectAdd();
+ if(!rqEdit&&canEdit()&&rqMode==="ev"){
+  if($("#rq-vis").hidden)return eDirectAdd();
+  const d=$("#rq-d").value,t=$("#rq-t").value.trim();
+  if(!d||!t){toast("日にちと来校理由を入れてください");return}
+  if(await addVisit({id:Date.now().toString(36),date:d,title:t},{t:$("#rq-vt").value.trim(),w:$("#rq-vw").value.trim()})){$("#rqm").hidden=true;toast("来校予定に入れました")}
+  return}
  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);let rec;
  if(rqMode==="ab"){
   const d=$("#ab-d").value;
@@ -2686,19 +2691,19 @@ function pdView(v){
 let inbK="ev";
 function drawInbox(){
  const L=rqList().filter(r=>inbWait(r,inbK)&&inbSee(r,inbK)),el=$("#inb-list"),IT={tk:"🔄 時間割変更の希望",tr:"🚌 出張申請",kyu:"🌴 年休・特休・代休申請"}[inbK];
- $("#inbm h4").textContent=IT||"📝 行事追加の依頼";
- $("#inbm .hint").textContent=inbK==="tk"?"内容を見たら「確認した」を押してください。届出の一覧の反映状況は「未確認」のままです。":inbK==="tr"?"「確認した」を押すと、月予定の出張の欄に出て、届出の一覧は「済み」になります。":inbK==="kyu"?"「確認した」を押すと、届出の一覧は「済み」になります。":"先生から届いた行事の追加依頼です。「予定に追加する」で予定表に入ります。";
+ $("#inbm h4").textContent=IT||(isAdmin()?"📝 行事追加の依頼":"🙋 来校・講師の申請");
+ $("#inbm .hint").textContent=inbK==="tk"?"内容を見たら「確認した」を押してください。届出の一覧の反映状況は「未確認」のままです。":inbK==="tr"?"「確認した」を押すと、月予定の出張の欄に出て、届出の一覧は「済み」になります。":inbK==="kyu"?"「確認した」を押すと、届出の一覧は「済み」になります。":(isAdmin()?"先生から届いた依頼です。来校・講師は、承認すると来校予定に入ります。":"承認すると来校予定に入ります。行事予定表には入りません。");
  el.innerHTML=L.length?L.map(r=>r.kind==="ab"?`<div class="rc" data-id="${esc(r.id)}"><div class="rm">${esc(r.by||"名前なし")}さん　${esc(rqDate(r.date))}</div>
 <div style="margin-top:4px"><b>${esc(r.cat||"")}</b>　${esc(rqAbTime(r))}</div>${r.period?`<div class="rm" style="margin-top:4px">授業を入れない時限または指定の時限：${inbK==="tk"?pdView(r.period):esc(r.period)}</div>`:""}${r.note?`<div class="rm" style="margin-top:4px">メモ：${esc(r.note)}</div>`:""}
 <div class="rr"><button type="button" class="pri" data-a="ok">確認した</button>${r.doc?"":'<button type="button" data-a="del">削除</button>'}</div></div>`
  :`<div class="rc" data-id="${esc(r.id)}"><div class="rm">${esc(r.by||"名前なし")}さん　${esc(rqDate(r.date))}${r.sch?"　希望："+esc(RQSCH[r.sch]||""):""}</div>
 <div class="rm" style="margin-top:4px">${[r.period?"何時間目："+esc(r.period):"",r.place?"場所："+esc(r.place):""].filter(Boolean).join("　")}</div>${r.note?`<div class="rm" style="margin-top:4px">連絡事項：${esc(r.note)}</div>`:""}
-<label style="margin:8px 0 2px">予定に入れる文（直してもOK）</label><input class="ri-t" value="${esc(rqText(r))}">
-${isVisit(r)?`<div class="rm" style="margin-top:8px">来校時刻 <input class="ri-vt" value="${esc(r.vt||"")}" style="width:100px">　来校者 <input class="ri-vw" value="${esc(r.vw||"")}"></div><label style="display:block;margin-top:6px"><input type="checkbox" class="ri-ev" checked> 行事予定表にも入れる</label>`:""}<div class="rr"><button type="button" class="pri" data-a="add">${isVisit(r)?"承認して来校予定に入れる":"予定に追加する"}</button><button type="button" data-a="del">追加しない（削除）</button></div></div>`).join(""):`<p class="hint">いまのところ、${IT?IT.slice(3):"行事追加の依頼"}はありません。</p>`;
+<label style="margin:8px 0 2px">${isVisit(r)?"来校理由":"予定に入れる文"}（直してもOK）</label><input class="ri-t" value="${esc(isVisit(r)?r.title||"":rqText(r))}">
+${isVisit(r)?`<div class="rm" style="margin-top:8px">来校時刻 <input class="ri-vt" value="${esc(r.vt||"")}" style="width:100px">　来校者 <input class="ri-vw" value="${esc(r.vw||"")}"></div>`:""}<div class="rr"><button type="button" class="pri" data-a="add">${isVisit(r)?"承認して来校予定に入れる":"予定に追加する"}</button><button type="button" data-a="del">追加しない（削除）</button></div></div>`).join(""):`<p class="hint">いまのところ、${IT?IT.slice(3):"行事追加の依頼"}はありません。</p>`;
  el.querySelectorAll(".rc").forEach(c=>{
   const r=RQS[c.dataset.id];if(!r)return;const rr={id:c.dataset.id,...r};
   const ad=c.querySelector('[data-a="add"]'),ok=c.querySelector('[data-a="ok"]');
-  if(ad)ad.onclick=()=>approveReq(rr,c.querySelector(".ri-t").value,isVisit(rr)?{t:c.querySelector(".ri-vt").value.trim(),w:c.querySelector(".ri-vw").value.trim(),ev:c.querySelector(".ri-ev").checked}:null);
+  if(ad)ad.onclick=()=>approveReq(rr,c.querySelector(".ri-t").value,isVisit(rr)?{t:c.querySelector(".ri-vt").value.trim(),w:c.querySelector(".ri-vw").value.trim()}:null);
   if(ok)ok.onclick=async()=>{const{id,...v}=rr;try{await rawSet(`${RQP}/${id}`,{...v,[inbK==="tk"?"seenTk":"done"]:Date.now()});toast("確認しました")}catch(e){toast("更新できませんでした："+(e&&e.message||e))}};
   (c.querySelector('[data-a="del"]')||{}).onclick=async()=>{if(!confirm("この依頼を削除しますか？（出張・年休タブと、送った先生の履歴からも消えます）"))return;try{await rawSet(`${RQP}/${rr.id}`,null)}catch(e){toast("削除できませんでした："+(e&&e.message||e))}};
  });
@@ -3638,7 +3643,7 @@ async function approveReq(r,text,v){
  const t=String(text||"").trim(),dv=r.date;
  if(!t){toast("予定に入れる文が空です");return}
  if(!dv){toast("日にちが入っていません");return}
- if(v&&!v.ev){if(await addVisit(r,v)){await rqDone(r);toast("来校予定に入れました")}return}
+ if(v){if(await addVisit({...r,title:t},v)){await rqDone(r);toast("来校予定に入れました")}return}   /* 来校・講師は行事予定表に入れない */
  const res=await askDispatch(t,`${+dv.slice(5,7)}月${+dv.slice(8,10)}日の行事として追加します（${r.by||""}さんからの依頼）`,r.sch);
  if(!res)return;
  markUsed(t);
@@ -3649,7 +3654,6 @@ async function approveReq(r,text,v){
   ok=await dbSet(path,{...rec,p,e:rec.e?rec.e+SEP+x:x});
  }
  if(ok===false)return;
- if(v&&!await addVisit(r,v))return;
  await rqDone(r);
  toast("予定に追加しました");
  setTimeout(()=>{if(typeof renderAnn==="function"&&!$("#aview").hidden)renderAnn(true)},600);
@@ -4763,7 +4767,9 @@ if(QS.get("view")==="gym"){
  [["🎉","学校行事","#1f5fa8",["始業式","終業式","全校集会","避難訓練"]],["🤝","会議・研修","#2f7d46",["職員会議","校内研修","学年会","打ち合わせ"]],["🚸","校外学習","#b4610f",["校外学習","社会見学","遠足","職場体験"]],["🙋","来校・講師","#7b45ab",["出前授業","交通安全教室","学校訪問","外部講師来校"]],["✏️","その他","#0f7280",[]]].forEach(([ic,name,c,list])=>{
   const b=document.createElement("button");b.type="button";b.style.setProperty("--c",c);b.innerHTML=`<span>${ic}</span><b>${name}</b>`;
   b.onclick=()=>{openReq();const m=document.getElementById("rqm");if(m.hidden)return;
-    if(name==="来校・講師")document.getElementById("rq-vis").hidden=false;
+    if(name==="来校・講師"){document.getElementById("rq-vis").hidden=false;
+     document.querySelector("#rqm .dmh h4").textContent="🙋 来校・講師の予定";
+     document.querySelector("#rqm .rbox>p.hint").textContent="日にちと内容を入れてください。来校予定に入ります（行事予定表には入りません）。一般の先生の分は、管理職・教務の承認後に入ります。";}
    const t=document.getElementById("rq-t"),box=document.getElementById("rq-sug");
    t.placeholder=list.length?"下から選ぶか、入力してください":"行事名を入力してください";
    box.innerHTML="";list.forEach(w=>{const x=document.createElement("button");x.type="button";x.textContent=w;x.onclick=()=>{t.value=w};box.appendChild(x)});
